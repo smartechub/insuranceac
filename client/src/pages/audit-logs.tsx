@@ -33,8 +33,8 @@ export default function AuditLogs() {
   // Filters
   const [filters, setFilters] = useState({
     userEmail: "",
-    action: "",
-    module: "",
+    action: "all",
+    module: "all",
     dateFrom: "",
     dateTo: "",
   });
@@ -45,9 +45,13 @@ export default function AuditLogs() {
     queryFn: async () => {
       const searchParams = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => {
-        if (value) searchParams.append(key, value);
+        if (value && value !== "all") searchParams.append(key, value);
       });
-      const response = await fetch(`/api/audit-logs?${searchParams}`);
+      const response = await fetch(`/api/audit-logs?${searchParams}`, {
+        headers: {
+          'Authorization': `Bearer ${getAuthState().token}`
+        }
+      });
       if (!response.ok) throw new Error("Failed to fetch audit logs");
       return response.json();
     },
@@ -87,8 +91,8 @@ export default function AuditLogs() {
   const resetFilters = () => {
     setFilters({
       userEmail: "",
-      action: "",
-      module: "",
+      action: "all",
+      module: "all",
       dateFrom: "",
       dateTo: "",
     });
@@ -258,7 +262,7 @@ export default function AuditLogs() {
                   <SelectValue placeholder="All Actions" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Actions</SelectItem>
+                  <SelectItem value="all">All Actions</SelectItem>
                   {Object.entries(AUDIT_ACTIONS).map(([key, value]) => (
                     <SelectItem key={key} value={value}>
                       {value.charAt(0).toUpperCase() + value.slice(1)}
@@ -274,7 +278,7 @@ export default function AuditLogs() {
                   <SelectValue placeholder="All Modules" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Modules</SelectItem>
+                  <SelectItem value="all">All Modules</SelectItem>
                   <SelectItem value="auth">Authentication</SelectItem>
                   <SelectItem value="life_insurance">Life Insurance</SelectItem>
                   <SelectItem value="hospicase">Hospicase</SelectItem>

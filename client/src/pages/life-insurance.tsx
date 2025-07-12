@@ -33,9 +33,9 @@ export default function LifeInsurance() {
   // Filters
   const [filters, setFilters] = useState({
     search: "",
-    status: "",
-    state: "",
-    branch: "",
+    status: "all",
+    state: "all",
+    branch: "all",
   });
 
   // Modals
@@ -57,9 +57,13 @@ export default function LifeInsurance() {
     queryFn: async () => {
       const searchParams = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => {
-        if (value) searchParams.append(key, value);
+        if (value && value !== "all") searchParams.append(key, value);
       });
-      const response = await fetch(`/api/life-insurance?${searchParams}`);
+      const response = await fetch(`/api/life-insurance?${searchParams}`, {
+        headers: {
+          'Authorization': `Bearer ${getAuthState().token}`
+        }
+      });
       if (!response.ok) throw new Error("Failed to fetch policies");
       return response.json();
     },
@@ -205,9 +209,9 @@ export default function LifeInsurance() {
   const resetFilters = () => {
     setFilters({
       search: "",
-      status: "",
-      state: "",
-      branch: "",
+      status: "all",
+      state: "all",
+      branch: "all",
     });
   };
 
@@ -301,7 +305,7 @@ export default function LifeInsurance() {
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Status</SelectItem>
+                  <SelectItem value="all">All Status</SelectItem>
                   {Object.entries(POLICY_STATUSES).map(([key, value]) => (
                     <SelectItem key={key} value={value}>
                       {value.charAt(0).toUpperCase() + value.slice(1)}
@@ -317,7 +321,7 @@ export default function LifeInsurance() {
                   <SelectValue placeholder="All States" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All States</SelectItem>
+                  <SelectItem value="all">All States</SelectItem>
                   {STATES.map((state) => (
                     <SelectItem key={state.value} value={state.value}>
                       {state.label}
@@ -333,7 +337,7 @@ export default function LifeInsurance() {
                   <SelectValue placeholder="All Branches" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Branches</SelectItem>
+                  <SelectItem value="all">All Branches</SelectItem>
                   {BRANCHES.map((branch) => (
                     <SelectItem key={branch.value} value={branch.value}>
                       {branch.label}

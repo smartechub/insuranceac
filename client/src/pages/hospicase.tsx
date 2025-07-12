@@ -37,8 +37,8 @@ export default function Hospicase() {
   // Filters
   const [filters, setFilters] = useState({
     search: "",
-    status: "",
-    hospital: "",
+    status: "all",
+    hospital: "all",
   });
 
   // Modals
@@ -60,9 +60,13 @@ export default function Hospicase() {
     queryFn: async () => {
       const searchParams = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => {
-        if (value) searchParams.append(key, value);
+        if (value && value !== "all") searchParams.append(key, value);
       });
-      const response = await fetch(`/api/hospicase?${searchParams}`);
+      const response = await fetch(`/api/hospicase?${searchParams}`, {
+        headers: {
+          'Authorization': `Bearer ${getAuthState().token}`
+        }
+      });
       if (!response.ok) throw new Error("Failed to fetch claims");
       return response.json();
     },
@@ -212,8 +216,8 @@ export default function Hospicase() {
   const resetFilters = () => {
     setFilters({
       search: "",
-      status: "",
-      hospital: "",
+      status: "all",
+      hospital: "all",
     });
   };
 
@@ -335,7 +339,7 @@ export default function Hospicase() {
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Status</SelectItem>
+                  <SelectItem value="all">All Status</SelectItem>
                   {Object.entries(CLAIM_STATUSES).map(([key, value]) => (
                     <SelectItem key={key} value={value}>
                       {value.charAt(0).toUpperCase() + value.slice(1)}
@@ -351,7 +355,7 @@ export default function Hospicase() {
                   <SelectValue placeholder="All Hospitals" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Hospitals</SelectItem>
+                  <SelectItem value="all">All Hospitals</SelectItem>
                   {HOSPITALS.map((hospital) => (
                     <SelectItem key={hospital.value} value={hospital.value}>
                       {hospital.label}
