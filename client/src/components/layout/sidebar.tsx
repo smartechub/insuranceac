@@ -39,11 +39,19 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       path: "/life-insurance",
       icon: Heart,
       label: "Life Insurance",
+      roles: ["admin", "viewer"],
     },
     {
       path: "/hospicase",
       icon: Building2,
       label: "Hospicase Claims",
+      roles: ["admin", "viewer"],
+    },
+    {
+      path: "/users",
+      icon: User,
+      label: "User Management",
+      roles: ["admin"],
     },
     {
       path: "/audit-logs",

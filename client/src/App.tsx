@@ -9,6 +9,7 @@ import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import LifeInsurance from "@/pages/life-insurance";
 import Hospicase from "@/pages/hospicase";
+import Users from "@/pages/users";
 import AuditLogs from "@/pages/audit-logs";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -45,6 +46,12 @@ function Router() {
       <Route path="/hospicase">
         <ProtectedRoute>
           <Hospicase />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/users">
+        <ProtectedRoute>
+          <Users />
         </ProtectedRoute>
       </Route>
       

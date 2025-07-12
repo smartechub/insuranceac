@@ -15,6 +15,7 @@ import {
   insertHospicaseSchema,
   updateHospicaseSchema
 } from "@shared/schema";
+import { z } from "zod";
 
 const upload = multer({ 
   storage: multer.memoryStorage(),
@@ -471,6 +472,175 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Audit logs routes
+  // Get all users (admin only)
+  app.get("/api/users", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
+    try {
+      const { search, role, status } = req.query;
+      
+      const filters: any = {};
+      if (search) filters.search = search;
+      if (role && role !== "all") filters.role = role;
+      if (status && status !== "all") filters.status = status;
+      
+      const users = await storage.getUsers(filters);
+      
+      // Remove password from response
+      const safeUsers = users.map(({ password, ...user }) => user);
+      
+      res.json(safeUsers);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Get user by ID (admin only)
+  app.get("/api/users/:id", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Remove password from response
+      const { password, ...safeUser } = user;
+      res.json(safeUser);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Create user (admin only)
+  app.post("/api/users", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
+    try {
+      const validatedData = insertUserSchema.parse(req.body);
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(validatedData.email);
+      if (existingUser) {
+        return res.status(400).json({ message: "User with this email already exists" });
+      }
+      
+      // Hash password before storing
+      const hashedPassword = await bcrypt.hash(validatedData.password, 10);
+      
+      const newUser = await storage.createUser({
+        ...validatedData,
+        password: hashedPassword,
+      });
+      
+      // Log audit event
+      await logAuditEvent(
+        req.user!,
+        "CREATE",
+        "Users",
+        newUser.id.toString(),
+        `Created user: ${newUser.name} (${newUser.email})`,
+        getClientIP(req)
+      );
+      
+      // Remove password from response
+      const { password, ...safeUser } = newUser;
+      res.status(201).json(safeUser);
+    } catch (error) {
+      console.error("Error creating user:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Update user (admin only)
+  app.put("/api/users/:id", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const validatedData = insertUserSchema.partial().parse(req.body);
+      
+      // Check if user exists
+      const existingUser = await storage.getUser(userId);
+      if (!existingUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Check if email is being changed and already exists
+      if (validatedData.email && validatedData.email !== existingUser.email) {
+        const userWithEmail = await storage.getUserByEmail(validatedData.email);
+        if (userWithEmail) {
+          return res.status(400).json({ message: "User with this email already exists" });
+        }
+      }
+      
+      const updatedUser = await storage.updateUser(userId, validatedData);
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Log audit event
+      await logAuditEvent(
+        req.user!,
+        "UPDATE",
+        "Users",
+        updatedUser.id.toString(),
+        `Updated user: ${updatedUser.name} (${updatedUser.email})`,
+        getClientIP(req)
+      );
+      
+      // Remove password from response
+      const { password, ...safeUser } = updatedUser;
+      res.json(safeUser);
+    } catch (error) {
+      console.error("Error updating user:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Delete user (admin only)
+  app.delete("/api/users/:id", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      
+      // Prevent admin from deleting themselves
+      if (userId === req.user?.id) {
+        return res.status(400).json({ message: "You cannot delete your own account" });
+      }
+      
+      // Check if user exists
+      const existingUser = await storage.getUser(userId);
+      if (!existingUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      const deleted = await storage.deleteUser(userId);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Log audit event
+      await logAuditEvent(
+        req.user!,
+        "DELETE",
+        "Users",
+        userId.toString(),
+        `Deleted user: ${existingUser.name} (${existingUser.email})`,
+        getClientIP(req)
+      );
+      
+      res.json({ message: "User deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.get("/api/audit-logs", authenticate, authorize(["admin", "auditor"]), async (req: AuthRequest, res) => {
     try {
       const filters = {

@@ -25,8 +25,10 @@ export interface IStorage {
   // Users
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  getUsers(filters?: any): Promise<User[]>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, user: Partial<InsertUser>): Promise<User | undefined>;
+  deleteUser(id: number): Promise<boolean>;
   
   // Life Insurance
   getLifeInsurancePolicies(filters?: any): Promise<LifeInsurancePolicy[]>;
@@ -94,6 +96,8 @@ export class MemStorage implements IStorage {
     const user: User = {
       ...insertUser,
       id,
+      role: insertUser.role || "viewer",
+      isActive: insertUser.isActive ?? true,
       createdAt: now,
       updatedAt: now,
     };
@@ -108,6 +112,32 @@ export class MemStorage implements IStorage {
     const updatedUser = { ...user, ...updateUser, updatedAt: new Date() };
     this.users.set(id, updatedUser);
     return updatedUser;
+  }
+
+  async getUsers(filters?: any): Promise<User[]> {
+    let filteredUsers = Array.from(this.users.values());
+    
+    if (filters?.search) {
+      filteredUsers = filteredUsers.filter(user => 
+        user.name.toLowerCase().includes(filters.search.toLowerCase()) ||
+        user.email.toLowerCase().includes(filters.search.toLowerCase())
+      );
+    }
+    
+    if (filters?.role && filters.role !== "all") {
+      filteredUsers = filteredUsers.filter(user => user.role === filters.role);
+    }
+    
+    if (filters?.status && filters.status !== "all") {
+      const isActive = filters.status === "active";
+      filteredUsers = filteredUsers.filter(user => user.isActive === isActive);
+    }
+    
+    return filteredUsers.sort((a, b) => b.createdAt!.getTime() - a.createdAt!.getTime());
+  }
+
+  async deleteUser(id: number): Promise<boolean> {
+    return this.users.delete(id);
   }
 
   // Life Insurance
@@ -152,6 +182,9 @@ export class MemStorage implements IStorage {
       ...insertPolicy,
       id,
       policyId,
+      status: insertPolicy.status || "pending",
+      phone: insertPolicy.phone || null,
+      address: insertPolicy.address || null,
       createdAt: now,
       updatedAt: now,
     };
@@ -223,6 +256,9 @@ export class MemStorage implements IStorage {
       ...insertClaim,
       id,
       claimId,
+      status: insertClaim.status || "pending",
+      patientEmail: insertClaim.patientEmail || null,
+      dischargeDate: insertClaim.dischargeDate || null,
       createdAt: now,
       updatedAt: now,
     };
@@ -283,6 +319,10 @@ export class MemStorage implements IStorage {
     const log: AuditLog = {
       ...insertLog,
       id,
+      userId: insertLog.userId || null,
+      recordId: insertLog.recordId || null,
+      details: insertLog.details || null,
+      ipAddress: insertLog.ipAddress || null,
       timestamp: new Date(),
     };
     
@@ -300,6 +340,7 @@ export class MemStorage implements IStorage {
     const log: ImportLog = {
       ...insertLog,
       id,
+      userId: insertLog.userId || null,
       timestamp: new Date(),
     };
     
@@ -344,6 +385,35 @@ export class PostgreSQLStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return result[0];
+  }
+
+  async getUsers(filters?: any): Promise<User[]> {
+    let query = this.db.select().from(users);
+    
+    if (filters?.search) {
+      query = query.where(
+        like(users.name, `%${filters.search}%`)
+      );
+    }
+    
+    if (filters?.role && filters.role !== "all") {
+      query = query.where(eq(users.role, filters.role));
+    }
+    
+    if (filters?.status && filters.status !== "all") {
+      const isActive = filters.status === "active";
+      query = query.where(eq(users.isActive, isActive));
+    }
+    
+    return query.orderBy(desc(users.createdAt));
+  }
+
+  async deleteUser(id: number): Promise<boolean> {
+    const result = await this.db
+      .delete(users)
+      .where(eq(users.id, id))
+      .returning();
+    return result.length > 0;
   }
 
   // Life Insurance
@@ -410,7 +480,7 @@ export class PostgreSQLStorage implements IStorage {
     
     const stats = { total: 0, active: 0, pending: 0, expired: 0, claimed: 0 };
     
-    results.forEach(result => {
+    results.forEach((result: any) => {
       stats.total += result.count;
       if (result.status === "active") stats.active = result.count;
       if (result.status === "pending") stats.pending = result.count;
@@ -485,7 +555,7 @@ export class PostgreSQLStorage implements IStorage {
     
     const stats = { total: 0, pending: 0, approved: 0, settled: 0, rejected: 0 };
     
-    results.forEach(result => {
+    results.forEach((result: any) => {
       stats.total += result.count;
       if (result.status === "pending") stats.pending = result.count;
       if (result.status === "approved") stats.approved = result.count;

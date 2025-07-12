@@ -13,7 +13,7 @@ interface AddEditModalProps {
   onClose: () => void;
   onSave: (data: any) => void;
   data?: any;
-  type: "life-insurance" | "hospicase";
+  type: "life-insurance" | "hospicase" | "user";
   mode: "add" | "edit";
 }
 
@@ -48,6 +48,13 @@ export function AddEditModal({
     claimAmount: "",
     admissionDate: "",
     dischargeDate: "",
+    
+    // User specific
+    name: "",
+    email: "",
+    password: "",
+    role: "",
+    isActive: true,
   });
 
   useEffect(() => {
@@ -69,6 +76,11 @@ export function AddEditModal({
         claimAmount: data.claimAmount || "",
         admissionDate: data.admissionDate ? new Date(data.admissionDate).toISOString().split('T')[0] : "",
         dischargeDate: data.dischargeDate ? new Date(data.dischargeDate).toISOString().split('T')[0] : "",
+        name: data.name || "",
+        email: data.email || "",
+        password: "",
+        role: data.role || "",
+        isActive: data.isActive ?? true,
       });
     } else {
       setFormData({
@@ -155,7 +167,64 @@ export function AddEditModal({
         
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            {type === "life-insurance" ? (
+            {type === "user" ? (
+              <>
+                <div>
+                  <Label htmlFor="name">Name *</Label>
+                  <Input
+                    id="name"
+                    value={formData.name}
+                    onChange={(e) => handleInputChange("name", e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="email">Email *</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => handleInputChange("email", e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="password">{mode === "add" ? "Password *" : "New Password (leave blank to keep current)"}</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={formData.password}
+                    onChange={(e) => handleInputChange("password", e.target.value)}
+                    required={mode === "add"}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="role">Role *</Label>
+                  <Select value={formData.role} onValueChange={(value) => handleInputChange("role", value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select Role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="admin">Admin</SelectItem>
+                      <SelectItem value="viewer">Viewer</SelectItem>
+                      <SelectItem value="auditor">Auditor</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="isActive">Status *</Label>
+                  <Select value={formData.isActive ? "active" : "inactive"} onValueChange={(value) => handleInputChange("isActive", value === "active")}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="inactive">Inactive</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </>
+            ) : type === "life-insurance" ? (
               <>
                 <div>
                   <Label htmlFor="clientName">Client Name *</Label>
@@ -366,7 +435,7 @@ export function AddEditModal({
             Cancel
           </Button>
           <Button type="submit" onClick={handleSubmit}>
-            {mode === "add" ? "Create" : "Update"} {type === "life-insurance" ? "Policy" : "Claim"}
+            {mode === "add" ? "Create" : "Update"} {type === "life-insurance" ? "Policy" : type === "hospicase" ? "Claim" : "User"}
           </Button>
         </DialogFooter>
       </DialogContent>
