@@ -178,8 +178,9 @@ export default function UsersPage() {
     setAddEditModal({ open: true, mode: "edit", data: user });
   };
 
-  const handleDelete = (user: any) => {
-    if (user.id === user?.id) {
+  const handleDelete = (userToDelete: any) => {
+    // Prevent admin from deleting their own account
+    if (userToDelete.id === user?.id) {
       toast({
         title: "Error",
         description: "You cannot delete your own account",
@@ -187,7 +188,7 @@ export default function UsersPage() {
       });
       return;
     }
-    setDeleteModal({ open: true, data: user });
+    setDeleteModal({ open: true, data: userToDelete });
   };
 
   const handleSave = (data: any) => {
