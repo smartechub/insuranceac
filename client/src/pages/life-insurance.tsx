@@ -1,0 +1,400 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Sidebar } from "@/components/layout/sidebar";
+import { DataTable } from "@/components/shared/data-table";
+import { AddEditModal } from "@/components/modals/add-edit-modal";
+import { ImportModal } from "@/components/modals/import-modal";
+import { DeleteModal } from "@/components/modals/delete-modal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { getAuthState } from "@/lib/auth";
+import { apiRequest } from "@/lib/queryClient";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { STATES, BRANCHES, POLICY_STATUSES } from "@/lib/constants";
+import { 
+  Plus, 
+  Upload, 
+  Download, 
+  Search,
+  RotateCcw,
+  DollarSign
+} from "lucide-react";
+
+export default function LifeInsurance() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const isMobile = useIsMobile();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { user } = getAuthState();
+
+  // Filters
+  const [filters, setFilters] = useState({
+    search: "",
+    status: "",
+    state: "",
+    branch: "",
+  });
+
+  // Modals
+  const [addEditModal, setAddEditModal] = useState<{
+    open: boolean;
+    mode: "add" | "edit";
+    data?: any;
+  }>({ open: false, mode: "add" });
+  
+  const [importModal, setImportModal] = useState(false);
+  const [deleteModal, setDeleteModal] = useState<{
+    open: boolean;
+    data?: any;
+  }>({ open: false });
+
+  // Queries
+  const { data: policies = [], isLoading } = useQuery({
+    queryKey: ["/api/life-insurance", filters],
+    queryFn: async () => {
+      const searchParams = new URLSearchParams();
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value) searchParams.append(key, value);
+      });
+      const response = await fetch(`/api/life-insurance?${searchParams}`);
+      if (!response.ok) throw new Error("Failed to fetch policies");
+      return response.json();
+    },
+  });
+
+  // Mutations
+  const createMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest("POST", "/api/life-insurance", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/life-insurance"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
+      toast({
+        title: "Success",
+        description: "Life insurance policy created successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+      const response = await apiRequest("PUT", `/api/life-insurance/${id}`, data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/life-insurance"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
+      toast({
+        title: "Success",
+        description: "Life insurance policy updated successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await apiRequest("DELETE", `/api/life-insurance/${id}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/life-insurance"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
+      toast({
+        title: "Success",
+        description: "Life insurance policy deleted successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Handlers
+  const handleAddEdit = (data: any) => {
+    if (addEditModal.mode === "add") {
+      createMutation.mutate(data);
+    } else {
+      updateMutation.mutate({ id: addEditModal.data.id, data });
+    }
+    setAddEditModal({ open: false, mode: "add" });
+  };
+
+  const handleDelete = () => {
+    deleteMutation.mutate(deleteModal.data.id);
+    setDeleteModal({ open: false });
+  };
+
+  const handleImport = async (file: File, options: any) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("options", JSON.stringify(options));
+
+    try {
+      const response = await apiRequest("POST", "/api/life-insurance/import", formData);
+      const result = await response.json();
+      
+      queryClient.invalidateQueries({ queryKey: ["/api/life-insurance"] });
+      
+      toast({
+        title: "Import Successful",
+        description: `Imported ${result.successCount} records successfully`,
+      });
+    } catch (error) {
+      toast({
+        title: "Import Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleExport = async () => {
+    try {
+      const searchParams = new URLSearchParams();
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value) searchParams.append(key, value);
+      });
+      
+      const response = await fetch(`/api/life-insurance/export?${searchParams}`);
+      if (!response.ok) throw new Error("Export failed");
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `life-insurance-${new Date().toISOString().split('T')[0]}.xlsx`;
+      a.click();
+      window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Export Successful",
+        description: "Life insurance data exported successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Export Failed",
+        description: "Failed to export data",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const resetFilters = () => {
+    setFilters({
+      search: "",
+      status: "",
+      state: "",
+      branch: "",
+    });
+  };
+
+  // Table columns
+  const columns = [
+    { key: "policyId", label: "Policy ID" },
+    { key: "clientName", label: "Client Name" },
+    { key: "clientEmail", label: "Email" },
+    { 
+      key: "policyAmount", 
+      label: "Policy Amount",
+      render: (value: number) => `$${value?.toLocaleString()}`
+    },
+    { 
+      key: "premium", 
+      label: "Premium",
+      render: (value: number) => `$${value?.toLocaleString()}/year`
+    },
+    { key: "status", label: "Status" },
+    { key: "state", label: "State" },
+    { key: "branch", label: "Branch" },
+    { 
+      key: "createdAt", 
+      label: "Created Date",
+      render: (value: string) => new Date(value).toLocaleDateString()
+    },
+  ];
+
+  const isAdmin = user?.role === "admin";
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      
+      <div className={`${isMobile ? "" : "ml-80"} p-6`}>
+        <div className="flex justify-between items-center mb-6">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Life Insurance Policies</h1>
+            <p className="text-gray-600 mt-1">Manage and track life insurance policies</p>
+          </div>
+          <div className="flex gap-2">
+            {isAdmin && (
+              <>
+                <Button
+                  variant="outline"
+                  onClick={() => setImportModal(true)}
+                >
+                  <Upload className="w-4 h-4 mr-2" />
+                  Import
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={handleExport}
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Export
+                </Button>
+              </>
+            )}
+            {isAdmin && (
+              <Button
+                onClick={() => setAddEditModal({ open: true, mode: "add" })}
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add New Policy
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* Search and Filters */}
+        <div className="search-filters mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div>
+              <Label htmlFor="search">Search</Label>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Input
+                  id="search"
+                  placeholder="Search by name, policy ID, or email..."
+                  value={filters.search}
+                  onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
+                  className="pl-10"
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="status">Status</Label>
+              <Select value={filters.status} onValueChange={(value) => setFilters(prev => ({ ...prev, status: value }))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="All Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">All Status</SelectItem>
+                  {Object.entries(POLICY_STATUSES).map(([key, value]) => (
+                    <SelectItem key={key} value={value}>
+                      {value.charAt(0).toUpperCase() + value.slice(1)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="state">State</Label>
+              <Select value={filters.state} onValueChange={(value) => setFilters(prev => ({ ...prev, state: value }))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="All States" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">All States</SelectItem>
+                  {STATES.map((state) => (
+                    <SelectItem key={state.value} value={state.value}>
+                      {state.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="branch">Branch</Label>
+              <Select value={filters.branch} onValueChange={(value) => setFilters(prev => ({ ...prev, branch: value }))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="All Branches" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">All Branches</SelectItem>
+                  {BRANCHES.map((branch) => (
+                    <SelectItem key={branch.value} value={branch.value}>
+                      {branch.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>&nbsp;</Label>
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={resetFilters}>
+                  <RotateCcw className="w-4 h-4 mr-2" />
+                  Reset
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Data Table */}
+        <DataTable
+          data={policies}
+          columns={columns}
+          onView={(row) => {
+            // TODO: Implement view modal
+            console.log("View", row);
+          }}
+          onEdit={isAdmin ? (row) => setAddEditModal({ open: true, mode: "edit", data: row }) : undefined}
+          onDelete={isAdmin ? (row) => setDeleteModal({ open: true, data: row }) : undefined}
+          isLoading={isLoading}
+          canEdit={isAdmin}
+          canDelete={isAdmin}
+        />
+
+        {/* Modals */}
+        <AddEditModal
+          isOpen={addEditModal.open}
+          onClose={() => setAddEditModal({ open: false, mode: "add" })}
+          onSave={handleAddEdit}
+          data={addEditModal.data}
+          type="life-insurance"
+          mode={addEditModal.mode}
+        />
+
+        <ImportModal
+          isOpen={importModal}
+          onClose={() => setImportModal(false)}
+          onImport={handleImport}
+          type="life-insurance"
+        />
+
+        <DeleteModal
+          isOpen={deleteModal.open}
+          onClose={() => setDeleteModal({ open: false })}
+          onConfirm={handleDelete}
+          title="Are you sure you want to delete this policy?"
+          description="This action cannot be undone. The policy will be permanently deleted from the system."
+          isLoading={deleteMutation.isPending}
+        />
+      </div>
+    </div>
+  );
+}
