@@ -88,14 +88,21 @@ export default function UsersPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/users"] });
       setAddEditModal({ open: false, mode: "add", data: null });
       toast({
-        title: "User Created",
-        description: "User has been created successfully",
+        title: "Success",
+        description: "New user has been created successfully",
       });
     },
     onError: (error: any) => {
+      const errorMessage = error.message || "Failed to create user";
+      const userFriendlyMessage = errorMessage.includes("Email address is already registered") 
+        ? "This email address is already registered. Please use a different email."
+        : errorMessage.includes("Invalid input data")
+        ? "Please check all required fields and try again."
+        : "Unable to create user. Please try again.";
+      
       toast({
-        title: "Error",
-        description: error.message || "Failed to create user",
+        title: "Error Creating User",
+        description: userFriendlyMessage,
         variant: "destructive",
       });
     },
@@ -111,14 +118,23 @@ export default function UsersPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/users"] });
       setAddEditModal({ open: false, mode: "add", data: null });
       toast({
-        title: "User Updated",
-        description: "User has been updated successfully",
+        title: "Success",
+        description: "User information has been updated successfully",
       });
     },
     onError: (error: any) => {
+      const errorMessage = error.message || "Failed to update user";
+      const userFriendlyMessage = errorMessage.includes("Email address is already registered") 
+        ? "This email address is already registered. Please use a different email."
+        : errorMessage.includes("Invalid input data")
+        ? "Please check all required fields and try again."
+        : errorMessage.includes("User not found")
+        ? "User not found. Please refresh the page and try again."
+        : "Unable to update user. Please try again.";
+      
       toast({
-        title: "Error",
-        description: error.message || "Failed to update user",
+        title: "Error Updating User",
+        description: userFriendlyMessage,
         variant: "destructive",
       });
     },
@@ -134,14 +150,21 @@ export default function UsersPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/users"] });
       setDeleteModal({ open: false, data: null });
       toast({
-        title: "User Deleted",
+        title: "Success",
         description: "User has been deleted successfully",
       });
     },
     onError: (error: any) => {
+      const errorMessage = error.message || "Failed to delete user";
+      const userFriendlyMessage = errorMessage.includes("User not found")
+        ? "User not found. Please refresh the page and try again."
+        : errorMessage.includes("Cannot delete")
+        ? "Cannot delete this user. Please contact your administrator."
+        : "Unable to delete user. Please try again.";
+      
       toast({
-        title: "Error",
-        description: error.message || "Failed to delete user",
+        title: "Error Deleting User",
+        description: userFriendlyMessage,
         variant: "destructive",
       });
     },
