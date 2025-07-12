@@ -1,0 +1,81 @@
+
+Build a full-stack web application called "Insurance Tracker System" to manage and track Life Insurance and Hospicase claims. Use the following specifications and best practices:
+
+🛠 Tech Stack:
+- Frontend: React.js (or HTML + Bootstrap for simpler version)
+- Backend: Flask (Python) or FastAPI
+- Database: PostgreSQL
+- Authentication: JWT-based
+- ORM: SQLAlchemy
+- File handling: Pandas or openpyxl for Excel/CSV import/export
+- Email: SMTP with secure auth
+
+🎯 Features:
+
+1. 🏠 Dashboard (Home Page)
+   - Show 2 modules:
+     - Life Insurance
+     - Hospicase
+   - For Hospicase section: display Total Cases, Pending Claims, Settled Claims (summary stats).
+
+2. 📁 Life Insurance Module:
+   - Show full table with defined columns.
+   - Add search bar and filters (by status, name, state, branch, date).
+   - Admins can edit/delete any record.
+   - Import and export Excel/CSV with uploader logs.
+   - Send email on new record or status change.
+   - Log every action (edit/delete/import/export) with user info.
+
+3. 🏥 Hospicase Module:
+   - Same features as Life Insurance module.
+   - Add separate import/export functions.
+   - Summary stats (Total, Pending, Settled Claims).
+   - Email on claim status update.
+
+4. 🔐 Authentication:
+   - Login via email & password.
+   - Forgot password using OTP or email link.
+   - Use password hashing (e.g., bcrypt).
+   - JWT/session-based login.
+
+5. 👥 Role Management:
+   - Roles: Admin, Viewer, Auditor
+   - Admin: full access
+   - Viewer: read-only
+   - Auditor: read + audit logs
+   - Show/hide UI elements based on role.
+   - Protect backend APIs based on role.
+
+6. ⬆️ Import/📤 Export:
+   - Upload CSV/XLSX (validate before insert).
+   - Show uploader name, row count, timestamp.
+   - Export filtered data to Excel/CSV.
+   - Log every import/export event.
+
+7. 📝 Edit & ❌ Delete:
+   - Admin-only.
+   - Show confirmation prompt.
+   - Log: user, action, timestamp, old & new values.
+
+8. 📧 Email Notifications:
+   - On new claim or status update.
+   - Email content includes Client ID, Loan ID, old/new status.
+
+9. 📜 Audit Logs:
+   - Store user activity: login, view, edit, delete, import, export.
+   - Fields: user, role, timestamp, action, IP address (optional).
+
+10. 🔍 Search & Filter:
+    - Global search input.
+    - Filters by status, state, branch, etc.
+    - Reset filters button.
+
+💡 Ensure:
+- Clean responsive UI with Bootstrap or Tailwind.
+- REST API structure for modular backend.
+- Use environment variables for DB, email, and JWT secrets.
+
+Generate clean, well-commented, modular code and follow security best practices.
+
+Please build the application as per development standard and once you will build the application please test the each and every module.
+
