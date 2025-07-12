@@ -100,6 +100,11 @@ export function AddEditModal({
         claimAmount: "",
         admissionDate: "",
         dischargeDate: "",
+        name: "",
+        email: "",
+        password: "",
+        role: "",
+        isActive: true,
       });
     }
   }, [data, isOpen]);
@@ -114,7 +119,14 @@ export function AddEditModal({
     // Validate required fields
     const requiredFields = type === "life-insurance" 
       ? ["clientName", "clientEmail", "policyAmount", "premium", "status", "state", "branch"]
-      : ["patientName", "hospital", "treatment", "claimAmount", "status", "admissionDate"];
+      : type === "hospicase" 
+      ? ["patientName", "hospital", "treatment", "claimAmount", "status", "admissionDate"]
+      : ["name", "email", "role"];
+    
+    // For user creation, password is required only in add mode
+    if (type === "user" && mode === "add") {
+      requiredFields.push("password");
+    }
     
     const missingFields = requiredFields.filter(field => !formData[field as keyof typeof formData]);
     
@@ -140,7 +152,8 @@ export function AddEditModal({
           state: formData.state,
           branch: formData.branch,
         }
-      : {
+      : type === "hospicase" 
+      ? {
           patientName: formData.patientName,
           patientEmail: formData.patientEmail,
           hospital: formData.hospital,
@@ -149,14 +162,21 @@ export function AddEditModal({
           status: formData.status,
           admissionDate: formData.admissionDate,
           dischargeDate: formData.dischargeDate || null,
+        }
+      : {
+          name: formData.name,
+          email: formData.email,
+          role: formData.role,
+          isActive: formData.isActive,
+          ...(formData.password && { password: formData.password }),
         };
 
     onSave(submitData);
   };
 
   const title = mode === "add" 
-    ? `Add New ${type === "life-insurance" ? "Life Insurance Policy" : "Hospicase Claim"}`
-    : `Edit ${type === "life-insurance" ? "Policy" : "Claim"} ${data?.policyId || data?.claimId}`;
+    ? `Add New ${type === "life-insurance" ? "Life Insurance Policy" : type === "hospicase" ? "Hospicase Claim" : "User"}`
+    : `Edit ${type === "life-insurance" ? "Policy" : type === "hospicase" ? "Claim" : "User"} ${data?.policyId || data?.claimId || data?.name}`;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>

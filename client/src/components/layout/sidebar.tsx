@@ -104,13 +104,13 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             return (
               <li key={item.path}>
                 <Link href={item.path}>
-                  <a 
+                  <div 
                     className={`sidebar-nav-link ${isActive ? "active" : ""}`}
                     onClick={onClose}
                   >
                     <Icon className="w-5 h-5" />
                     {item.label}
-                  </a>
+                  </div>
                 </Link>
               </li>
             );
