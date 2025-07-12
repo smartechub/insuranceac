@@ -12,7 +12,7 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
-  const { token } = JSON.parse(localStorage.getItem('auth') || '{}');
+  const token = localStorage.getItem('token');
   const headers: Record<string, string> = {};
   
   if (data) {
@@ -40,7 +40,7 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const { token } = JSON.parse(localStorage.getItem('auth') || '{}');
+    const token = localStorage.getItem('token');
     const res = await fetch(queryKey.join("/") as string, {
       credentials: "include",
       headers: token ? { 'Authorization': `Bearer ${token}` } : {}
