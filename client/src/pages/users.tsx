@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { getAuthState } from "@/lib/auth";
+import { getAuthState, getAuthHeaders } from "@/lib/auth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { apiRequest } from "@/lib/queryClient";
 import { 
@@ -70,7 +70,9 @@ export default function UsersPage() {
         if (value && value !== "all") params.append(key, value);
       });
       
-      const response = await fetch(`/api/users?${params}`);
+      const response = await fetch(`/api/users?${params}`, {
+        headers: getAuthHeaders(),
+      });
       if (!response.ok) throw new Error("Failed to fetch users");
       return response.json();
     },

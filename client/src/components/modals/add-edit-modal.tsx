@@ -431,15 +431,17 @@ export function AddEditModal({
             )}
           </div>
           
-          <div className="col-span-2">
-            <Label htmlFor="address">Address</Label>
-            <Textarea
-              id="address"
-              value={formData.address}
-              onChange={(e) => handleInputChange("address", e.target.value)}
-              rows={3}
-            />
-          </div>
+          {(type === "life-insurance" || type === "hospicase") && (
+            <div className="col-span-2">
+              <Label htmlFor="address">Address</Label>
+              <Textarea
+                id="address"
+                value={formData.address}
+                onChange={(e) => handleInputChange("address", e.target.value)}
+                rows={3}
+              />
+            </div>
+          )}
           
           <div className="audit-log">
             <div className="flex items-center gap-2">
