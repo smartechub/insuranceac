@@ -17,6 +17,9 @@ import {
   type ImportLog,
   type InsertImportLog
 } from "@shared/schema";
+import { drizzle } from "drizzle-orm/neon-http";
+import { neon } from "@neondatabase/serverless";
+import { eq, and, like, desc, count, sql } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -305,4 +308,236 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// PostgreSQL Storage Implementation
+export class PostgreSQLStorage implements IStorage {
+  private db: any;
+  
+  constructor() {
+    if (!process.env.DATABASE_URL) {
+      throw new Error("DATABASE_URL environment variable is required");
+    }
+    
+    const sql = neon(process.env.DATABASE_URL);
+    this.db = drizzle(sql);
+  }
+
+  // Users
+  async getUser(id: number): Promise<User | undefined> {
+    const result = await this.db.select().from(users).where(eq(users.id, id));
+    return result[0];
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const result = await this.db.select().from(users).where(eq(users.email, email));
+    return result[0];
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const result = await this.db.insert(users).values(insertUser).returning();
+    return result[0];
+  }
+
+  async updateUser(id: number, updateUser: Partial<InsertUser>): Promise<User | undefined> {
+    const result = await this.db
+      .update(users)
+      .set(updateUser)
+      .where(eq(users.id, id))
+      .returning();
+    return result[0];
+  }
+
+  // Life Insurance
+  async getLifeInsurancePolicies(filters?: any): Promise<LifeInsurancePolicy[]> {
+    let query = this.db.select().from(lifeInsurancePolicies);
+    
+    if (filters?.search) {
+      query = query.where(
+        like(lifeInsurancePolicies.clientName, `%${filters.search}%`)
+      );
+    }
+    
+    if (filters?.status && filters.status !== "all") {
+      query = query.where(eq(lifeInsurancePolicies.status, filters.status));
+    }
+    
+    if (filters?.state && filters.state !== "all") {
+      query = query.where(eq(lifeInsurancePolicies.state, filters.state));
+    }
+    
+    return query.orderBy(desc(lifeInsurancePolicies.createdAt));
+  }
+
+  async getLifeInsurancePolicy(id: number): Promise<LifeInsurancePolicy | undefined> {
+    const result = await this.db.select().from(lifeInsurancePolicies).where(eq(lifeInsurancePolicies.id, id));
+    return result[0];
+  }
+
+  async getLifeInsurancePolicyByPolicyId(policyId: string): Promise<LifeInsurancePolicy | undefined> {
+    const result = await this.db.select().from(lifeInsurancePolicies).where(eq(lifeInsurancePolicies.policyId, policyId));
+    return result[0];
+  }
+
+  async createLifeInsurancePolicy(insertPolicy: InsertLifeInsurance): Promise<LifeInsurancePolicy> {
+    const result = await this.db.insert(lifeInsurancePolicies).values(insertPolicy).returning();
+    return result[0];
+  }
+
+  async updateLifeInsurancePolicy(id: number, updatePolicy: UpdateLifeInsurance): Promise<LifeInsurancePolicy | undefined> {
+    const result = await this.db
+      .update(lifeInsurancePolicies)
+      .set(updatePolicy)
+      .where(eq(lifeInsurancePolicies.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteLifeInsurancePolicy(id: number): Promise<boolean> {
+    const result = await this.db
+      .delete(lifeInsurancePolicies)
+      .where(eq(lifeInsurancePolicies.id, id))
+      .returning();
+    return result.length > 0;
+  }
+
+  async getLifeInsuranceStats(): Promise<{ total: number; active: number; pending: number; expired: number; claimed: number }> {
+    const results = await this.db
+      .select({
+        status: lifeInsurancePolicies.status,
+        count: count()
+      })
+      .from(lifeInsurancePolicies)
+      .groupBy(lifeInsurancePolicies.status);
+    
+    const stats = { total: 0, active: 0, pending: 0, expired: 0, claimed: 0 };
+    
+    results.forEach(result => {
+      stats.total += result.count;
+      if (result.status === "active") stats.active = result.count;
+      if (result.status === "pending") stats.pending = result.count;
+      if (result.status === "expired") stats.expired = result.count;
+      if (result.status === "claimed") stats.claimed = result.count;
+    });
+    
+    return stats;
+  }
+
+  // Hospicase
+  async getHospicaseClaims(filters?: any): Promise<HospicaseClaim[]> {
+    let query = this.db.select().from(hospicaseClaims);
+    
+    if (filters?.search) {
+      query = query.where(
+        like(hospicaseClaims.patientName, `%${filters.search}%`)
+      );
+    }
+    
+    if (filters?.status && filters.status !== "all") {
+      query = query.where(eq(hospicaseClaims.status, filters.status));
+    }
+    
+    if (filters?.hospital && filters.hospital !== "all") {
+      query = query.where(eq(hospicaseClaims.hospital, filters.hospital));
+    }
+    
+    return query.orderBy(desc(hospicaseClaims.createdAt));
+  }
+
+  async getHospicaseClaim(id: number): Promise<HospicaseClaim | undefined> {
+    const result = await this.db.select().from(hospicaseClaims).where(eq(hospicaseClaims.id, id));
+    return result[0];
+  }
+
+  async getHospicaseClaimByClaimId(claimId: string): Promise<HospicaseClaim | undefined> {
+    const result = await this.db.select().from(hospicaseClaims).where(eq(hospicaseClaims.claimId, claimId));
+    return result[0];
+  }
+
+  async createHospicaseClaim(insertClaim: InsertHospicase): Promise<HospicaseClaim> {
+    const result = await this.db.insert(hospicaseClaims).values(insertClaim).returning();
+    return result[0];
+  }
+
+  async updateHospicaseClaim(id: number, updateClaim: UpdateHospicase): Promise<HospicaseClaim | undefined> {
+    const result = await this.db
+      .update(hospicaseClaims)
+      .set(updateClaim)
+      .where(eq(hospicaseClaims.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteHospicaseClaim(id: number): Promise<boolean> {
+    const result = await this.db
+      .delete(hospicaseClaims)
+      .where(eq(hospicaseClaims.id, id))
+      .returning();
+    return result.length > 0;
+  }
+
+  async getHospicaseStats(): Promise<{ total: number; pending: number; approved: number; settled: number; rejected: number }> {
+    const results = await this.db
+      .select({
+        status: hospicaseClaims.status,
+        count: count()
+      })
+      .from(hospicaseClaims)
+      .groupBy(hospicaseClaims.status);
+    
+    const stats = { total: 0, pending: 0, approved: 0, settled: 0, rejected: 0 };
+    
+    results.forEach(result => {
+      stats.total += result.count;
+      if (result.status === "pending") stats.pending = result.count;
+      if (result.status === "approved") stats.approved = result.count;
+      if (result.status === "settled") stats.settled = result.count;
+      if (result.status === "rejected") stats.rejected = result.count;
+    });
+    
+    return stats;
+  }
+
+  // Audit Logs
+  async getAuditLogs(filters?: any): Promise<AuditLog[]> {
+    let query = this.db.select().from(auditLogs);
+    
+    if (filters?.userEmail) {
+      query = query.where(like(auditLogs.userEmail, `%${filters.userEmail}%`));
+    }
+    
+    if (filters?.action && filters.action !== "all") {
+      query = query.where(eq(auditLogs.action, filters.action));
+    }
+    
+    if (filters?.module && filters.module !== "all") {
+      query = query.where(eq(auditLogs.module, filters.module));
+    }
+    
+    if (filters?.dateFrom) {
+      query = query.where(sql`${auditLogs.timestamp} >= ${filters.dateFrom}`);
+    }
+    
+    if (filters?.dateTo) {
+      query = query.where(sql`${auditLogs.timestamp} <= ${filters.dateTo}`);
+    }
+    
+    return query.orderBy(desc(auditLogs.timestamp));
+  }
+
+  async createAuditLog(insertLog: InsertAuditLog): Promise<AuditLog> {
+    const result = await this.db.insert(auditLogs).values(insertLog).returning();
+    return result[0];
+  }
+
+  // Import Logs
+  async getImportLogs(): Promise<ImportLog[]> {
+    return this.db.select().from(importLogs).orderBy(desc(importLogs.timestamp));
+  }
+
+  async createImportLog(insertLog: InsertImportLog): Promise<ImportLog> {
+    const result = await this.db.insert(importLogs).values(insertLog).returning();
+    return result[0];
+  }
+}
+
+// Use PostgreSQL in production, MemStorage for development/testing
+export const storage = new PostgreSQLStorage();
