@@ -1,0 +1,266 @@
+State	Branch Name
+Madhya Pradesh	Anuppur
+Himachal Pradesh	Bilaspur_Hp
+Rajasthan	Gudha Malani 
+Gujarat	Jamnagar
+Himachal Pradesh	Kangra
+Madhya Pradesh	Katni
+Gujarat	Khambhalia
+Haryana	Lohgarh
+Rajasthan	Malpura
+Madhya Pradesh	Mandla
+Gujarat	Nakhatrana
+Rajasthan	Osian
+Himachal Pradesh	Paonta Sahib
+Gujarat	Shamalaji
+Himachal Pradesh	Una
+Rajasthan	Abu Road
+Madhya Pradesh	Agar Malwa
+Rajasthan	Ambaji
+Rajasthan	Ameth
+Gujarat	Anand
+Odisha	Angul
+Gujarat	Anjar
+Rajasthan	Asind
+Odisha	Aska
+Madhya Pradesh	Badnagar
+Rajasthan	Bagidora
+Jharkhand	Bagodar
+Odisha	Balakati
+Odisha	Balikuda
+Rajasthan	Balotra
+Odisha	Balugaon
+Rajasthan	Bansur
+Rajasthan	Bar
+Gujarat	Bardoli
+Jharkhand	Barhi
+Rajasthan	Barmer
+Rajasthan	Bassi
+Odisha	Basudevpur
+Rajasthan	Bayana
+Rajasthan	Beawar
+Rajasthan	Behror
+Odisha	Bhadrak
+Odisha	Bhanjanagar
+Rajasthan	Bharatpur
+Haryana	Bhattu Mandi
+Gujarat	Bhavnagar
+Rajasthan	Bhawanimandi
+Rajasthan	Bhilwara
+Rajasthan	Bhim
+Rajasthan	Bhinder
+Rajasthan	Bhinmal
+Haryana	Bhiwani
+Rajasthan	Bhopalgarh
+Rajasthan	Bijainagar
+Rajasthan	Bijoliya
+Rajasthan	Bikaner
+Rajasthan	Bilara
+Haryana	Bilaspur
+Jharkhand	Bishrampur
+Gujarat	Botad
+Odisha	Buguda
+Utter Pradesh	Bulandshahr
+Jharkhand	Bundu
+Odisha	Champua
+Jharkhand	Chandankiyari
+Odisha	Chandikhol
+Haryana	Charkhi Dadri
+Jharkhand	Chatra
+Rajasthan	Chauhtan
+Utter Pradesh	Chhata
+Madhya Pradesh	Chhatarpur
+Odisha	Chhendipada
+Rajasthan	Chittorgarh
+Madhya Pradesh	Dabra
+Gujarat	Dahod
+Rajasthan	Degana
+Jharkhand	Deoghar
+Rajasthan	Deoli
+Gujarat	Devgarhbaria
+Utter Pradesh	Dhampur
+Gujarat	Dhanpur
+Haryana	Dharuhera
+Odisha	Dhenkanal
+Gujarat	Dholka
+Gujarat	Dhrangadhra
+Rajasthan	Didwana
+Odisha	Digapahandi
+Gujarat	Diwada
+Jharkhand	Domchanch
+Gujarat	Ellishbridge
+Rajasthan	Falna
+Utter Pradesh	Fatehabad
+Gujarat	Fatepura
+Utter Pradesh	Firozabad
+Gujarat	Gadhada
+Utter Pradesh	Gajraula
+Gujarat	Gandhidham2
+Gujarat	Gandhinagar
+Gujarat	Gangartalai
+Haryana	Gharaunda
+Gujarat	Ghoghamba
+Jharkhand	Giridih
+Gujarat	Godhra
+Haryana	Gohana
+Utter Pradesh	Govardhan
+Jharkhand	Gumla
+Madhya Pradesh	Guna
+Gujarat	Halol
+Rajasthan	Hanumangarh
+Jharkhand	Hazaribagh
+Odisha	Hinjilicut
+Haryana	Hisar
+Madhya Pradesh	Hoshangabad
+Gujarat	Idar
+Madhya Pradesh	Indore
+Utter Pradesh	Jalesar
+Rajasthan	Jalore
+Madhya Pradesh	Jaora
+Gujarat	Jasdan
+Gujarat	Jetpur
+Uttrakhand	Jhabrera
+Madhya Pradesh	Jhabua
+Haryana	Jhajjar
+Rajasthan	Jhalawar
+Rajasthan	Jhunjhunu
+Haryana	Jind
+Haryana	Jind 2
+Madhya Pradesh	Jirapur
+Haryana	Kaithal
+Odisha	Kamakhyanagar
+Gujarat	Kapadvanj
+Utter Pradesh	Kasganj
+Uttrakhand	Kashipur
+Odisha	Keonjhar
+Utter Pradesh	Khair
+Gujarat	Khambhat
+Utter Pradesh	Khatauli
+Rajasthan	Khatushyamji
+Gujarat	Kheda
+Rajasthan	Kherli
+Odisha	Khordha
+Utter Pradesh	Kiraoli
+Haryana	Kosli
+Rajasthan	Kota
+Haryana	Ladwa
+Uttrakhand	Laksar
+Gujarat	Limdi
+Gujarat	Limdi2
+Gujarat	Limkheda
+Rajasthan	Losal
+Gujarat	Lunawada
+Rajasthan	Mahwa
+Rajasthan	Mandalgarh
+Jharkhand	Mandar
+Madhya Pradesh	Mandsaur
+Gujarat	Maninagar
+Utter Pradesh	Mawana
+Madhya Pradesh	Meghnagar
+Gujarat	Meghraj
+Gujarat	Mora
+Gujarat	Morbi
+Gujarat	Morva
+Utter Pradesh	Muzaffarnagar
+Gujarat	Nadiad
+Utter Pradesh	Nagal
+Rajasthan	Nagaur
+Utter Pradesh	Najibabad
+Haryana	Naraingarh
+Gujarat	Naroda
+Odisha	Nayagarh
+Rajasthan	Neem Ka Thana
+Rajasthan	Nimbahera
+Odisha	Nischintakoili
+Rajasthan	Nohar
+Rajasthan	Nokha
+Odisha	Odagaon
+Rajasthan	Padampur
+Gujarat	Padra
+Rajasthan	Pali
+Gujarat	Palitana
+Haryana	Panipat
+Jharkhand	Panki
+Rajasthan	Parbatsar
+Odisha	Parjang
+Jharkhand	Patan
+Haryana	Pataudi
+Gujarat	Petlad
+Rajasthan	Phagi
+Rajasthan	Pilani
+Gujarat	Piplod
+Haryana	Pundri
+Odisha	Rahama
+Jharkhand	Rajdhanwar
+Jharkhand	Rajganj
+Gujarat	Rajkot
+Rajasthan	Rajsamand
+Rajasthan	Ramganjmandi
+Rajasthan	Ratangarh
+Madhya Pradesh	Ratlam
+Rajasthan	Rawatbhata
+Madhya Pradesh	Rewa
+Uttrakhand	Rudrapur
+Rajasthan	Sagwara
+Odisha	Sakhigopal
+Rajasthan	Salumbar
+Rajasthan	Sanchore
+Gujarat	Sanjeli
+Gujarat	Santrampur
+Rajasthan	Sardarshahar
+Utter Pradesh	Sarsawa
+Utter Pradesh	Sasni
+Madhya Pradesh	Satna
+Rajasthan	Shahpura 2
+Rajasthan	Shakkargarh
+Madhya Pradesh	Shamgarh
+Utter Pradesh	Shamli
+Gujarat	Shant Road
+Gujarat	Shehera
+Utter Pradesh	Shikohabad
+Madhya Pradesh	Sidhi
+Rajasthan	Singhana
+Rajasthan	Sirohi
+Haryana	Sirsa
+Utter Pradesh	Siyana
+Haryana	Sonipat
+Gujarat	Sukhsar
+Rajasthan	Suratgarh
+Madhya Pradesh	Suwasara
+Rajasthan	Takhatgarh
+Odisha	Talcher
+Rajasthan	Taranagar
+Rajasthan	Thanagazi
+Madhya Pradesh	Thandla
+Gujarat	Thasra
+Utter Pradesh	Tundla
+Rajasthan	Udaipurwati
+Madhya Pradesh	Ujjain
+Haryana	Uklana Mandi
+Gujarat	Vadali
+Gujarat	Valsad
+Gujarat	Viramgam
+Gujarat	Vyara
+Gujarat	Waghodia
+Gujarat	Zalod
+Rajasthan	Gangapur
+Rajasthan	Gira
+Rajasthan	Jojawar
+Rajasthan	Kalyanpur
+Rajasthan	Kekri
+Rajasthan	Khairthal
+Rajasthan	Kumher
+Rajasthan	Nasirabad
+Rajasthan	Ramsar
+Rajasthan	Rupbas
+Rajasthan	Sikar
+Rajasthan	Sindhari
+Rajasthan	Laxmangarh
+Gujarat	Damnagar
+Gujarat	Singvad
+Gujarat	Virpur
+Gujarat	Waghjipur
+Gujarat	Garbada
+Madhya Pradesh	Malhargarh
+Madhya Pradesh	Raghogarh
+Haryana	Rania
