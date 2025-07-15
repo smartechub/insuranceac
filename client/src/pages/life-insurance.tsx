@@ -306,7 +306,7 @@ export default function LifeInsurance() {
           <div className="flex justify-between items-center mb-6">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Life Insurance</h1>
-            <p className="text-gray-600 mt-1">Manage and track life insurance policies</p>
+            <p className="text-gray-600 mt-1">Manage and track life insurance</p>
           </div>
           <div className="flex gap-2">
             {isAdmin && (
