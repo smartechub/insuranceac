@@ -283,19 +283,50 @@ export function AddEditModal({
           branch: formData.branch || null,
           clientId: formData.clientId || null,
           loanId: formData.loanId || null,
+          covidVishwasLoanId: formData.covidVishwasLoanId || null,
+          centerId: formData.centerId || null,
+          insuranceLoanId: formData.insuranceLoanId || null,
           clientName: formData.clientName,
           husbandName: formData.husbandName || null,
+          centreName: formData.centreName || null,
+          deceasedPerson: formData.deceasedPerson || null,
+          deceasedPersonName: formData.deceasedPersonName || null,
           age: formData.age ? parseInt(formData.age) : null,
+          deathDate: formData.deathDate || null,
+          causeOfDeath: formData.causeOfDeath || null,
           loanAmount: formData.loanAmount ? parseFloat(formData.loanAmount) : null,
+          loanName: formData.loanName || null,
+          fundSource: formData.fundSource || null,
+          loanDisbursementDate: formData.loanDisbursementDate || null,
+          loanPurpose: formData.loanPurpose || null,
+          posAtTimeOfDeath: formData.posAtTimeOfDeath ? parseFloat(formData.posAtTimeOfDeath) : null,
+          clientInsuredAmt: formData.clientInsuredAmt ? parseFloat(formData.clientInsuredAmt) : null,
           claimAmount: formData.claimAmount ? parseFloat(formData.claimAmount) : null,
+          iclCreatedDate: formData.iclCreatedDate || null,
+          days: formData.days ? parseInt(formData.days) : null,
+          bucket: formData.bucket || null,
+          kyc: formData.kyc || null,
+          bankPassbook: formData.bankPassbook || null,
+          claimSentDate: formData.claimSentDate || null,
+          coi: formData.coi || null,
           beneficiaryName: formData.beneficiaryName || null,
           bankName: formData.bankName || null,
           bankAccountNo: formData.bankAccountNo || null,
           ifscCode: formData.ifscCode || null,
+          chequeNeft: formData.chequeNeft || null,
+          chequeSentDate: formData.chequeSentDate || null,
+          neftDate: formData.neftDate || null,
+          iclStatus: formData.iclStatus || null,
+          insuranceLoanClosedDate: formData.insuranceLoanClosedDate || null,
           claimStatus: formData.claimStatus || "pending",
           remark1: formData.remark1 || null,
           remark2: formData.remark2 || null,
           remark3: formData.remark3 || null,
+          clientNeftDate: formData.clientNeftDate || null,
+          revisedPaymentLightClient: formData.revisedPaymentLightClient || null,
+          me: formData.me || null,
+          amountMissMatchCovidVishwas: formData.amountMissMatchCovidVishwas || null,
+          finfluxBranch: formData.finfluxBranch || null,
           loanStatus: formData.loanStatus || null,
         }
       : type === "hospicase" 
@@ -333,67 +364,10 @@ export function AddEditModal({
         
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            {type === "user" ? (
+            {type === "life-insurance" ? (
               <>
                 <div>
-                  <Label htmlFor="name">Name *</Label>
-                  <Input
-                    id="name"
-                    value={formData.name}
-                    onChange={(e) => handleInputChange("name", e.target.value)}
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="email">Email *</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => handleInputChange("email", e.target.value)}
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="password">{mode === "add" ? "Password *" : "New Password (leave blank to keep current)"}</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    value={formData.password}
-                    onChange={(e) => handleInputChange("password", e.target.value)}
-                    required={mode === "add"}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="role">Role *</Label>
-                  <Select value={formData.role} onValueChange={(value) => handleInputChange("role", value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select Role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="admin">Admin</SelectItem>
-                      <SelectItem value="viewer">Viewer</SelectItem>
-                      <SelectItem value="auditor">Auditor</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="isActive">Status *</Label>
-                  <Select value={formData.isActive ? "active" : "inactive"} onValueChange={(value) => handleInputChange("isActive", value === "active")}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select Status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="inactive">Inactive</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </>
-            ) : type === "life-insurance" ? (
-              <>
-                <div>
-                  <Label htmlFor="srNo">Sr. No</Label>
+                  <Label htmlFor="srNo">Sr. No.</Label>
                   <Input
                     id="srNo"
                     type="number"
@@ -402,7 +376,7 @@ export function AddEditModal({
                   />
                 </div>
                 <div>
-                  <Label htmlFor="docReceivedDate">Document Received Date</Label>
+                  <Label htmlFor="docReceivedDate">Doc. Received Date</Label>
                   <Input
                     id="docReceivedDate"
                     type="date"
@@ -422,32 +396,42 @@ export function AddEditModal({
                   <Label htmlFor="recoNonReco">Reco/Non Reco</Label>
                   <Select value={formData.recoNonReco} onValueChange={(value) => handleInputChange("recoNonReco", value)}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select" />
+                      <SelectValue placeholder="Select Type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Reco">Reco</SelectItem>
-                      <SelectItem value="Non Reco">Non Reco</SelectItem>
+                      <SelectItem value="reco">Reco</SelectItem>
+                      <SelectItem value="non-reco">Non Reco</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
                   <Label htmlFor="state">State</Label>
-                  <Input
-                    id="state"
-                    value={formData.state}
-                    onChange={(e) => handleInputChange("state", e.target.value)}
-                  />
+                  <Select value={formData.state} onValueChange={(value) => handleInputChange("state", value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select State" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {STATES.map(state => (
+                        <SelectItem key={state} value={state}>{state}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <Label htmlFor="branch">Branch</Label>
-                  <Input
-                    id="branch"
-                    value={formData.branch}
-                    onChange={(e) => handleInputChange("branch", e.target.value)}
-                  />
+                  <Select value={formData.branch} onValueChange={(value) => handleInputChange("branch", value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select Branch" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {BRANCHES.map(branch => (
+                        <SelectItem key={branch} value={branch}>{branch}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
-                  <Label htmlFor="clientId">Client ID</Label>
+                  <Label htmlFor="clientId">Client Id</Label>
                   <Input
                     id="clientId"
                     value={formData.clientId}
@@ -853,6 +837,63 @@ export function AddEditModal({
                       <SelectItem value="active">Active</SelectItem>
                       <SelectItem value="closed">Closed</SelectItem>
                       <SelectItem value="pending">Pending</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </>
+            ) : type === "user" ? (
+              <>
+                <div>
+                  <Label htmlFor="name">Name *</Label>
+                  <Input
+                    id="name"
+                    value={formData.name}
+                    onChange={(e) => handleInputChange("name", e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="email">Email *</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => handleInputChange("email", e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="password">{mode === "add" ? "Password *" : "New Password (leave blank to keep current)"}</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={formData.password}
+                    onChange={(e) => handleInputChange("password", e.target.value)}
+                    required={mode === "add"}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="role">Role *</Label>
+                  <Select value={formData.role} onValueChange={(value) => handleInputChange("role", value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select Role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="admin">Admin</SelectItem>
+                      <SelectItem value="viewer">Viewer</SelectItem>
+                      <SelectItem value="auditor">Auditor</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="isActive">Status *</Label>
+                  <Select value={formData.isActive ? "active" : "inactive"} onValueChange={(value) => handleInputChange("isActive", value === "active")}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="inactive">Inactive</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
