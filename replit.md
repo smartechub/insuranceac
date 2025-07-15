@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a full-stack Insurance Tracker System built to manage and track Life Insurance policies and Hospicase claims. The application provides a comprehensive dashboard, role-based authentication, data import/export capabilities, and audit logging functionality.
+This is a full-stack Insurance Tracker System built to manage and track Life Insurance policies and Hospicase claims. The application provides a comprehensive dashboard, role-based authentication, data import/export capabilities, audit logging functionality, and an interactive onboarding tutorial system.
 
 ## User Preferences
 
@@ -51,6 +51,8 @@ Preferred communication style: Simple, everyday language.
 - **Data Tables**: Sortable, filterable tables with pagination
 - **Modal System**: Add/edit/delete operations with confirmation dialogs
 - **Dashboard**: Real-time statistics and summary cards
+- **Onboarding Tutorial**: Interactive step-by-step guide for new users
+- **Help System**: Accessible help menu with tutorial restart functionality
 
 ## Data Flow
 

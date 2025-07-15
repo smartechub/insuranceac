@@ -7,6 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { getAuthState } from "@/lib/auth";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useOnboarding } from "@/hooks/use-onboarding";
+import { HelpMenu } from "@/components/onboarding/help-menu";
+import { OnboardingTutorial } from "@/components/onboarding/onboarding-tutorial";
 import { 
   Heart, 
   Building2, 
@@ -23,6 +26,7 @@ export default function Dashboard() {
   const isMobile = useIsMobile();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = getAuthState();
+  const { showTutorial, closeTutorial } = useOnboarding();
 
   const { data: stats, isLoading, refetch } = useQuery({
     queryKey: ["/api/dashboard/stats"],
@@ -50,10 +54,13 @@ export default function Dashboard() {
             <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
             <p className="text-gray-600 mt-1">Welcome back, {user?.name}</p>
           </div>
-          <Button onClick={handleRefresh} variant="outline">
-            <RefreshCw className="w-4 h-4 mr-2" />
-            Refresh
-          </Button>
+          <div className="flex gap-2">
+            <HelpMenu userRole={user?.role || "viewer"} />
+            <Button onClick={handleRefresh} variant="outline">
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Refresh
+            </Button>
+          </div>
         </div>
 
         {/* Summary Statistics */}
@@ -183,6 +190,12 @@ export default function Dashboard() {
           </Card>
         </div>
       </div>
+      
+      <OnboardingTutorial
+        isOpen={showTutorial}
+        onClose={closeTutorial}
+        userRole={user?.role || "viewer"}
+      />
     </div>
   );
 }
