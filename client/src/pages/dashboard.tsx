@@ -2,7 +2,9 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Sidebar } from "@/components/layout/sidebar";
 import { StatsCard } from "@/components/shared/stats-card";
+import { AnimatedStatsCard } from "@/components/shared/animated-stats-card";
 import { Button } from "@/components/ui/button";
+import { EnhancedButton } from "@/components/ui/enhanced-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { getAuthState } from "@/lib/auth";
@@ -10,6 +12,15 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useOnboarding } from "@/hooks/use-onboarding";
 import { HelpMenu } from "@/components/onboarding/help-menu";
 import { OnboardingTutorial } from "@/components/onboarding/onboarding-tutorial";
+import { 
+  FadeIn, 
+  HoverScale, 
+  StaggerContainer, 
+  StaggerItem, 
+  CountUp, 
+  Bounce, 
+  Pulse 
+} from "@/components/ui/microinteractions";
 import { 
   Heart, 
   Building2, 
@@ -64,130 +75,146 @@ export default function Dashboard() {
         </div>
 
         {/* Summary Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <StatsCard
-            title="Total Life Insurance Policies"
-            value={lifeInsuranceStats.total || 0}
-            icon={Heart}
-            iconColor="text-blue-600"
-            trend={{ value: "+12%", isPositive: true }}
-          />
-          <StatsCard
-            title="Total Hospicase Claims"
-            value={hospicaseStats.total || 0}
-            icon={Building2}
-            iconColor="text-green-600"
-            trend={{ value: "-3%", isPositive: false }}
-          />
-          <StatsCard
-            title="Pending Claims"
-            value={hospicaseStats.pending || 0}
-            icon={Clock}
-            iconColor="text-yellow-600"
-            subtitle="Requires attention"
-          />
-          <StatsCard
-            title="Settled Claims"
-            value={hospicaseStats.settled || 0}
-            icon={CheckCircle}
-            iconColor="text-green-600"
-            trend={{ value: "+8%", isPositive: true }}
-          />
-        </div>
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <StaggerItem>
+            <AnimatedStatsCard
+              title="Total Life Insurance Policies"
+              value={lifeInsuranceStats.total || 0}
+              icon={Heart}
+              iconColor="text-blue-600"
+              trend={{ value: "+12%", isPositive: true }}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <AnimatedStatsCard
+              title="Total Hospicase Claims"
+              value={hospicaseStats.total || 0}
+              icon={Building2}
+              iconColor="text-green-600"
+              trend={{ value: "-3%", isPositive: false }}
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <AnimatedStatsCard
+              title="Pending Claims"
+              value={hospicaseStats.pending || 0}
+              icon={Clock}
+              iconColor="text-yellow-600"
+              subtitle="Requires attention"
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <AnimatedStatsCard
+              title="Settled Claims"
+              value={hospicaseStats.settled || 0}
+              icon={CheckCircle}
+              iconColor="text-green-600"
+              trend={{ value: "+8%", isPositive: true }}
+            />
+          </StaggerItem>
+        </StaggerContainer>
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card className="stats-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Heart className="w-5 h-5 text-blue-600" />
-                Life Insurance Module
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-gray-600 mb-4">
-                Manage life insurance policies, track claims, and monitor policy status.
-              </p>
-              
-              <div className="grid grid-cols-2 gap-4 mb-4">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600">
-                    {lifeInsuranceStats.active || 0}
+          <HoverScale>
+            <Card className="stats-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Heart className="w-5 h-5 text-blue-600" />
+                  Life Insurance Module
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600 mb-4">
+                  Manage life insurance policies, track claims, and monitor policy status.
+                </p>
+                
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-blue-600">
+                      <CountUp value={lifeInsuranceStats.active || 0} />
+                    </div>
+                    <div className="text-sm text-gray-600">Active Policies</div>
                   </div>
-                  <div className="text-sm text-gray-600">Active Policies</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-yellow-600">
-                    {lifeInsuranceStats.pending || 0}
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-yellow-600">
+                      <CountUp value={lifeInsuranceStats.pending || 0} />
+                    </div>
+                    <div className="text-sm text-gray-600">Pending</div>
                   </div>
-                  <div className="text-sm text-gray-600">Pending</div>
                 </div>
-              </div>
-              
-              <div className="flex gap-2">
-                <Button asChild className="flex-1">
-                  <a href="/life-insurance">
-                    <Heart className="w-4 h-4 mr-2" />
-                    View Policies
-                  </a>
-                </Button>
-                {user?.role === "admin" && (
-                  <Button variant="outline" asChild>
-                    <a href="/life-insurance?action=add">
-                      <Plus className="w-4 h-4 mr-2" />
-                      Add New
+                
+                <div className="flex gap-2">
+                  <EnhancedButton asChild className="flex-1">
+                    <a href="/life-insurance">
+                      <Heart className="w-4 h-4 mr-2" />
+                      View Policies
                     </a>
-                  </Button>
-                )}
+                  </EnhancedButton>
+                  {user?.role === "admin" && (
+                    <EnhancedButton variant="outline" asChild>
+                      <a href="/life-insurance?action=add">
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add New
+                      </a>
+                    </EnhancedButton>
+                  )}
               </div>
             </CardContent>
           </Card>
+          </HoverScale>
 
-          <Card className="stats-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-green-600" />
-                Hospicase Module
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-gray-600 mb-4">
-                Track hospital claims, manage settlements, and monitor claim status.
-              </p>
-              
-              <div className="grid grid-cols-2 gap-4 mb-4">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-green-600">
-                    {hospicaseStats.settled || 0}
+          <HoverScale>
+            <Card className="stats-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Building2 className="w-5 h-5 text-green-600" />
+                  Hospicase Module
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600 mb-4">
+                  Track hospital claims, manage settlements, and monitor claim status.
+                </p>
+                
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-green-600">
+                      <CountUp value={hospicaseStats.settled || 0} />
+                    </div>
+                    <div className="text-sm text-gray-600">Settled</div>
                   </div>
-                  <div className="text-sm text-gray-600">Settled</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-yellow-600">
-                    {hospicaseStats.pending || 0}
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-yellow-600">
+                      <CountUp value={hospicaseStats.pending || 0} />
+                    </div>
+                    <div className="text-sm text-gray-600">Pending</div>
                   </div>
-                  <div className="text-sm text-gray-600">Pending</div>
                 </div>
-              </div>
-              
-              <div className="flex gap-2">
-                <Button asChild className="flex-1">
-                  <a href="/hospicase">
-                    <Building2 className="w-4 h-4 mr-2" />
-                    View Claims
-                  </a>
-                </Button>
-                {user?.role === "admin" && (
-                  <Button variant="outline" asChild>
-                    <a href="/hospicase?action=add">
-                      <Plus className="w-4 h-4 mr-2" />
-                      Add New
-                    </a>
-                  </Button>
-                )}
+                
+                <div className="flex gap-2">
+                  <HoverScale>
+                    <Button asChild className="flex-1">
+                      <a href="/hospicase">
+                        <Building2 className="w-4 h-4 mr-2" />
+                        View Claims
+                      </a>
+                    </Button>
+                  </HoverScale>
+                  {user?.role === "admin" && (
+                    <HoverScale>
+                      <Button variant="outline" asChild>
+                        <a href="/hospicase?action=add">
+                          <Plus className="w-4 h-4 mr-2" />
+                          Add New
+                        </a>
+                      </Button>
+                    </HoverScale>
+                  )}
               </div>
             </CardContent>
           </Card>
+          </HoverScale>
         </div>
       </div>
       

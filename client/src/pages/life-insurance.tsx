@@ -15,6 +15,25 @@ import { apiRequest } from "@/lib/queryClient";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { STATES, BRANCHES, POLICY_STATUSES, CLAIM_STATUSES } from "@/lib/constants";
 import { 
+  FadeIn, 
+  HoverScale, 
+  StaggerContainer, 
+  StaggerItem, 
+  Bounce
+} from "@/components/ui/microinteractions";
+import { 
+  AnimatedCard, 
+  AnimatedTable, 
+  AnimatedTableHeader, 
+  AnimatedTableBody, 
+  AnimatedTableRow, 
+  AnimatedTableCell, 
+  AnimatedSearch,
+  AnimatedBadge
+} from "@/components/ui/animated-table";
+import { AnimatedButton } from "@/components/ui/animated-button";
+import { LoadingSpinner, TableSkeleton } from "@/components/ui/loading-spinner";
+import { 
   Plus, 
   Upload, 
   Download, 
@@ -283,9 +302,10 @@ export default function LifeInsurance() {
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       
       <div className={`${isMobile ? "" : "ml-80"} p-6`}>
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Life Insurance Policies</h1>
+        <FadeIn>
+          <div className="flex justify-between items-center mb-6">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Life Insurance Policies</h1>
             <p className="text-gray-600 mt-1">Manage and track life insurance policies</p>
           </div>
           <div className="flex gap-2">
@@ -441,6 +461,7 @@ export default function LifeInsurance() {
           description="This action cannot be undone. The policy will be permanently deleted from the system."
           isLoading={deleteMutation.isPending}
         />
+        </FadeIn>
       </div>
     </div>
   );
