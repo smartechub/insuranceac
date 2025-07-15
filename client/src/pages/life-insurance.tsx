@@ -305,7 +305,7 @@ export default function LifeInsurance() {
         <FadeIn>
           <div className="flex justify-between items-center mb-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Life Insurance Policies</h1>
+              <h1 className="text-3xl font-bold text-gray-900">Life Insurance</h1>
             <p className="text-gray-600 mt-1">Manage and track life insurance policies</p>
           </div>
           <div className="flex gap-2">
