@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { STATES, BRANCHES, HOSPITALS, POLICY_STATUSES, CLAIM_STATUSES } from "@/lib/constants";
+import { STATES, BRANCHES, HOSPITALS, POLICY_STATUSES, CLAIM_STATUSES, RECO_NON_RECO, BANK_PASSBOOK, ICL_STATUS, LOAN_STATUS } from "@/lib/constants";
 
 interface AddEditModalProps {
   isOpen: boolean;
@@ -28,7 +28,6 @@ export function AddEditModal({
   const { toast } = useToast();
   const [formData, setFormData] = useState({
     // Life insurance comprehensive fields
-    srNo: "",
     docReceivedDate: "",
     insurerName: "",
     recoNonReco: "",
@@ -275,7 +274,6 @@ export function AddEditModal({
     // Prepare data for submission
     const submitData = type === "life-insurance" 
       ? {
-          srNo: formData.srNo ? parseInt(formData.srNo) : null,
           docReceivedDate: formData.docReceivedDate || null,
           insurerName: formData.insurerName || null,
           recoNonReco: formData.recoNonReco || null,
@@ -368,15 +366,6 @@ export function AddEditModal({
             {type === "life-insurance" ? (
               <>
                 <div>
-                  <Label htmlFor="srNo">Sr. No.</Label>
-                  <Input
-                    id="srNo"
-                    type="number"
-                    value={formData.srNo}
-                    onChange={(e) => handleInputChange("srNo", e.target.value)}
-                  />
-                </div>
-                <div>
                   <Label htmlFor="docReceivedDate">Doc. Received Date</Label>
                   <Input
                     id="docReceivedDate"
@@ -400,8 +389,9 @@ export function AddEditModal({
                       <SelectValue placeholder="Select Type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="reco">Reco</SelectItem>
-                      <SelectItem value="non-reco">Non Reco</SelectItem>
+                      {RECO_NON_RECO.map(option => (
+                        <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -647,11 +637,16 @@ export function AddEditModal({
                 </div>
                 <div>
                   <Label htmlFor="bankPassbook">Bank Passbook</Label>
-                  <Input
-                    id="bankPassbook"
-                    value={formData.bankPassbook}
-                    onChange={(e) => handleInputChange("bankPassbook", e.target.value)}
-                  />
+                  <Select value={formData.bankPassbook} onValueChange={(value) => handleInputChange("bankPassbook", value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {BANK_PASSBOOK.map(option => (
+                        <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <Label htmlFor="claimSentDate">Claim Sent Date</Label>
@@ -734,11 +729,16 @@ export function AddEditModal({
                 </div>
                 <div>
                   <Label htmlFor="iclStatus">ICL Status</Label>
-                  <Input
-                    id="iclStatus"
-                    value={formData.iclStatus}
-                    onChange={(e) => handleInputChange("iclStatus", e.target.value)}
-                  />
+                  <Select value={formData.iclStatus} onValueChange={(value) => handleInputChange("iclStatus", value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ICL_STATUS.map(option => (
+                        <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <Label htmlFor="insuranceLoanClosedDate">Insurance Loan Closed Date</Label>
@@ -835,9 +835,9 @@ export function AddEditModal({
                       <SelectValue placeholder="Select Status" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="closed">Closed</SelectItem>
-                      <SelectItem value="pending">Pending</SelectItem>
+                      {LOAN_STATUS.map(option => (
+                        <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -991,7 +991,7 @@ export function AddEditModal({
             )}
           </div>
           
-          {(type === "life-insurance" || type === "hospicase") && (
+          {type === "hospicase" && (
             <div className="col-span-2">
               <Label htmlFor="address">Address</Label>
               <Textarea

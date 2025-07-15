@@ -1,0 +1,315 @@
+Please Remove Table in Life Insurance Policies
+Sr No.,Address
+
+Please Update the table and add drop down 
+Table Name: Reco/ Non Reco
+Recoverable No Recoverable
+
+
+Please update the table and add the drop down.
+Tabme Name:State
+Rajasthan
+Gujarat
+Haryana
+Madhya Pradesh
+Himachal Pradesh
+Uttar Pradesh
+Odisha
+Jharkhand
+Uttarakhand
+
+Please update the table and add the drop down.
+
+Table name: Branch
+Pali
+Dhandhuka
+Udaipurwati
+Bhinder
+Gandhinagar
+Limkheda
+Abu Road
+KOSLI
+Rajkot
+Limdi
+Thandla
+Nadiad
+Bilara
+Jetpur
+JIND
+NARAINGARH
+Mandsaur
+Fatepura
+Khatushyamji
+Takhatgarh
+Thasra
+Petlad
+Bhawanimandi
+Piplod
+Maninagar
+Idar
+Bardoli
+Botad
+KAITHAL
+Gandhidham2
+BILASPUR
+Dholka
+Bharatpur
+Mandalgarh
+Bhinmal
+Vadali
+Shahpura 2
+Ujjain
+Hanumangarh
+Santrampur
+Bijainagar
+Sagwara
+Dhrangadhra
+Sirohi
+Nagor
+Anand
+Morva
+HISAR
+Dahod
+Bhavnagar
+Bijoliya
+Suratgarh
+Jhalawar
+Nohar
+Bhim
+Sardarshahar
+Halol
+PATAUDI
+Vyara
+Nimbahera
+Lunawada
+Bhiwani
+Phagi
+Bhilwara
+Falna
+Kheda
+Kota
+Bagidora
+Singhana
+Palitana
+Beawar
+Ladwa
+Balotra
+Viramgam
+Kherli
+Padra
+Thanagazi
+JHAJJAR
+GUNA
+JIRAPUR
+SIRSA
+Padmapur
+Una
+Jasdan
+Ratlam
+Nokha
+PANIPAT
+Indore
+Ghoghamba
+Waghodia
+Barmer
+Behror
+Jaora
+Chittorgarh
+Vansda
+Gadhada
+Neem Ka Thana
+SHAMGARH
+Shamalaji
+Anjar
+Pilani
+AGAR MALWA
+Parbatsar
+BIAORA
+Ameth
+Degana
+Losal
+Morbi
+Sanjeli
+HOSHANGABAD
+Bikaner
+Bansur
+Taranagar
+Gohana
+Ellishbridge
+Godhra
+Valsad
+Ratangarh
+BADNAGAR
+Deoli
+Limbdi
+Jhunjhunu
+Pundri
+Ambaji
+CHARKHI DADRI
+Gangartalai
+Dabra
+Jhabua
+Bayana
+Sukhsar
+Uklana Mandi
+Parwanoo
+Paonta Sahib
+Sonipat
+Zalod
+Diwada
+Shehera
+Devgarhbaria
+Bar
+Chhatarpur
+Dharuhera
+Rajsamand
+Ramganjmandi
+Asind
+Dhanpur
+Nakhatrana
+Anuppur
+Naroda
+Sanchore
+Mora
+Jalore
+Rawatbhata
+Malpura
+Bassi
+Jind 2
+Mahwa
+Osian
+Khair
+Meghraj
+Mandla
+Shakkargarh
+Meghnagar
+Limdi2
+Sarsawa
+Khambhat
+Jamnagar
+Didwana
+Sidhi
+Suwasara
+Kapadvanj
+GudaMalani
+Salumbar
+Rewa
+Nagal
+Bhattu Mandi
+Malhargarh
+Balugaon
+Satna
+Gharaunda
+Kangra
+Chauhtan
+Fatehabad
+Bhopalgarh
+Mawana
+Parjang
+Shant Road
+Tundla
+Dhampur
+Katni
+Hazaribagh
+Govardhan
+Buguda
+Balakati
+Sardhar
+Muzaffarnagar
+Angul
+Panki
+Keonjhar
+Firozabad
+Gajraula
+Bhanjanagar
+Deoghar
+Dhenkanal
+Sasni
+Bishrampur
+Khambhaliya
+Balikuda
+Najibabad
+Digapahandi
+Kiraoli
+Laksar
+Bhadrak
+Nayagarh
+Kasganj
+BILASPUR_HP
+Lohgarh
+Nischintakoili
+Shamli
+Khordha
+Jalesar
+Singvad
+Garbada
+Aska
+Sikar
+Giridih
+Siyana
+Rudrapur
+Basudevpur
+Bundu
+Odagaon
+Rania
+Bagodar
+Rajganj
+Sakhigopal
+Gangapur
+Champua
+Jhabrera
+Laxmangarh
+Shikohabad
+Khairthal
+Kumher
+Bulandshahr
+Chhata
+Kekri
+Mandar
+Kalyanpur
+Virpur
+Rupbas
+Gumla
+Gira
+Sindhari
+Waghjipur
+Nasirabad
+Ramsar
+Chandikhol
+Jojawar
+Kamakhyanagar
+Khatauli
+Talcher
+Rahama
+Chandankiyari
+Rajdhanwar
+Raghogarh
+Damnagar
+Chatra
+Hinjilicut
+Chhendipada
+Domchanch
+Patan
+Kashipur
+Bandu
+Najibabad 
+Jind 2 
+Balikunda
+
+Please update the table and add the drop down.
+Bank Passbook
+Yes /No
+
+Please update the table and add the drop down.
+ICL Status
+Active/ Close /Pending
+
+
+Please update the table and add the drop down.
+Loan Status
+Close as Reschedule
+Close
+Active
+Write Off
+Rejected
+OverPaid
