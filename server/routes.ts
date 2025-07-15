@@ -267,61 +267,113 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let successCount = 0;
       let errorCount = 0;
 
+      // Helper function to parse Excel dates and string dates
+      const parseExcelDate = (value: any) => {
+        if (!value) return null;
+        
+        // If it's already a Date object, return it
+        if (value instanceof Date) return value;
+        
+        // If it's a number (Excel serial date), convert it
+        if (typeof value === 'number') {
+          // Excel serial date starts from 1900-01-01, but JavaScript Date starts from 1970-01-01
+          // Excel serial date 1 = 1900-01-01, so we need to adjust
+          const excelEpoch = new Date(1900, 0, 1);
+          const daysSinceEpoch = value - 1; // Excel counts from 1, not 0
+          return new Date(excelEpoch.getTime() + daysSinceEpoch * 24 * 60 * 60 * 1000);
+        }
+        
+        // If it's a string, try to parse it
+        if (typeof value === 'string') {
+          // Try different date formats
+          const formats = [
+            /^\d{2}-\d{2}-\d{2}$/, // DD-MM-YY
+            /^\d{2}-\d{2}-\d{4}$/, // DD-MM-YYYY
+            /^\d{4}-\d{2}-\d{2}$/, // YYYY-MM-DD
+          ];
+          
+          for (const format of formats) {
+            if (format.test(value)) {
+              if (value.includes('-')) {
+                const parts = value.split('-');
+                if (parts[0].length === 2 && parts[2].length === 2) {
+                  // DD-MM-YY format, convert YY to 20YY
+                  const year = parseInt(parts[2]) + 2000;
+                  return new Date(year, parseInt(parts[1]) - 1, parseInt(parts[0]));
+                } else if (parts[0].length === 2 && parts[2].length === 4) {
+                  // DD-MM-YYYY format
+                  return new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+                } else if (parts[0].length === 4) {
+                  // YYYY-MM-DD format
+                  return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+                }
+              }
+            }
+          }
+          
+          // Fallback to standard Date parsing
+          const parsed = new Date(value);
+          return isNaN(parsed.getTime()) ? null : parsed;
+        }
+        
+        return null;
+      };
+
       // Map CSV columns to database schema
       const mapRowToSchema = (row: any) => {
         return {
-          docReceivedDate: row["Doc Received Date"] ? new Date(row["Doc Received Date"]) : null,
-          insurerName: row["Insurer Name"],
-          recoNonReco: row["Reco/Non-Reco"],
-          state: row["State"],
-          branch: row["Branch"],
-          clientId: row["Client ID"],
-          loanId: row["Loan ID"],
-          covidVishwasLoanId: row["Covid Vishwas Loan ID"],
-          centerId: row["Center ID"],
-          insuranceLoanId: row["Insurance Loan ID"],
-          clientName: row["Client Name"],
-          husbandName: row["Husband Name"],
-          centreName: row["Centre Name"],
-          deceasedPerson: row["Deceased Person"],
-          deceasedPersonName: row["Deceased Person Name"],
-          age: row["Age"] ? parseInt(row["Age"]) : null,
-          deathDate: row["Death Date"] ? new Date(row["Death Date"]) : null,
-          causeOfDeath: row["Cause of Death"],
-          loanAmount: row["Loan Amount"] ? parseFloat(row["Loan Amount"]) : null,
-          loanName: row["Loan Name"],
-          fundSource: row["Fund Source"],
-          loanDisbursementDate: row["Loan Disbursement Date"] ? new Date(row["Loan Disbursement Date"]) : null,
-          loanPurpose: row["Loan Purpose"],
-          posAtTimeOfDeath: row["POS at Time of Death"] ? parseFloat(row["POS at Time of Death"]) : null,
-          clientInsuredAmt: row["Client Insured Amount"] ? parseFloat(row["Client Insured Amount"]) : null,
-          claimAmount: row["Claim Amount"] ? parseFloat(row["Claim Amount"]) : null,
-          iclCreatedDate: row["ICL Created Date"] ? new Date(row["ICL Created Date"]) : null,
-          days: row["Days"] ? parseInt(row["Days"]) : null,
-          bucket: row["Bucket"],
-          kyc: row["KYC"],
-          bankPassbook: row["Bank Passbook"],
-          claimSentDate: row["Claim Sent Date"] ? new Date(row["Claim Sent Date"]) : null,
-          coi: row["COI"],
-          beneficiaryName: row["Beneficiary Name"],
-          bankName: row["Bank Name"],
-          bankAccountNo: row["Bank Account No"],
-          ifscCode: row["IFSC Code"],
-          chequeNeft: row["Cheque/NEFT"],
-          chequeSentDate: row["Cheque Sent Date"] ? new Date(row["Cheque Sent Date"]) : null,
-          neftDate: row["NEFT Date"] ? new Date(row["NEFT Date"]) : null,
-          iclStatus: row["ICL Status"],
-          insuranceLoanClosedDate: row["Insurance Loan Closed Date"] ? new Date(row["Insurance Loan Closed Date"]) : null,
-          claimStatus: row["Claim Status"] || "pending",
-          remark1: row["Remark1"],
-          remark2: row["Remark2"],
-          remark3: row["Remark3"],
-          clientNeftDate: row["Client NEFT Date"] ? new Date(row["Client NEFT Date"]) : null,
-          revisedPaymentLightClient: row["Revised Payment Light Client"],
-          me: row["ME"],
-          amountMissMatchCovidVishwas: row["Amount Miss Match Covid Vishwas"],
-          finfluxBranch: row["Finflux Branch"],
-          loanStatus: row["Loan Status"],
+          docReceivedDate: parseExcelDate(row["Doc Received Date"]),
+          insurerName: row["Insurer Name"] ? String(row["Insurer Name"]) : null,
+          recoNonReco: row["Reco/Non-Reco"] ? String(row["Reco/Non-Reco"]) : null,
+          state: row["State"] ? String(row["State"]) : null,
+          branch: row["Branch"] ? String(row["Branch"]) : null,
+          clientId: row["Client ID"] ? String(row["Client ID"]) : null,
+          loanId: row["Loan ID"] ? String(row["Loan ID"]) : null,
+          covidVishwasLoanId: row["Covid Vishwas Loan ID"] ? String(row["Covid Vishwas Loan ID"]) : null,
+          centerId: row["Center ID"] ? String(row["Center ID"]) : null,
+          insuranceLoanId: row["Insurance Loan ID"] ? String(row["Insurance Loan ID"]) : null,
+          clientName: row["Client Name"] ? String(row["Client Name"]) : null,
+          husbandName: row["Husband Name"] ? String(row["Husband Name"]) : null,
+          centreName: row["Centre Name"] ? String(row["Centre Name"]) : null,
+          deceasedPerson: row["Deceased Person"] ? String(row["Deceased Person"]) : null,
+          deceasedPersonName: row["Deceased Person Name"] ? String(row["Deceased Person Name"]) : null,
+          age: row["Age"] ? parseInt(String(row["Age"])) : null,
+          deathDate: parseExcelDate(row["Death Date"]),
+          causeOfDeath: row["Cause of Death"] ? String(row["Cause of Death"]) : null,
+          loanAmount: row["Loan Amount"] ? parseFloat(String(row["Loan Amount"])) : null,
+          loanName: row["Loan Name"] ? String(row["Loan Name"]) : null,
+          fundSource: row["Fund Source"] ? String(row["Fund Source"]) : null,
+          loanDisbursementDate: parseExcelDate(row["Loan Disbursement Date"]),
+          loanPurpose: row["Loan Purpose"] ? String(row["Loan Purpose"]) : null,
+          posAtTimeOfDeath: row["POS at Time of Death"] ? parseFloat(String(row["POS at Time of Death"])) : null,
+          clientInsuredAmt: row["Client Insured Amount"] ? parseFloat(String(row["Client Insured Amount"])) : null,
+          claimAmount: row["Claim Amount"] ? parseFloat(String(row["Claim Amount"])) : null,
+          iclCreatedDate: parseExcelDate(row["ICL Created Date"]),
+          days: row["Days"] ? parseInt(String(row["Days"])) : null,
+          bucket: row["Bucket"] ? String(row["Bucket"]) : null,
+          kyc: row["KYC"] ? String(row["KYC"]) : null,
+          bankPassbook: row["Bank Passbook"] ? String(row["Bank Passbook"]) : null,
+          claimSentDate: parseExcelDate(row["Claim Sent Date"]),
+          coi: row["COI"] ? String(row["COI"]) : null,
+          beneficiaryName: row["Beneficiary Name"] ? String(row["Beneficiary Name"]) : null,
+          bankName: row["Bank Name"] ? String(row["Bank Name"]) : null,
+          bankAccountNo: row["Bank Account No"] ? String(row["Bank Account No"]) : null,
+          ifscCode: row["IFSC Code"] ? String(row["IFSC Code"]) : null,
+          chequeNeft: row["Cheque/NEFT"] ? String(row["Cheque/NEFT"]) : null,
+          chequeSentDate: parseExcelDate(row["Cheque Sent Date"]),
+          neftDate: parseExcelDate(row["NEFT Date"]),
+          iclStatus: row["ICL Status"] ? String(row["ICL Status"]) : null,
+          insuranceLoanClosedDate: parseExcelDate(row["Insurance Loan Closed Date"]),
+          claimStatus: row["Claim Status"] ? String(row["Claim Status"]) : "pending",
+          remark1: row["Remark1"] ? String(row["Remark1"]) : null,
+          remark2: row["Remark2"] ? String(row["Remark2"]) : null,
+          remark3: row["Remark3"] ? String(row["Remark3"]) : null,
+          clientNeftDate: parseExcelDate(row["Client NEFT Date"]),
+          revisedPaymentLightClient: row["Revised Payment Light Client"] ? String(row["Revised Payment Light Client"]) : null,
+          me: row["ME"] ? String(row["ME"]) : null,
+          amountMissMatchCovidVishwas: row["Amount Miss Match Covid Vishwas"] ? String(row["Amount Miss Match Covid Vishwas"]) : null,
+          finfluxBranch: row["Finflux Branch"] ? String(row["Finflux Branch"]) : null,
+          loanStatus: row["Loan Status"] ? String(row["Loan Status"]) : null,
         };
       };
 
@@ -556,46 +608,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let successCount = 0;
       let errorCount = 0;
 
+      // Helper function to parse Excel dates and string dates
+      const parseExcelDate = (value: any) => {
+        if (!value) return null;
+        
+        // If it's already a Date object, return it
+        if (value instanceof Date) return value;
+        
+        // If it's a number (Excel serial date), convert it
+        if (typeof value === 'number') {
+          // Excel serial date starts from 1900-01-01, but JavaScript Date starts from 1970-01-01
+          // Excel serial date 1 = 1900-01-01, so we need to adjust
+          const excelEpoch = new Date(1900, 0, 1);
+          const daysSinceEpoch = value - 1; // Excel counts from 1, not 0
+          return new Date(excelEpoch.getTime() + daysSinceEpoch * 24 * 60 * 60 * 1000);
+        }
+        
+        // If it's a string, try to parse it
+        if (typeof value === 'string') {
+          // Try different date formats
+          const formats = [
+            /^\d{2}-\d{2}-\d{2}$/, // DD-MM-YY
+            /^\d{2}-\d{2}-\d{4}$/, // DD-MM-YYYY
+            /^\d{4}-\d{2}-\d{2}$/, // YYYY-MM-DD
+          ];
+          
+          for (const format of formats) {
+            if (format.test(value)) {
+              if (value.includes('-')) {
+                const parts = value.split('-');
+                if (parts[0].length === 2 && parts[2].length === 2) {
+                  // DD-MM-YY format, convert YY to 20YY
+                  const year = parseInt(parts[2]) + 2000;
+                  return new Date(year, parseInt(parts[1]) - 1, parseInt(parts[0]));
+                } else if (parts[0].length === 2 && parts[2].length === 4) {
+                  // DD-MM-YYYY format
+                  return new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+                } else if (parts[0].length === 4) {
+                  // YYYY-MM-DD format
+                  return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+                }
+              }
+            }
+          }
+          
+          // Fallback to standard Date parsing
+          const parsed = new Date(value);
+          return isNaN(parsed.getTime()) ? null : parsed;
+        }
+        
+        return null;
+      };
+
       // Map CSV columns to database schema
       const mapRowToSchema = (row: any) => {
         return {
-          insurerName: row["Insurer Name"],
-          recDate: row["Rec Date"] ? new Date(row["Rec Date"]) : null,
-          days: row["Days"] ? parseInt(row["Days"]) : null,
-          bucket: row["Bucket"],
-          state: row["State"],
-          branch: row["Branch"],
-          clientId: row["Client ID"],
-          loanId: row["Loan ID"],
-          centarName: row["Centar Name"],
-          clientName: row["Client Name"],
-          nameOfInsuredPerson: row["Name of Insured Person"],
-          clientSpouse: row["Client - Spouse"],
-          spouseName: row["Spouse Name"],
-          dateOfAdmission: row["Date of Admission"] ? new Date(row["Date of Admission"]) : null,
-          dateOfDischarge: row["Date of Discharge"] ? new Date(row["Date of Discharge"]) : null,
-          daysHospitalized: row["Days Hospitalized"] ? parseInt(row["Days Hospitalized"]) : null,
-          claimAmount: row["Claim Amount"] ? parseFloat(row["Claim Amount"]) : null,
-          policyStartDate: row["Policy Start Date-Enrolment Date"] ? new Date(row["Policy Start Date-Enrolment Date"]) : null,
-          policyNumber: row["Policy No"],
-          claimStatus: row["Claim Status"] || "pending",
-          instructionReferenceNumber: row["Instruction Reference Number"],
-          customerReferenceNumber: row["Customer Reference Number"],
-          neftDate: row["NEFT Date"] ? new Date(row["NEFT Date"]) : null,
-          neftAmount: row["Amount"] ? parseFloat(row["Amount"]) : null,
-          requiredDocuments: row["Required Documents"],
-          finalRemarks: row["Final remarks"],
-          remark1: row["Remark1"],
-          me: row["ME"],
-          documentUp: row["Document UP"],
-          docBunchAg2: row["DOC Bunch+AG2"],
-          hn: row["hn"],
-          name: row["Name"],
-          loanStatus: row["Loan Status"],
-          finfluxBranch: row["Finflux Branch"],
-          remark: row["Remark"],
-          newLoanStatus: row["New Loan Status"],
-          moJustifiedDays: row["MO (Justified Days)"] ? parseInt(row["MO (Justified Days)"]) : null,
+          insurerName: row["Insurer Name"] ? String(row["Insurer Name"]) : null,
+          recDate: parseExcelDate(row["Rec Date"]),
+          days: row["Days"] ? parseInt(String(row["Days"])) : null,
+          bucket: row["Bucket"] ? String(row["Bucket"]) : null,
+          state: row["State"] ? String(row["State"]) : null,
+          branch: row["Branch"] ? String(row["Branch"]) : null,
+          clientId: row["Client ID"] ? String(row["Client ID"]) : null,
+          loanId: row["Loan ID"] ? String(row["Loan ID"]) : null,
+          centarName: row["Centar Name"] ? String(row["Centar Name"]) : null,
+          clientName: row["Client Name"] ? String(row["Client Name"]) : null,
+          nameOfInsuredPerson: row["Name of Insured Person"] ? String(row["Name of Insured Person"]) : null,
+          clientSpouse: row["Client - Spouse"] ? String(row["Client - Spouse"]) : null,
+          spouseName: row["Spouse Name"] ? String(row["Spouse Name"]) : null,
+          dateOfAdmission: parseExcelDate(row["Date of Admission"]),
+          dateOfDischarge: parseExcelDate(row["Date of Discharge"]),
+          daysHospitalized: row["Days Hospitalized"] ? parseInt(String(row["Days Hospitalized"])) : null,
+          claimAmount: row["Claim Amount"] ? parseFloat(String(row["Claim Amount"])) : null,
+          policyStartDate: parseExcelDate(row["Policy Start Date-Enrolment Date"]),
+          policyNumber: row["Policy No"] ? String(row["Policy No"]) : null,
+          claimStatus: row["Claim Status"] ? String(row["Claim Status"]) : "pending",
+          instructionReferenceNumber: row["Instruction Reference Number"] ? String(row["Instruction Reference Number"]) : null,
+          customerReferenceNumber: row["Customer Reference Number"] ? String(row["Customer Reference Number"]) : null,
+          neftDate: parseExcelDate(row["NEFT Date"]),
+          neftAmount: row["Amount"] ? parseFloat(String(row["Amount"])) : null,
+          requiredDocuments: row["Required Documents"] ? String(row["Required Documents"]) : null,
+          finalRemarks: row["Final remarks"] ? String(row["Final remarks"]) : null,
+          remark1: row["Remark1"] ? String(row["Remark1"]) : null,
+          me: row["ME"] ? String(row["ME"]) : null,
+          documentUp: row["Document UP"] ? String(row["Document UP"]) : null,
+          docBunchAg2: row["DOC Bunch+AG2"] ? String(row["DOC Bunch+AG2"]) : null,
+          hn: row["hn"] ? String(row["hn"]) : null,
+          name: row["Name"] ? String(row["Name"]) : null,
+          loanStatus: row["Loan Status"] ? String(row["Loan Status"]) : null,
+          finfluxBranch: row["Finflux Branch"] ? String(row["Finflux Branch"]) : null,
+          remark: row["Remark"] ? String(row["Remark"]) : null,
+          newLoanStatus: row["New Loan Status"] ? String(row["New Loan Status"]) : null,
+          moJustifiedDays: row["MO (Justified Days)"] ? parseInt(String(row["MO (Justified Days)"])) : null,
         };
       };
 

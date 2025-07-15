@@ -74,6 +74,7 @@ export const lifeInsurancePolicies = pgTable("life_insurance_policies", {
 
 export const hospicaseClaims = pgTable("hospicase_claims", {
   id: serial("id").primaryKey(),
+  claimId: text("claim_id").notNull().unique(),
   insurerName: text("insurer_name").notNull(),
   recDate: timestamp("rec_date"),
   days: integer("days"),
@@ -155,6 +156,7 @@ export const insertLifeInsuranceSchema = createInsertSchema(lifeInsurancePolicie
 
 export const insertHospicaseSchema = createInsertSchema(hospicaseClaims).omit({
   id: true,
+  claimId: true,
   createdAt: true,
   updatedAt: true,
 });
