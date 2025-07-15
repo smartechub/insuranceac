@@ -19,7 +19,7 @@ import {
 } from "@shared/schema";
 import { drizzle } from "drizzle-orm/neon-http";
 import { neon } from "@neondatabase/serverless";
-import { eq, and, like, desc, count, sql } from "drizzle-orm";
+import { eq, and, or, like, desc, count, sql, gte, lte } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -221,19 +221,94 @@ export class MemStorage implements IStorage {
   async getHospicaseClaims(filters?: any): Promise<HospicaseClaim[]> {
     let claims = Array.from(this.hospicaseClaims.values());
     
-    if (filters?.status) {
-      claims = claims.filter(c => c.status === filters.status);
-    }
-    if (filters?.hospital) {
-      claims = claims.filter(c => c.hospital === filters.hospital);
-    }
     if (filters?.search) {
       const searchTerm = filters.search.toLowerCase();
       claims = claims.filter(c => 
         c.patientName.toLowerCase().includes(searchTerm) ||
         c.hospital.toLowerCase().includes(searchTerm) ||
-        c.claimId.toLowerCase().includes(searchTerm)
+        c.claimId.toLowerCase().includes(searchTerm) ||
+        c.treatment.toLowerCase().includes(searchTerm)
       );
+    }
+    
+    if (filters?.claimId) {
+      claims = claims.filter(c => c.claimId.toLowerCase().includes(filters.claimId.toLowerCase()));
+    }
+    
+    if (filters?.patientName) {
+      claims = claims.filter(c => c.patientName.toLowerCase().includes(filters.patientName.toLowerCase()));
+    }
+    
+    if (filters?.clientId) {
+      claims = claims.filter(c => c.clientId.toLowerCase().includes(filters.clientId.toLowerCase()));
+    }
+    
+    if (filters?.loanId) {
+      claims = claims.filter(c => c.loanId.toLowerCase().includes(filters.loanId.toLowerCase()));
+    }
+    
+    if (filters?.insurerName) {
+      claims = claims.filter(c => c.insurerName.toLowerCase().includes(filters.insurerName.toLowerCase()));
+    }
+    
+    if (filters?.state && filters.state !== "all") {
+      claims = claims.filter(c => c.state === filters.state);
+    }
+    
+    if (filters?.branch && filters.branch !== "all") {
+      claims = claims.filter(c => c.branch === filters.branch);
+    }
+    
+    if (filters?.hospital && filters.hospital !== "all") {
+      claims = claims.filter(c => c.hospital === filters.hospital);
+    }
+    
+    if (filters?.treatment) {
+      claims = claims.filter(c => c.treatment.toLowerCase().includes(filters.treatment.toLowerCase()));
+    }
+    
+    if (filters?.claimStatus && filters.claimStatus !== "all") {
+      claims = claims.filter(c => c.status === filters.claimStatus);
+    }
+    
+    if (filters?.settlementStatus && filters.settlementStatus !== "all") {
+      claims = claims.filter(c => c.settlementStatus === filters.settlementStatus);
+    }
+    
+    if (filters?.bucket && filters.bucket !== "all") {
+      claims = claims.filter(c => c.bucket === filters.bucket);
+    }
+    
+    if (filters?.days) {
+      claims = claims.filter(c => c.days === parseInt(filters.days));
+    }
+    
+    if (filters?.claimAmountFrom) {
+      claims = claims.filter(c => c.claimAmount >= parseFloat(filters.claimAmountFrom));
+    }
+    
+    if (filters?.claimAmountTo) {
+      claims = claims.filter(c => c.claimAmount <= parseFloat(filters.claimAmountTo));
+    }
+    
+    if (filters?.admissionDateFrom) {
+      const fromDate = new Date(filters.admissionDateFrom);
+      claims = claims.filter(c => new Date(c.admissionDate) >= fromDate);
+    }
+    
+    if (filters?.admissionDateTo) {
+      const toDate = new Date(filters.admissionDateTo);
+      claims = claims.filter(c => new Date(c.admissionDate) <= toDate);
+    }
+    
+    if (filters?.dischargeDateFrom) {
+      const fromDate = new Date(filters.dischargeDateFrom);
+      claims = claims.filter(c => c.dischargeDate && new Date(c.dischargeDate) >= fromDate);
+    }
+    
+    if (filters?.dischargeDateTo) {
+      const toDate = new Date(filters.dischargeDateTo);
+      claims = claims.filter(c => c.dischargeDate && new Date(c.dischargeDate) <= toDate);
     }
     
     return claims.sort((a, b) => b.createdAt!.getTime() - a.createdAt!.getTime());
@@ -494,19 +569,97 @@ export class PostgreSQLStorage implements IStorage {
   // Hospicase
   async getHospicaseClaims(filters?: any): Promise<HospicaseClaim[]> {
     let query = this.db.select().from(hospicaseClaims);
+    const conditions = [];
     
     if (filters?.search) {
-      query = query.where(
-        like(hospicaseClaims.patientName, `%${filters.search}%`)
+      conditions.push(
+        or(
+          like(hospicaseClaims.patientName, `%${filters.search}%`),
+          like(hospicaseClaims.claimId, `%${filters.search}%`),
+          like(hospicaseClaims.hospital, `%${filters.search}%`),
+          like(hospicaseClaims.treatment, `%${filters.search}%`)
+        )
       );
     }
     
-    if (filters?.status && filters.status !== "all") {
-      query = query.where(eq(hospicaseClaims.status, filters.status));
+    if (filters?.claimId) {
+      conditions.push(like(hospicaseClaims.claimId, `%${filters.claimId}%`));
+    }
+    
+    if (filters?.patientName) {
+      conditions.push(like(hospicaseClaims.patientName, `%${filters.patientName}%`));
+    }
+    
+    if (filters?.clientId) {
+      conditions.push(like(hospicaseClaims.clientId, `%${filters.clientId}%`));
+    }
+    
+    if (filters?.loanId) {
+      conditions.push(like(hospicaseClaims.loanId, `%${filters.loanId}%`));
+    }
+    
+    if (filters?.insurerName) {
+      conditions.push(like(hospicaseClaims.insurerName, `%${filters.insurerName}%`));
+    }
+    
+    if (filters?.state && filters.state !== "all") {
+      conditions.push(eq(hospicaseClaims.state, filters.state));
+    }
+    
+    if (filters?.branch && filters.branch !== "all") {
+      conditions.push(eq(hospicaseClaims.branch, filters.branch));
     }
     
     if (filters?.hospital && filters.hospital !== "all") {
-      query = query.where(eq(hospicaseClaims.hospital, filters.hospital));
+      conditions.push(eq(hospicaseClaims.hospital, filters.hospital));
+    }
+    
+    if (filters?.treatment) {
+      conditions.push(like(hospicaseClaims.treatment, `%${filters.treatment}%`));
+    }
+    
+    if (filters?.claimStatus && filters.claimStatus !== "all") {
+      conditions.push(eq(hospicaseClaims.status, filters.claimStatus));
+    }
+    
+    if (filters?.settlementStatus && filters.settlementStatus !== "all") {
+      conditions.push(eq(hospicaseClaims.settlementStatus, filters.settlementStatus));
+    }
+    
+    if (filters?.bucket && filters.bucket !== "all") {
+      conditions.push(eq(hospicaseClaims.bucket, filters.bucket));
+    }
+    
+    if (filters?.days) {
+      conditions.push(eq(hospicaseClaims.days, parseInt(filters.days)));
+    }
+    
+    if (filters?.claimAmountFrom) {
+      conditions.push(gte(hospicaseClaims.claimAmount, parseFloat(filters.claimAmountFrom)));
+    }
+    
+    if (filters?.claimAmountTo) {
+      conditions.push(lte(hospicaseClaims.claimAmount, parseFloat(filters.claimAmountTo)));
+    }
+    
+    if (filters?.admissionDateFrom) {
+      conditions.push(gte(hospicaseClaims.admissionDate, new Date(filters.admissionDateFrom)));
+    }
+    
+    if (filters?.admissionDateTo) {
+      conditions.push(lte(hospicaseClaims.admissionDate, new Date(filters.admissionDateTo)));
+    }
+    
+    if (filters?.dischargeDateFrom) {
+      conditions.push(gte(hospicaseClaims.dischargeDate, new Date(filters.dischargeDateFrom)));
+    }
+    
+    if (filters?.dischargeDateTo) {
+      conditions.push(lte(hospicaseClaims.dischargeDate, new Date(filters.dischargeDateTo)));
+    }
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
     }
     
     return query.orderBy(desc(hospicaseClaims.createdAt));

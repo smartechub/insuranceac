@@ -328,9 +328,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/hospicase", authenticate, async (req: AuthRequest, res) => {
     try {
       const filters = {
-        status: req.query.status as string,
-        hospital: req.query.hospital as string,
         search: req.query.search as string,
+        claimId: req.query.claimId as string,
+        patientName: req.query.patientName as string,
+        clientId: req.query.clientId as string,
+        loanId: req.query.loanId as string,
+        insurerName: req.query.insurerName as string,
+        state: req.query.state as string,
+        branch: req.query.branch as string,
+        hospital: req.query.hospital as string,
+        treatment: req.query.treatment as string,
+        claimStatus: req.query.claimStatus as string,
+        admissionDateFrom: req.query.admissionDateFrom as string,
+        admissionDateTo: req.query.admissionDateTo as string,
+        dischargeDateFrom: req.query.dischargeDateFrom as string,
+        dischargeDateTo: req.query.dischargeDateTo as string,
+        claimAmountFrom: req.query.claimAmountFrom as string,
+        claimAmountTo: req.query.claimAmountTo as string,
+        settlementStatus: req.query.settlementStatus as string,
+        bucket: req.query.bucket as string,
+        days: req.query.days as string,
       };
 
       const claims = await storage.getHospicaseClaims(filters);
