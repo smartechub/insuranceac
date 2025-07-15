@@ -245,6 +245,19 @@ export function AddEditModal({
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  const handleStateChange = (stateValue: string) => {
+    setFormData(prev => ({
+      ...prev,
+      state: stateValue,
+      branch: "" // Reset branch when state changes
+    }));
+  };
+
+  // Filter branches based on selected state
+  const filteredBranches = formData.state 
+    ? BRANCHES.filter(branch => branch.state === formData.state)
+    : BRANCHES;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -397,7 +410,7 @@ export function AddEditModal({
                 </div>
                 <div>
                   <Label htmlFor="state">State</Label>
-                  <Select value={formData.state} onValueChange={(value) => handleInputChange("state", value)}>
+                  <Select value={formData.state} onValueChange={handleStateChange}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select State" />
                     </SelectTrigger>
@@ -412,10 +425,10 @@ export function AddEditModal({
                   <Label htmlFor="branch">Branch</Label>
                   <Select value={formData.branch} onValueChange={(value) => handleInputChange("branch", value)}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select Branch" />
+                      <SelectValue placeholder={formData.state ? "Select Branch" : "Select State First"} />
                     </SelectTrigger>
                     <SelectContent>
-                      {BRANCHES.map(branch => (
+                      {filteredBranches.map(branch => (
                         <SelectItem key={branch.value} value={branch.value}>{branch.label}</SelectItem>
                       ))}
                     </SelectContent>
@@ -425,16 +438,26 @@ export function AddEditModal({
                   <Label htmlFor="clientId">Client Id</Label>
                   <Input
                     id="clientId"
+                    type="number"
                     value={formData.clientId}
                     onChange={(e) => handleInputChange("clientId", e.target.value)}
+                    onInput={(e) => {
+                      const target = e.target as HTMLInputElement;
+                      target.value = target.value.replace(/[^0-9]/g, '');
+                    }}
                   />
                 </div>
                 <div>
                   <Label htmlFor="loanId">Loan ID</Label>
                   <Input
                     id="loanId"
+                    type="number"
                     value={formData.loanId}
                     onChange={(e) => handleInputChange("loanId", e.target.value)}
+                    onInput={(e) => {
+                      const target = e.target as HTMLInputElement;
+                      target.value = target.value.replace(/[^0-9]/g, '');
+                    }}
                   />
                 </div>
                 <div>
@@ -449,16 +472,26 @@ export function AddEditModal({
                   <Label htmlFor="centerId">Center ID</Label>
                   <Input
                     id="centerId"
+                    type="number"
                     value={formData.centerId}
                     onChange={(e) => handleInputChange("centerId", e.target.value)}
+                    onInput={(e) => {
+                      const target = e.target as HTMLInputElement;
+                      target.value = target.value.replace(/[^0-9]/g, '');
+                    }}
                   />
                 </div>
                 <div>
                   <Label htmlFor="insuranceLoanId">Insurance Loan Id</Label>
                   <Input
                     id="insuranceLoanId"
+                    type="number"
                     value={formData.insuranceLoanId}
                     onChange={(e) => handleInputChange("insuranceLoanId", e.target.value)}
+                    onInput={(e) => {
+                      const target = e.target as HTMLInputElement;
+                      target.value = target.value.replace(/[^0-9]/g, '');
+                    }}
                   />
                 </div>
                 <div>
