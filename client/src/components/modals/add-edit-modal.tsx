@@ -118,7 +118,7 @@ export function AddEditModal({
     
     // Validate required fields
     const requiredFields = type === "life-insurance" 
-      ? ["clientName", "clientEmail", "policyAmount", "premium", "status", "state", "branch"]
+      ? ["clientName"]
       : type === "hospicase" 
       ? ["patientName", "hospital", "treatment", "claimAmount", "status", "admissionDate"]
       : ["name", "email", "role"];
@@ -142,15 +142,28 @@ export function AddEditModal({
     // Prepare data for submission
     const submitData = type === "life-insurance" 
       ? {
+          srNo: formData.srNo ? parseInt(formData.srNo) : null,
+          docReceivedDate: formData.docReceivedDate || null,
+          insurerName: formData.insurerName || null,
+          recoNonReco: formData.recoNonReco || null,
+          state: formData.state || null,
+          branch: formData.branch || null,
+          clientId: formData.clientId || null,
+          loanId: formData.loanId || null,
           clientName: formData.clientName,
-          clientEmail: formData.clientEmail,
-          phone: formData.phone,
-          address: formData.address,
-          policyAmount: formData.policyAmount,
-          premium: formData.premium,
-          status: formData.status,
-          state: formData.state,
-          branch: formData.branch,
+          husbandName: formData.husbandName || null,
+          age: formData.age ? parseInt(formData.age) : null,
+          loanAmount: formData.loanAmount ? parseFloat(formData.loanAmount) : null,
+          claimAmount: formData.claimAmount ? parseFloat(formData.claimAmount) : null,
+          beneficiaryName: formData.beneficiaryName || null,
+          bankName: formData.bankName || null,
+          bankAccountNo: formData.bankAccountNo || null,
+          ifscCode: formData.ifscCode || null,
+          claimStatus: formData.claimStatus || "pending",
+          remark1: formData.remark1 || null,
+          remark2: formData.remark2 || null,
+          remark3: formData.remark3 || null,
+          loanStatus: formData.loanStatus || null,
         }
       : type === "hospicase" 
       ? {
@@ -247,6 +260,76 @@ export function AddEditModal({
             ) : type === "life-insurance" ? (
               <>
                 <div>
+                  <Label htmlFor="srNo">Sr. No</Label>
+                  <Input
+                    id="srNo"
+                    type="number"
+                    value={formData.srNo}
+                    onChange={(e) => handleInputChange("srNo", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="docReceivedDate">Document Received Date</Label>
+                  <Input
+                    id="docReceivedDate"
+                    type="date"
+                    value={formData.docReceivedDate}
+                    onChange={(e) => handleInputChange("docReceivedDate", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="insurerName">Insurer Name</Label>
+                  <Input
+                    id="insurerName"
+                    value={formData.insurerName}
+                    onChange={(e) => handleInputChange("insurerName", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="recoNonReco">Reco/Non Reco</Label>
+                  <Select value={formData.recoNonReco} onValueChange={(value) => handleInputChange("recoNonReco", value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Reco">Reco</SelectItem>
+                      <SelectItem value="Non Reco">Non Reco</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="state">State</Label>
+                  <Input
+                    id="state"
+                    value={formData.state}
+                    onChange={(e) => handleInputChange("state", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="branch">Branch</Label>
+                  <Input
+                    id="branch"
+                    value={formData.branch}
+                    onChange={(e) => handleInputChange("branch", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="clientId">Client ID</Label>
+                  <Input
+                    id="clientId"
+                    value={formData.clientId}
+                    onChange={(e) => handleInputChange("clientId", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="loanId">Loan ID</Label>
+                  <Input
+                    id="loanId"
+                    value={formData.loanId}
+                    onChange={(e) => handleInputChange("loanId", e.target.value)}
+                  />
+                </div>
+                <div>
                   <Label htmlFor="clientName">Client Name *</Label>
                   <Input
                     id="clientName"
@@ -256,87 +339,124 @@ export function AddEditModal({
                   />
                 </div>
                 <div>
-                  <Label htmlFor="clientEmail">Email *</Label>
+                  <Label htmlFor="husbandName">Husband Name</Label>
                   <Input
-                    id="clientEmail"
-                    type="email"
-                    value={formData.clientEmail}
-                    onChange={(e) => handleInputChange("clientEmail", e.target.value)}
-                    required
+                    id="husbandName"
+                    value={formData.husbandName}
+                    onChange={(e) => handleInputChange("husbandName", e.target.value)}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="policyAmount">Policy Amount *</Label>
+                  <Label htmlFor="age">Age</Label>
                   <Input
-                    id="policyAmount"
+                    id="age"
                     type="number"
-                    value={formData.policyAmount}
-                    onChange={(e) => handleInputChange("policyAmount", e.target.value)}
-                    required
+                    value={formData.age}
+                    onChange={(e) => handleInputChange("age", e.target.value)}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="premium">Premium *</Label>
+                  <Label htmlFor="loanAmount">Loan Amount</Label>
                   <Input
-                    id="premium"
+                    id="loanAmount"
                     type="number"
-                    value={formData.premium}
-                    onChange={(e) => handleInputChange("premium", e.target.value)}
-                    required
+                    step="0.01"
+                    value={formData.loanAmount}
+                    onChange={(e) => handleInputChange("loanAmount", e.target.value)}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="status">Status *</Label>
-                  <Select value={formData.status} onValueChange={(value) => handleInputChange("status", value)}>
+                  <Label htmlFor="claimAmount">Claim Amount</Label>
+                  <Input
+                    id="claimAmount"
+                    type="number"
+                    step="0.01"
+                    value={formData.claimAmount}
+                    onChange={(e) => handleInputChange("claimAmount", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="beneficiaryName">Beneficiary Name</Label>
+                  <Input
+                    id="beneficiaryName"
+                    value={formData.beneficiaryName}
+                    onChange={(e) => handleInputChange("beneficiaryName", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="bankName">Bank Name</Label>
+                  <Input
+                    id="bankName"
+                    value={formData.bankName}
+                    onChange={(e) => handleInputChange("bankName", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="bankAccountNo">Bank Account No</Label>
+                  <Input
+                    id="bankAccountNo"
+                    value={formData.bankAccountNo}
+                    onChange={(e) => handleInputChange("bankAccountNo", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="ifscCode">IFSC Code</Label>
+                  <Input
+                    id="ifscCode"
+                    value={formData.ifscCode}
+                    onChange={(e) => handleInputChange("ifscCode", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="claimStatus">Claim Status</Label>
+                  <Select value={formData.claimStatus} onValueChange={(value) => handleInputChange("claimStatus", value)}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select Status" />
                     </SelectTrigger>
                     <SelectContent>
-                      {Object.entries(POLICY_STATUSES).map(([key, value]) => (
-                        <SelectItem key={key} value={value}>
-                          {value.charAt(0).toUpperCase() + value.slice(1)}
-                        </SelectItem>
-                      ))}
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="approved">Approved</SelectItem>
+                      <SelectItem value="settled">Settled</SelectItem>
+                      <SelectItem value="rejected">Rejected</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-                <div>
-                  <Label htmlFor="state">State *</Label>
-                  <Select value={formData.state} onValueChange={(value) => handleInputChange("state", value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select State" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {STATES.map((state) => (
-                        <SelectItem key={state.value} value={state.value}>
-                          {state.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="branch">Branch *</Label>
-                  <Select value={formData.branch} onValueChange={(value) => handleInputChange("branch", value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select Branch" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {BRANCHES.map((branch) => (
-                        <SelectItem key={branch.value} value={branch.value}>
-                          {branch.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="phone">Phone Number</Label>
+                <div className="col-span-2">
+                  <Label htmlFor="remark1">Remark 1</Label>
                   <Input
-                    id="phone"
-                    value={formData.phone}
-                    onChange={(e) => handleInputChange("phone", e.target.value)}
+                    id="remark1"
+                    value={formData.remark1}
+                    onChange={(e) => handleInputChange("remark1", e.target.value)}
                   />
+                </div>
+                <div className="col-span-2">
+                  <Label htmlFor="remark2">Remark 2</Label>
+                  <Input
+                    id="remark2"
+                    value={formData.remark2}
+                    onChange={(e) => handleInputChange("remark2", e.target.value)}
+                  />
+                </div>
+                <div className="col-span-2">
+                  <Label htmlFor="remark3">Remark 3</Label>
+                  <Input
+                    id="remark3"
+                    value={formData.remark3}
+                    onChange={(e) => handleInputChange("remark3", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="loanStatus">Loan Status</Label>
+                  <Select value={formData.loanStatus} onValueChange={(value) => handleInputChange("loanStatus", value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="closed">Closed</SelectItem>
+                      <SelectItem value="pending">Pending</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </>
             ) : (

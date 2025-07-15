@@ -33,7 +33,7 @@ export default function LifeInsurance() {
   // Filters
   const [filters, setFilters] = useState({
     search: "",
-    status: "all",
+    claimStatus: "all",
     state: "all",
     branch: "all",
   });
@@ -209,7 +209,7 @@ export default function LifeInsurance() {
   const resetFilters = () => {
     setFilters({
       search: "",
-      status: "all",
+      claimStatus: "all",
       state: "all",
       branch: "all",
     });
@@ -217,22 +217,27 @@ export default function LifeInsurance() {
 
   // Table columns
   const columns = [
-    { key: "policyId", label: "Policy ID" },
+    { key: "srNo", label: "Sr. No" },
     { key: "clientName", label: "Client Name" },
-    { key: "clientEmail", label: "Email" },
-    { 
-      key: "policyAmount", 
-      label: "Policy Amount",
-      render: (value: number) => `$${value?.toLocaleString()}`
-    },
-    { 
-      key: "premium", 
-      label: "Premium",
-      render: (value: number) => `$${value?.toLocaleString()}/year`
-    },
-    { key: "status", label: "Status" },
+    { key: "clientId", label: "Client ID" },
+    { key: "loanId", label: "Loan ID" },
+    { key: "insurerName", label: "Insurer Name" },
     { key: "state", label: "State" },
     { key: "branch", label: "Branch" },
+    { 
+      key: "loanAmount", 
+      label: "Loan Amount",
+      render: (value: number) => value ? `₹${value.toLocaleString()}` : "-"
+    },
+    { 
+      key: "claimAmount", 
+      label: "Claim Amount",
+      render: (value: number) => value ? `₹${value.toLocaleString()}` : "-"
+    },
+    { key: "claimStatus", label: "Claim Status" },
+    { key: "beneficiaryName", label: "Beneficiary" },
+    { key: "bankName", label: "Bank Name" },
+    { key: "loanStatus", label: "Loan Status" },
     { 
       key: "createdAt", 
       label: "Created Date",
@@ -299,14 +304,14 @@ export default function LifeInsurance() {
               </div>
             </div>
             <div>
-              <Label htmlFor="status">Status</Label>
-              <Select value={filters.status} onValueChange={(value) => setFilters(prev => ({ ...prev, status: value }))}>
+              <Label htmlFor="claimStatus">Claim Status</Label>
+              <Select value={filters.claimStatus} onValueChange={(value) => setFilters(prev => ({ ...prev, claimStatus: value }))}>
                 <SelectTrigger>
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Status</SelectItem>
-                  {Object.entries(POLICY_STATUSES).map(([key, value]) => (
+                  {Object.entries(CLAIM_STATUSES).map(([key, value]) => (
                     <SelectItem key={key} value={value}>
                       {value.charAt(0).toUpperCase() + value.slice(1)}
                     </SelectItem>

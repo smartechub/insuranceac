@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, decimal, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, decimal, uuid, date, varchar, numeric } from "drizzle-orm/pg-core";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -15,16 +15,59 @@ export const users = pgTable("users", {
 
 export const lifeInsurancePolicies = pgTable("life_insurance_policies", {
   id: serial("id").primaryKey(),
-  policyId: text("policy_id").notNull().unique(),
+  srNo: integer("sr_no"),
+  docReceivedDate: date("doc_received_date"),
+  insurerName: text("insurer_name"),
+  recoNonReco: text("reco_non_reco"),
+  state: text("state"),
+  branch: text("branch"),
+  clientId: text("client_id"),
+  loanId: text("loan_id"),
+  covidVishwasLoanId: text("covid_vishwas_loan_id"),
+  centerId: text("center_id"),
+  insuranceLoanId: text("insurance_loan_id"),
   clientName: text("client_name").notNull(),
-  clientEmail: text("client_email").notNull(),
-  phone: text("phone"),
-  address: text("address"),
-  policyAmount: decimal("policy_amount", { precision: 12, scale: 2 }).notNull(),
-  premium: decimal("premium", { precision: 10, scale: 2 }).notNull(),
-  status: text("status").notNull().default("pending"), // active, pending, expired, claimed
-  state: text("state").notNull(),
-  branch: text("branch").notNull(),
+  husbandName: text("husband_name"),
+  centreName: text("centre_name"),
+  deceasedPerson: text("deceased_person"),
+  deceasedPersonName: text("deceased_person_name"),
+  age: integer("age"),
+  deathDate: date("death_date"),
+  causeOfDeath: text("cause_of_death"),
+  loanAmount: decimal("loan_amount", { precision: 15, scale: 2 }),
+  loanName: text("loan_name"),
+  fundSource: text("fund_source"),
+  loanDisbursementDate: date("loan_disbursement_date"),
+  loanPurpose: text("loan_purpose"),
+  posAtTimeOfDeath: decimal("pos_at_time_of_death", { precision: 15, scale: 2 }),
+  clientInsuredAmt: decimal("client_insured_amt", { precision: 15, scale: 2 }),
+  claimAmount: decimal("claim_amount", { precision: 15, scale: 2 }),
+  iclCreatedDate: date("icl_created_date"),
+  days: integer("days"),
+  bucket: text("bucket"),
+  kyc: text("kyc"),
+  bankPassbook: text("bank_passbook"),
+  claimSentDate: date("claim_sent_date"),
+  coi: text("coi"),
+  beneficiaryName: text("beneficiary_name"),
+  bankName: text("bank_name"),
+  bankAccountNo: text("bank_account_no"),
+  ifscCode: text("ifsc_code"),
+  chequeNeft: text("cheque_neft"),
+  chequeSentDate: date("cheque_sent_date"),
+  neftDate: date("neft_date"),
+  iclStatus: text("icl_status"),
+  insuranceLoanClosedDate: date("insurance_loan_closed_date"),
+  claimStatus: text("claim_status").default("pending"),
+  remark1: text("remark1"),
+  remark2: text("remark2"),
+  remark3: text("remark3"),
+  clientNeftDate: date("client_neft_date"),
+  revisedPaymentLightClient: text("revised_payment_light_client"),
+  me: text("me"),
+  amountMissMatchCovidVishwas: text("amount_miss_match_covid_vishwas"),
+  finfluxBranch: text("finflux_branch"),
+  loanStatus: text("loan_status"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -78,7 +121,6 @@ export const insertUserSchema = createInsertSchema(users).omit({
 
 export const insertLifeInsuranceSchema = createInsertSchema(lifeInsurancePolicies).omit({
   id: true,
-  policyId: true,
   createdAt: true,
   updatedAt: true,
 });
@@ -103,7 +145,6 @@ export const insertImportLogSchema = createInsertSchema(importLogs).omit({
 // Update schemas
 export const updateLifeInsuranceSchema = createInsertSchema(lifeInsurancePolicies).omit({
   id: true,
-  policyId: true,
   createdAt: true,
   updatedAt: true,
 }).partial();
