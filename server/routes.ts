@@ -4,6 +4,7 @@ import bcrypt from "bcrypt";
 import multer from "multer";
 import * as XLSX from "xlsx";
 import path from "path";
+import fs from "fs";
 import { storage } from "./storage";
 import { authenticate, authorize, generateToken, AuthRequest } from "./middleware/auth";
 import { sendPolicyUpdateEmail, sendClaimUpdateEmail } from "./services/email";
@@ -271,13 +272,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Life Insurance template download endpoint
   app.get("/api/life-insurance/template", authenticate, async (req: AuthRequest, res) => {
     try {
-      const templatePath = path.join(__dirname, '../public/templates/life-insurance-template.csv');
-      res.download(templatePath, 'life-insurance-template.csv', (err) => {
-        if (err) {
-          console.error("Template download error:", err);
-          res.status(500).json({ message: "Template download failed" });
-        }
-      });
+      const templatePath = path.join(process.cwd(), 'public/templates/life-insurance-template.csv');
+      
+      // Check if file exists
+      if (!fs.existsSync(templatePath)) {
+        return res.status(404).json({ message: "Template not found" });
+      }
+
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', 'attachment; filename="life-insurance-template.csv"');
+      res.sendFile(templatePath);
     } catch (error) {
       console.error("Template error:", error);
       res.status(500).json({ message: "Template download failed" });
@@ -465,13 +469,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Hospicase template download endpoint
   app.get("/api/hospicase/template", authenticate, async (req: AuthRequest, res) => {
     try {
-      const templatePath = path.join(__dirname, '../public/templates/hospicase-template.csv');
-      res.download(templatePath, 'hospicase-template.csv', (err) => {
-        if (err) {
-          console.error("Template download error:", err);
-          res.status(500).json({ message: "Template download failed" });
-        }
-      });
+      const templatePath = path.join(process.cwd(), 'public/templates/hospicase-template.csv');
+      
+      // Check if file exists
+      if (!fs.existsSync(templatePath)) {
+        return res.status(404).json({ message: "Template not found" });
+      }
+
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', 'attachment; filename="hospicase-template.csv"');
+      res.sendFile(templatePath);
     } catch (error) {
       console.error("Template error:", error);
       res.status(500).json({ message: "Template download failed" });
