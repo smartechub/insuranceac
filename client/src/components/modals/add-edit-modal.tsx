@@ -288,7 +288,36 @@ export function AddEditModal({
   }, [data, isOpen]);
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData(prev => {
+      const newData = { ...prev, [field]: value };
+      
+      // Auto-calculate days hospitalized when both admission and discharge dates are present
+      if (type === "hospicase" && (field === "dateOfAdmission" || field === "dateOfDischarge")) {
+        const admissionDate = field === "dateOfAdmission" ? value : newData.dateOfAdmission;
+        const dischargeDate = field === "dateOfDischarge" ? value : newData.dateOfDischarge;
+        
+        if (admissionDate && dischargeDate) {
+          const admission = new Date(admissionDate);
+          const discharge = new Date(dischargeDate);
+          
+          // Calculate the difference in days
+          const timeDiff = discharge.getTime() - admission.getTime();
+          const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+          
+          // Only set if the discharge date is after or equal to admission date
+          if (daysDiff >= 0) {
+            newData.daysHospitalized = daysDiff.toString();
+          } else {
+            newData.daysHospitalized = "";
+          }
+        } else {
+          // Clear days if either date is removed
+          newData.daysHospitalized = "";
+        }
+      }
+      
+      return newData;
+    });
   };
 
   const handleStateChange = (stateValue: string) => {
@@ -1155,12 +1184,14 @@ export function AddEditModal({
                   />
                 </div>
                 <div>
-                  <Label htmlFor="daysHospitalized">Days</Label>
+                  <Label htmlFor="daysHospitalized">Days (Auto-calculated)</Label>
                   <Input
                     id="daysHospitalized"
                     type="number"
                     value={formData.daysHospitalized}
-                    onChange={(e) => handleInputChange("daysHospitalized", e.target.value)}
+                    readOnly
+                    className="bg-gray-50"
+                    placeholder="Will be calculated automatically"
                   />
                 </div>
                 <div>
