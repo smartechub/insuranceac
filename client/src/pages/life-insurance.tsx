@@ -206,6 +206,37 @@ export default function LifeInsurance() {
     }
   };
 
+  const handleTemplateDownload = async () => {
+    try {
+      const response = await fetch('/api/life-insurance/template', {
+        headers: {
+          'Authorization': `Bearer ${getAuthState().token}`
+        }
+      });
+      
+      if (!response.ok) throw new Error("Template download failed");
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'life-insurance-template.csv';
+      a.click();
+      window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Template Downloaded",
+        description: "Life insurance template downloaded successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Download Failed",
+        description: "Failed to download template",
+        variant: "destructive",
+      });
+    }
+  };
+
   const resetFilters = () => {
     setFilters({
       search: "",
@@ -260,6 +291,13 @@ export default function LifeInsurance() {
           <div className="flex gap-2">
             {isAdmin && (
               <>
+                <Button
+                  variant="outline"
+                  onClick={handleTemplateDownload}
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Download Template
+                </Button>
                 <Button
                   variant="outline"
                   onClick={() => setImportModal(true)}
