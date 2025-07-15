@@ -610,4 +610,4 @@ export class PostgreSQLStorage implements IStorage {
 }
 
 // Use PostgreSQL in production, MemStorage for development/testing
-export const storage = new PostgreSQLStorage();
+export const storage = new MemStorage();
