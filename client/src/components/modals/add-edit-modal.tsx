@@ -27,25 +27,66 @@ export function AddEditModal({
 }: AddEditModalProps) {
   const { toast } = useToast();
   const [formData, setFormData] = useState({
-    // Common fields
-    clientName: "",
-    clientEmail: "",
-    phone: "",
-    address: "",
-    status: "",
-    
-    // Life insurance specific
-    policyAmount: "",
-    premium: "",
+    // Life insurance comprehensive fields
+    srNo: "",
+    docReceivedDate: "",
+    insurerName: "",
+    recoNonReco: "",
     state: "",
     branch: "",
+    clientId: "",
+    loanId: "",
+    covidVishwasLoanId: "",
+    centerId: "",
+    insuranceLoanId: "",
+    clientName: "",
+    husbandName: "",
+    centreName: "",
+    deceasedPerson: "",
+    deceasedPersonName: "",
+    age: "",
+    deathDate: "",
+    causeOfDeath: "",
+    loanAmount: "",
+    loanName: "",
+    fundSource: "",
+    loanDisbursementDate: "",
+    loanPurpose: "",
+    posAtTimeOfDeath: "",
+    clientInsuredAmt: "",
+    claimAmount: "",
+    iclCreatedDate: "",
+    days: "",
+    bucket: "",
+    kyc: "",
+    bankPassbook: "",
+    claimSentDate: "",
+    coi: "",
+    beneficiaryName: "",
+    bankName: "",
+    bankAccountNo: "",
+    ifscCode: "",
+    chequeNeft: "",
+    chequeSentDate: "",
+    neftDate: "",
+    iclStatus: "",
+    insuranceLoanClosedDate: "",
+    claimStatus: "",
+    remark1: "",
+    remark2: "",
+    remark3: "",
+    clientNeftDate: "",
+    revisedPaymentLightClient: "",
+    me: "",
+    amountMissMatchCovidVishwas: "",
+    finfluxBranch: "",
+    loanStatus: "",
     
     // Hospicase specific
     patientName: "",
     patientEmail: "",
     hospital: "",
     treatment: "",
-    claimAmount: "",
     admissionDate: "",
     dischargeDate: "",
     
@@ -60,22 +101,70 @@ export function AddEditModal({
   useEffect(() => {
     if (data) {
       setFormData({
-        clientName: data.clientName || data.patientName || "",
-        clientEmail: data.clientEmail || data.patientEmail || "",
-        phone: data.phone || "",
-        address: data.address || "",
-        status: data.status || "",
-        policyAmount: data.policyAmount || "",
-        premium: data.premium || "",
+        // Life insurance comprehensive fields
+        srNo: data.srNo || "",
+        docReceivedDate: data.docReceivedDate || "",
+        insurerName: data.insurerName || "",
+        recoNonReco: data.recoNonReco || "",
         state: data.state || "",
         branch: data.branch || "",
+        clientId: data.clientId || "",
+        loanId: data.loanId || "",
+        covidVishwasLoanId: data.covidVishwasLoanId || "",
+        centerId: data.centerId || "",
+        insuranceLoanId: data.insuranceLoanId || "",
+        clientName: data.clientName || data.patientName || "",
+        husbandName: data.husbandName || "",
+        centreName: data.centreName || "",
+        deceasedPerson: data.deceasedPerson || "",
+        deceasedPersonName: data.deceasedPersonName || "",
+        age: data.age || "",
+        deathDate: data.deathDate || "",
+        causeOfDeath: data.causeOfDeath || "",
+        loanAmount: data.loanAmount || "",
+        loanName: data.loanName || "",
+        fundSource: data.fundSource || "",
+        loanDisbursementDate: data.loanDisbursementDate || "",
+        loanPurpose: data.loanPurpose || "",
+        posAtTimeOfDeath: data.posAtTimeOfDeath || "",
+        clientInsuredAmt: data.clientInsuredAmt || "",
+        claimAmount: data.claimAmount || "",
+        iclCreatedDate: data.iclCreatedDate || "",
+        days: data.days || "",
+        bucket: data.bucket || "",
+        kyc: data.kyc || "",
+        bankPassbook: data.bankPassbook || "",
+        claimSentDate: data.claimSentDate || "",
+        coi: data.coi || "",
+        beneficiaryName: data.beneficiaryName || "",
+        bankName: data.bankName || "",
+        bankAccountNo: data.bankAccountNo || "",
+        ifscCode: data.ifscCode || "",
+        chequeNeft: data.chequeNeft || "",
+        chequeSentDate: data.chequeSentDate || "",
+        neftDate: data.neftDate || "",
+        iclStatus: data.iclStatus || "",
+        insuranceLoanClosedDate: data.insuranceLoanClosedDate || "",
+        claimStatus: data.claimStatus || "",
+        remark1: data.remark1 || "",
+        remark2: data.remark2 || "",
+        remark3: data.remark3 || "",
+        clientNeftDate: data.clientNeftDate || "",
+        revisedPaymentLightClient: data.revisedPaymentLightClient || "",
+        me: data.me || "",
+        amountMissMatchCovidVishwas: data.amountMissMatchCovidVishwas || "",
+        finfluxBranch: data.finfluxBranch || "",
+        loanStatus: data.loanStatus || "",
+        
+        // Hospicase specific
         patientName: data.patientName || "",
         patientEmail: data.patientEmail || "",
         hospital: data.hospital || "",
         treatment: data.treatment || "",
-        claimAmount: data.claimAmount || "",
         admissionDate: data.admissionDate ? new Date(data.admissionDate).toISOString().split('T')[0] : "",
         dischargeDate: data.dischargeDate ? new Date(data.dischargeDate).toISOString().split('T')[0] : "",
+        
+        // User specific
         name: data.name || "",
         email: data.email || "",
         password: "",
@@ -83,21 +172,65 @@ export function AddEditModal({
         isActive: data.isActive ?? true,
       });
     } else {
+      // Reset to default values
       setFormData({
-        clientName: "",
-        clientEmail: "",
-        phone: "",
-        address: "",
-        status: "",
-        policyAmount: "",
-        premium: "",
+        srNo: "",
+        docReceivedDate: "",
+        insurerName: "",
+        recoNonReco: "",
         state: "",
         branch: "",
+        clientId: "",
+        loanId: "",
+        covidVishwasLoanId: "",
+        centerId: "",
+        insuranceLoanId: "",
+        clientName: "",
+        husbandName: "",
+        centreName: "",
+        deceasedPerson: "",
+        deceasedPersonName: "",
+        age: "",
+        deathDate: "",
+        causeOfDeath: "",
+        loanAmount: "",
+        loanName: "",
+        fundSource: "",
+        loanDisbursementDate: "",
+        loanPurpose: "",
+        posAtTimeOfDeath: "",
+        clientInsuredAmt: "",
+        claimAmount: "",
+        iclCreatedDate: "",
+        days: "",
+        bucket: "",
+        kyc: "",
+        bankPassbook: "",
+        claimSentDate: "",
+        coi: "",
+        beneficiaryName: "",
+        bankName: "",
+        bankAccountNo: "",
+        ifscCode: "",
+        chequeNeft: "",
+        chequeSentDate: "",
+        neftDate: "",
+        iclStatus: "",
+        insuranceLoanClosedDate: "",
+        claimStatus: "",
+        remark1: "",
+        remark2: "",
+        remark3: "",
+        clientNeftDate: "",
+        revisedPaymentLightClient: "",
+        me: "",
+        amountMissMatchCovidVishwas: "",
+        finfluxBranch: "",
+        loanStatus: "",
         patientName: "",
         patientEmail: "",
         hospital: "",
         treatment: "",
-        claimAmount: "",
         admissionDate: "",
         dischargeDate: "",
         name: "",
@@ -330,6 +463,30 @@ export function AddEditModal({
                   />
                 </div>
                 <div>
+                  <Label htmlFor="covidVishwasLoanId">Covid & Vishwas Loan Id</Label>
+                  <Input
+                    id="covidVishwasLoanId"
+                    value={formData.covidVishwasLoanId}
+                    onChange={(e) => handleInputChange("covidVishwasLoanId", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="centerId">Center ID</Label>
+                  <Input
+                    id="centerId"
+                    value={formData.centerId}
+                    onChange={(e) => handleInputChange("centerId", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="insuranceLoanId">Insurance Loan Id</Label>
+                  <Input
+                    id="insuranceLoanId"
+                    value={formData.insuranceLoanId}
+                    onChange={(e) => handleInputChange("insuranceLoanId", e.target.value)}
+                  />
+                </div>
+                <div>
                   <Label htmlFor="clientName">Client Name *</Label>
                   <Input
                     id="clientName"
@@ -347,12 +504,53 @@ export function AddEditModal({
                   />
                 </div>
                 <div>
+                  <Label htmlFor="centreName">Centre Name</Label>
+                  <Input
+                    id="centreName"
+                    value={formData.centreName}
+                    onChange={(e) => handleInputChange("centreName", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="deceasedPerson">Deceased Person</Label>
+                  <Input
+                    id="deceasedPerson"
+                    value={formData.deceasedPerson}
+                    onChange={(e) => handleInputChange("deceasedPerson", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="deceasedPersonName">Deceased Person Name</Label>
+                  <Input
+                    id="deceasedPersonName"
+                    value={formData.deceasedPersonName}
+                    onChange={(e) => handleInputChange("deceasedPersonName", e.target.value)}
+                  />
+                </div>
+                <div>
                   <Label htmlFor="age">Age</Label>
                   <Input
                     id="age"
                     type="number"
                     value={formData.age}
                     onChange={(e) => handleInputChange("age", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="deathDate">Death of Date</Label>
+                  <Input
+                    id="deathDate"
+                    type="date"
+                    value={formData.deathDate}
+                    onChange={(e) => handleInputChange("deathDate", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="causeOfDeath">Cause of Death</Label>
+                  <Input
+                    id="causeOfDeath"
+                    value={formData.causeOfDeath}
+                    onChange={(e) => handleInputChange("causeOfDeath", e.target.value)}
                   />
                 </div>
                 <div>
@@ -366,6 +564,59 @@ export function AddEditModal({
                   />
                 </div>
                 <div>
+                  <Label htmlFor="loanName">Loan Name</Label>
+                  <Input
+                    id="loanName"
+                    value={formData.loanName}
+                    onChange={(e) => handleInputChange("loanName", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="fundSource">Fund Source</Label>
+                  <Input
+                    id="fundSource"
+                    value={formData.fundSource}
+                    onChange={(e) => handleInputChange("fundSource", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="loanDisbursementDate">Loan Disbursement Date</Label>
+                  <Input
+                    id="loanDisbursementDate"
+                    type="date"
+                    value={formData.loanDisbursementDate}
+                    onChange={(e) => handleInputChange("loanDisbursementDate", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="loanPurpose">Loan Purpose</Label>
+                  <Input
+                    id="loanPurpose"
+                    value={formData.loanPurpose}
+                    onChange={(e) => handleInputChange("loanPurpose", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="posAtTimeOfDeath">POS at the time of death (Light)</Label>
+                  <Input
+                    id="posAtTimeOfDeath"
+                    type="number"
+                    step="0.01"
+                    value={formData.posAtTimeOfDeath}
+                    onChange={(e) => handleInputChange("posAtTimeOfDeath", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="clientInsuredAmt">Client Insured Amt</Label>
+                  <Input
+                    id="clientInsuredAmt"
+                    type="number"
+                    step="0.01"
+                    value={formData.clientInsuredAmt}
+                    onChange={(e) => handleInputChange("clientInsuredAmt", e.target.value)}
+                  />
+                </div>
+                <div>
                   <Label htmlFor="claimAmount">Claim Amount</Label>
                   <Input
                     id="claimAmount"
@@ -373,6 +624,65 @@ export function AddEditModal({
                     step="0.01"
                     value={formData.claimAmount}
                     onChange={(e) => handleInputChange("claimAmount", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="iclCreatedDate">ICL Created Date</Label>
+                  <Input
+                    id="iclCreatedDate"
+                    type="date"
+                    value={formData.iclCreatedDate}
+                    onChange={(e) => handleInputChange("iclCreatedDate", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="days">Days</Label>
+                  <Input
+                    id="days"
+                    type="number"
+                    value={formData.days}
+                    onChange={(e) => handleInputChange("days", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="bucket">Bucket</Label>
+                  <Input
+                    id="bucket"
+                    value={formData.bucket}
+                    onChange={(e) => handleInputChange("bucket", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="kyc">KYC</Label>
+                  <Input
+                    id="kyc"
+                    value={formData.kyc}
+                    onChange={(e) => handleInputChange("kyc", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="bankPassbook">Bank Passbook</Label>
+                  <Input
+                    id="bankPassbook"
+                    value={formData.bankPassbook}
+                    onChange={(e) => handleInputChange("bankPassbook", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="claimSentDate">Claim Sent Date</Label>
+                  <Input
+                    id="claimSentDate"
+                    type="date"
+                    value={formData.claimSentDate}
+                    onChange={(e) => handleInputChange("claimSentDate", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="coi">COI</Label>
+                  <Input
+                    id="coi"
+                    value={formData.coi}
+                    onChange={(e) => handleInputChange("coi", e.target.value)}
                   />
                 </div>
                 <div>
@@ -405,6 +715,53 @@ export function AddEditModal({
                     id="ifscCode"
                     value={formData.ifscCode}
                     onChange={(e) => handleInputChange("ifscCode", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="chequeNeft">Cheque/NEFT</Label>
+                  <Select value={formData.chequeNeft} onValueChange={(value) => handleInputChange("chequeNeft", value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select Type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="cheque">Cheque</SelectItem>
+                      <SelectItem value="neft">NEFT</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="chequeSentDate">Cheque Sent Date</Label>
+                  <Input
+                    id="chequeSentDate"
+                    type="date"
+                    value={formData.chequeSentDate}
+                    onChange={(e) => handleInputChange("chequeSentDate", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="neftDate">NEFT Date</Label>
+                  <Input
+                    id="neftDate"
+                    type="date"
+                    value={formData.neftDate}
+                    onChange={(e) => handleInputChange("neftDate", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="iclStatus">ICL Status</Label>
+                  <Input
+                    id="iclStatus"
+                    value={formData.iclStatus}
+                    onChange={(e) => handleInputChange("iclStatus", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="insuranceLoanClosedDate">Insurance Loan Closed Date</Label>
+                  <Input
+                    id="insuranceLoanClosedDate"
+                    type="date"
+                    value={formData.insuranceLoanClosedDate}
+                    onChange={(e) => handleInputChange("insuranceLoanClosedDate", e.target.value)}
                   />
                 </div>
                 <div>
@@ -443,6 +800,47 @@ export function AddEditModal({
                     id="remark3"
                     value={formData.remark3}
                     onChange={(e) => handleInputChange("remark3", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="clientNeftDate">Client NEFT Date</Label>
+                  <Input
+                    id="clientNeftDate"
+                    type="date"
+                    value={formData.clientNeftDate}
+                    onChange={(e) => handleInputChange("clientNeftDate", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="revisedPaymentLightClient">REVISED PAYMENT LIGHT & Client</Label>
+                  <Input
+                    id="revisedPaymentLightClient"
+                    value={formData.revisedPaymentLightClient}
+                    onChange={(e) => handleInputChange("revisedPaymentLightClient", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="me">ME</Label>
+                  <Input
+                    id="me"
+                    value={formData.me}
+                    onChange={(e) => handleInputChange("me", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="amountMissMatchCovidVishwas">Amount Miss Match of Covid & Vishwas</Label>
+                  <Input
+                    id="amountMissMatchCovidVishwas"
+                    value={formData.amountMissMatchCovidVishwas}
+                    onChange={(e) => handleInputChange("amountMissMatchCovidVishwas", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="finfluxBranch">Finflux Branch</Label>
+                  <Input
+                    id="finfluxBranch"
+                    value={formData.finfluxBranch}
+                    onChange={(e) => handleInputChange("finfluxBranch", e.target.value)}
                   />
                 </div>
                 <div>
