@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getAuthState } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { STATES, BRANCHES, POLICY_STATUSES } from "@/lib/constants";
+import { STATES, BRANCHES, POLICY_STATUSES, CLAIM_STATUSES } from "@/lib/constants";
 import { 
   Plus, 
   Upload, 
