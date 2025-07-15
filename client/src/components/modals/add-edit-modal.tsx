@@ -412,7 +412,7 @@ export function AddEditModal({
                     </SelectTrigger>
                     <SelectContent>
                       {STATES.map(state => (
-                        <SelectItem key={state} value={state}>{state}</SelectItem>
+                        <SelectItem key={state.value} value={state.value}>{state.label}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -425,7 +425,7 @@ export function AddEditModal({
                     </SelectTrigger>
                     <SelectContent>
                       {BRANCHES.map(branch => (
-                        <SelectItem key={branch} value={branch}>{branch}</SelectItem>
+                        <SelectItem key={branch.value} value={branch.value}>{branch.label}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
