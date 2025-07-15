@@ -267,12 +267,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let successCount = 0;
       let errorCount = 0;
 
+      // Map CSV columns to database schema
+      const mapRowToSchema = (row: any) => {
+        return {
+          docReceivedDate: row["Doc Received Date"] ? new Date(row["Doc Received Date"]) : null,
+          insurerName: row["Insurer Name"],
+          recoNonReco: row["Reco/Non-Reco"],
+          state: row["State"],
+          branch: row["Branch"],
+          clientId: row["Client ID"],
+          loanId: row["Loan ID"],
+          covidVishwasLoanId: row["Covid Vishwas Loan ID"],
+          centerId: row["Center ID"],
+          insuranceLoanId: row["Insurance Loan ID"],
+          clientName: row["Client Name"],
+          husbandName: row["Husband Name"],
+          centreName: row["Centre Name"],
+          deceasedPerson: row["Deceased Person"],
+          deceasedPersonName: row["Deceased Person Name"],
+          age: row["Age"] ? parseInt(row["Age"]) : null,
+          deathDate: row["Death Date"] ? new Date(row["Death Date"]) : null,
+          causeOfDeath: row["Cause of Death"],
+          loanAmount: row["Loan Amount"] ? parseFloat(row["Loan Amount"]) : null,
+          loanName: row["Loan Name"],
+          fundSource: row["Fund Source"],
+          loanDisbursementDate: row["Loan Disbursement Date"] ? new Date(row["Loan Disbursement Date"]) : null,
+          loanPurpose: row["Loan Purpose"],
+          posAtTimeOfDeath: row["POS at Time of Death"] ? parseFloat(row["POS at Time of Death"]) : null,
+          clientInsuredAmt: row["Client Insured Amount"] ? parseFloat(row["Client Insured Amount"]) : null,
+          claimAmount: row["Claim Amount"] ? parseFloat(row["Claim Amount"]) : null,
+          iclCreatedDate: row["ICL Created Date"] ? new Date(row["ICL Created Date"]) : null,
+          days: row["Days"] ? parseInt(row["Days"]) : null,
+          bucket: row["Bucket"],
+          kyc: row["KYC"],
+          bankPassbook: row["Bank Passbook"],
+          claimSentDate: row["Claim Sent Date"] ? new Date(row["Claim Sent Date"]) : null,
+          coi: row["COI"],
+          beneficiaryName: row["Beneficiary Name"],
+          bankName: row["Bank Name"],
+          bankAccountNo: row["Bank Account No"],
+          ifscCode: row["IFSC Code"],
+          chequeNeft: row["Cheque/NEFT"],
+          chequeSentDate: row["Cheque Sent Date"] ? new Date(row["Cheque Sent Date"]) : null,
+          neftDate: row["NEFT Date"] ? new Date(row["NEFT Date"]) : null,
+          iclStatus: row["ICL Status"],
+          insuranceLoanClosedDate: row["Insurance Loan Closed Date"] ? new Date(row["Insurance Loan Closed Date"]) : null,
+          claimStatus: row["Claim Status"] || "pending",
+          remark1: row["Remark1"],
+          remark2: row["Remark2"],
+          remark3: row["Remark3"],
+          clientNeftDate: row["Client NEFT Date"] ? new Date(row["Client NEFT Date"]) : null,
+          revisedPaymentLightClient: row["Revised Payment Light Client"],
+          me: row["ME"],
+          amountMissMatchCovidVishwas: row["Amount Miss Match Covid Vishwas"],
+          finfluxBranch: row["Finflux Branch"],
+          loanStatus: row["Loan Status"],
+        };
+      };
+
       for (const row of data) {
         try {
-          const policyData = insertLifeInsuranceSchema.parse(row);
+          console.log("Processing row:", row);
+          const mappedData = mapRowToSchema(row);
+          console.log("Mapped data:", mappedData);
+          const policyData = insertLifeInsuranceSchema.parse(mappedData);
+          console.log("Parsed data:", policyData);
           await storage.createLifeInsurancePolicy(policyData);
           successCount++;
         } catch (error) {
+          console.error("Row processing error:", error);
+          console.error("Row data:", row);
           errorCount++;
         }
       }
@@ -486,16 +550,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sheetName = workbook.SheetNames[0];
       const worksheet = workbook.Sheets[sheetName];
       const data = XLSX.utils.sheet_to_json(worksheet);
+      
+      console.log("Raw data from Excel:", data);
 
       let successCount = 0;
       let errorCount = 0;
 
+      // Map CSV columns to database schema
+      const mapRowToSchema = (row: any) => {
+        return {
+          insurerName: row["Insurer Name"],
+          recDate: row["Rec Date"] ? new Date(row["Rec Date"]) : null,
+          days: row["Days"] ? parseInt(row["Days"]) : null,
+          bucket: row["Bucket"],
+          state: row["State"],
+          branch: row["Branch"],
+          clientId: row["Client ID"],
+          loanId: row["Loan ID"],
+          centarName: row["Centar Name"],
+          clientName: row["Client Name"],
+          nameOfInsuredPerson: row["Name of Insured Person"],
+          clientSpouse: row["Client - Spouse"],
+          spouseName: row["Spouse Name"],
+          dateOfAdmission: row["Date of Admission"] ? new Date(row["Date of Admission"]) : null,
+          dateOfDischarge: row["Date of Discharge"] ? new Date(row["Date of Discharge"]) : null,
+          daysHospitalized: row["Days Hospitalized"] ? parseInt(row["Days Hospitalized"]) : null,
+          claimAmount: row["Claim Amount"] ? parseFloat(row["Claim Amount"]) : null,
+          policyStartDate: row["Policy Start Date-Enrolment Date"] ? new Date(row["Policy Start Date-Enrolment Date"]) : null,
+          policyNumber: row["Policy No"],
+          claimStatus: row["Claim Status"] || "pending",
+          instructionReferenceNumber: row["Instruction Reference Number"],
+          customerReferenceNumber: row["Customer Reference Number"],
+          neftDate: row["NEFT Date"] ? new Date(row["NEFT Date"]) : null,
+          neftAmount: row["Amount"] ? parseFloat(row["Amount"]) : null,
+          requiredDocuments: row["Required Documents"],
+          finalRemarks: row["Final remarks"],
+          remark1: row["Remark1"],
+          me: row["ME"],
+          documentUp: row["Document UP"],
+          docBunchAg2: row["DOC Bunch+AG2"],
+          hn: row["hn"],
+          name: row["Name"],
+          loanStatus: row["Loan Status"],
+          finfluxBranch: row["Finflux Branch"],
+          remark: row["Remark"],
+          newLoanStatus: row["New Loan Status"],
+          moJustifiedDays: row["MO (Justified Days)"] ? parseInt(row["MO (Justified Days)"]) : null,
+        };
+      };
+
       for (const row of data) {
         try {
-          const claimData = insertHospicaseSchema.parse(row);
+          console.log("Processing row:", row);
+          const mappedData = mapRowToSchema(row);
+          console.log("Mapped data:", mappedData);
+          const claimData = insertHospicaseSchema.parse(mappedData);
+          console.log("Parsed data:", claimData);
           await storage.createHospicaseClaim(claimData);
           successCount++;
         } catch (error) {
+          console.error("Row processing error:", error);
+          console.error("Row data:", row);
           errorCount++;
         }
       }
