@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getAuthState } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { NotificationCenter } from "@/components/notifications/notification-center";
 import { STATES, BRANCHES, POLICY_STATUSES, CLAIM_STATUSES } from "@/lib/constants";
 import { 
   FadeIn, 
@@ -308,7 +309,9 @@ export default function LifeInsurance() {
               <h1 className="text-3xl font-bold text-gray-900">Life Insurance</h1>
             <p className="text-gray-600 mt-1">Manage and track life insurance</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
+            <NotificationCenter />
+            <div className="flex gap-2">
             {isAdmin && (
               <>
                 <Button
@@ -342,6 +345,7 @@ export default function LifeInsurance() {
                 Add New Policy
               </Button>
             )}
+            </div>
           </div>
         </div>
 
