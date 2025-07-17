@@ -72,7 +72,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
 
   return (
-    <nav className={`sidebar fixed top-0 left-0 h-full w-80 z-50 ${isOpen ? "show" : ""}`}>
+    <nav className="sidebar fixed top-0 left-0 h-full w-80 z-50">
       <div className="p-6">
         {/* Logo */}
         <div className="flex items-center gap-3 mb-8">
