@@ -162,6 +162,22 @@ export const insertLifeInsuranceSchema = createInsertSchema(lifeInsurancePolicie
   neftDate: z.coerce.date().optional().nullable(),
   insuranceLoanClosedDate: z.coerce.date().optional().nullable(),
   clientNeftDate: z.coerce.date().optional().nullable(),
+  // Handle numeric fields that come from Excel
+  age: z.coerce.number().optional().nullable(),
+  loanAmount: z.coerce.number().optional().nullable(),
+  posAtTimeOfDeath: z.coerce.number().optional().nullable(),
+  clientInsuredAmt: z.coerce.number().optional().nullable(),
+  claimAmount: z.coerce.number().optional().nullable(),
+  days: z.coerce.number().optional().nullable(),
+  // Handle text fields that might be numbers in Excel
+  clientId: z.coerce.string().optional().nullable(),
+  loanId: z.coerce.string().optional().nullable(),
+  covidVishwasLoanId: z.coerce.string().optional().nullable(),
+  centerId: z.coerce.string().optional().nullable(),
+  insuranceLoanId: z.coerce.string().optional().nullable(),
+  bankAccountNo: z.coerce.string().optional().nullable(),
+  revisedPaymentLightClient: z.coerce.string().optional().nullable(),
+  amountMissMatchCovidVishwas: z.coerce.string().optional().nullable(),
 }).partial();
 
 export const insertHospicaseSchema = createInsertSchema(hospicaseClaims).omit({
@@ -202,6 +218,22 @@ export const updateLifeInsuranceSchema = createInsertSchema(lifeInsurancePolicie
   neftDate: z.coerce.date().optional().nullable(),
   insuranceLoanClosedDate: z.coerce.date().optional().nullable(),
   clientNeftDate: z.coerce.date().optional().nullable(),
+  // Handle numeric fields that come from Excel
+  age: z.coerce.number().optional().nullable(),
+  loanAmount: z.coerce.number().optional().nullable(),
+  posAtTimeOfDeath: z.coerce.number().optional().nullable(),
+  clientInsuredAmt: z.coerce.number().optional().nullable(),
+  claimAmount: z.coerce.number().optional().nullable(),
+  days: z.coerce.number().optional().nullable(),
+  // Handle text fields that might be numbers in Excel
+  clientId: z.coerce.string().optional().nullable(),
+  loanId: z.coerce.string().optional().nullable(),
+  covidVishwasLoanId: z.coerce.string().optional().nullable(),
+  centerId: z.coerce.string().optional().nullable(),
+  insuranceLoanId: z.coerce.string().optional().nullable(),
+  bankAccountNo: z.coerce.string().optional().nullable(),
+  revisedPaymentLightClient: z.coerce.string().optional().nullable(),
+  amountMissMatchCovidVishwas: z.coerce.string().optional().nullable(),
 }).partial();
 
 export const updateHospicaseSchema = createInsertSchema(hospicaseClaims).omit({
