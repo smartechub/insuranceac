@@ -26,7 +26,7 @@ export const lifeInsurancePolicies = pgTable("life_insurance_policies", {
   covidVishwasLoanId: text("covid_vishwas_loan_id"),
   centerId: text("center_id"),
   insuranceLoanId: text("insurance_loan_id"),
-  clientName: text("client_name").notNull(),
+  clientName: text("client_name"),
   husbandName: text("husband_name"),
   centreName: text("centre_name"),
   deceasedPerson: text("deceased_person"),
@@ -152,7 +152,17 @@ export const insertLifeInsuranceSchema = createInsertSchema(lifeInsurancePolicie
   id: true,
   createdAt: true,
   updatedAt: true,
-});
+}).extend({
+  docReceivedDate: z.coerce.date().optional().nullable(),
+  deathDate: z.coerce.date().optional().nullable(),
+  loanDisbursementDate: z.coerce.date().optional().nullable(),
+  iclCreatedDate: z.coerce.date().optional().nullable(),
+  claimSentDate: z.coerce.date().optional().nullable(),
+  chequeSentDate: z.coerce.date().optional().nullable(),
+  neftDate: z.coerce.date().optional().nullable(),
+  insuranceLoanClosedDate: z.coerce.date().optional().nullable(),
+  clientNeftDate: z.coerce.date().optional().nullable(),
+}).partial();
 
 export const insertHospicaseSchema = createInsertSchema(hospicaseClaims).omit({
   id: true,
@@ -182,6 +192,16 @@ export const updateLifeInsuranceSchema = createInsertSchema(lifeInsurancePolicie
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  docReceivedDate: z.coerce.date().optional().nullable(),
+  deathDate: z.coerce.date().optional().nullable(),
+  loanDisbursementDate: z.coerce.date().optional().nullable(),
+  iclCreatedDate: z.coerce.date().optional().nullable(),
+  claimSentDate: z.coerce.date().optional().nullable(),
+  chequeSentDate: z.coerce.date().optional().nullable(),
+  neftDate: z.coerce.date().optional().nullable(),
+  insuranceLoanClosedDate: z.coerce.date().optional().nullable(),
+  clientNeftDate: z.coerce.date().optional().nullable(),
 }).partial();
 
 export const updateHospicaseSchema = createInsertSchema(hospicaseClaims).omit({
