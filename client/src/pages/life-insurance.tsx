@@ -102,10 +102,28 @@ export default function LifeInsurance() {
         description: "Life insurance policy created successfully",
       });
     },
-    onError: (error) => {
+    onError: (error: any) => {
+      console.error("Create mutation error:", error);
+      let errorMessage = "Failed to create policy";
+      
+      if (error.response) {
+        try {
+          const errorData = typeof error.response === 'string' ? JSON.parse(error.response) : error.response;
+          if (errorData.errors && Array.isArray(errorData.errors)) {
+            errorMessage = errorData.errors.join(", ");
+          } else if (errorData.message) {
+            errorMessage = errorData.message;
+          }
+        } catch (e) {
+          errorMessage = error.message || "Failed to create policy";
+        }
+      } else {
+        errorMessage = error.message || "Failed to create policy";
+      }
+      
       toast({
         title: "Error",
-        description: error.message,
+        description: errorMessage,
         variant: "destructive",
       });
     },
@@ -124,10 +142,28 @@ export default function LifeInsurance() {
         description: "Life insurance policy updated successfully",
       });
     },
-    onError: (error) => {
+    onError: (error: any) => {
+      console.error("Update mutation error:", error);
+      let errorMessage = "Failed to update policy";
+      
+      if (error.response) {
+        try {
+          const errorData = typeof error.response === 'string' ? JSON.parse(error.response) : error.response;
+          if (errorData.errors && Array.isArray(errorData.errors)) {
+            errorMessage = errorData.errors.join(", ");
+          } else if (errorData.message) {
+            errorMessage = errorData.message;
+          }
+        } catch (e) {
+          errorMessage = error.message || "Failed to update policy";
+        }
+      } else {
+        errorMessage = error.message || "Failed to update policy";
+      }
+      
       toast({
         title: "Error",
-        description: error.message,
+        description: errorMessage,
         variant: "destructive",
       });
     },
@@ -146,10 +182,28 @@ export default function LifeInsurance() {
         description: "Life insurance policy deleted successfully",
       });
     },
-    onError: (error) => {
+    onError: (error: any) => {
+      console.error("Delete mutation error:", error);
+      let errorMessage = "Failed to delete policy";
+      
+      if (error.response) {
+        try {
+          const errorData = typeof error.response === 'string' ? JSON.parse(error.response) : error.response;
+          if (errorData.errors && Array.isArray(errorData.errors)) {
+            errorMessage = errorData.errors.join(", ");
+          } else if (errorData.message) {
+            errorMessage = errorData.message;
+          }
+        } catch (e) {
+          errorMessage = error.message || "Failed to delete policy";
+        }
+      } else {
+        errorMessage = error.message || "Failed to delete policy";
+      }
+      
       toast({
         title: "Error",
-        description: error.message,
+        description: errorMessage,
         variant: "destructive",
       });
     },

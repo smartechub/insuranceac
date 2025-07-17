@@ -528,7 +528,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.status(201).json(claim);
     } catch (error) {
-      res.status(400).json({ message: "Invalid request" });
+      console.error("Hospicase creation error:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors.map(e => `${e.path.join('.')}: ${e.message}`)
+        });
+      }
+      res.status(400).json({ 
+        message: error.message || "Failed to create claim",
+        details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
     }
   });
 
@@ -565,7 +575,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json(updatedClaim);
     } catch (error) {
-      res.status(400).json({ message: "Invalid request" });
+      console.error("Hospicase update error:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors.map(e => `${e.path.join('.')}: ${e.message}`)
+        });
+      }
+      res.status(400).json({ 
+        message: error.message || "Failed to update claim",
+        details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
     }
   });
 

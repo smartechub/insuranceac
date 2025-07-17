@@ -107,10 +107,28 @@ export default function Hospicase() {
         description: "Hospicase claim created successfully",
       });
     },
-    onError: (error) => {
+    onError: (error: any) => {
+      console.error("Create mutation error:", error);
+      let errorMessage = "Failed to create claim";
+      
+      if (error.response) {
+        try {
+          const errorData = typeof error.response === 'string' ? JSON.parse(error.response) : error.response;
+          if (errorData.errors && Array.isArray(errorData.errors)) {
+            errorMessage = errorData.errors.join(", ");
+          } else if (errorData.message) {
+            errorMessage = errorData.message;
+          }
+        } catch (e) {
+          errorMessage = error.message || "Failed to create claim";
+        }
+      } else {
+        errorMessage = error.message || "Failed to create claim";
+      }
+      
       toast({
         title: "Error",
-        description: error.message,
+        description: errorMessage,
         variant: "destructive",
       });
     },
@@ -129,10 +147,28 @@ export default function Hospicase() {
         description: "Hospicase claim updated successfully",
       });
     },
-    onError: (error) => {
+    onError: (error: any) => {
+      console.error("Update mutation error:", error);
+      let errorMessage = "Failed to update claim";
+      
+      if (error.response) {
+        try {
+          const errorData = typeof error.response === 'string' ? JSON.parse(error.response) : error.response;
+          if (errorData.errors && Array.isArray(errorData.errors)) {
+            errorMessage = errorData.errors.join(", ");
+          } else if (errorData.message) {
+            errorMessage = errorData.message;
+          }
+        } catch (e) {
+          errorMessage = error.message || "Failed to update claim";
+        }
+      } else {
+        errorMessage = error.message || "Failed to update claim";
+      }
+      
       toast({
         title: "Error",
-        description: error.message,
+        description: errorMessage,
         variant: "destructive",
       });
     },
@@ -151,10 +187,28 @@ export default function Hospicase() {
         description: "Hospicase claim deleted successfully",
       });
     },
-    onError: (error) => {
+    onError: (error: any) => {
+      console.error("Delete mutation error:", error);
+      let errorMessage = "Failed to delete claim";
+      
+      if (error.response) {
+        try {
+          const errorData = typeof error.response === 'string' ? JSON.parse(error.response) : error.response;
+          if (errorData.errors && Array.isArray(errorData.errors)) {
+            errorMessage = errorData.errors.join(", ");
+          } else if (errorData.message) {
+            errorMessage = errorData.message;
+          }
+        } catch (e) {
+          errorMessage = error.message || "Failed to delete claim";
+        }
+      } else {
+        errorMessage = error.message || "Failed to delete claim";
+      }
+      
       toast({
         title: "Error",
-        description: error.message,
+        description: errorMessage,
         variant: "destructive",
       });
     },
