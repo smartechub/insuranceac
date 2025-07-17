@@ -9,7 +9,6 @@ import { storage } from "./storage";
 import { authenticate, authorize, generateToken, AuthRequest } from "./middleware/auth";
 import { sendPolicyUpdateEmail, sendClaimUpdateEmail } from "./services/email";
 import { logAuditEvent, getClientIP } from "./services/audit";
-import { sendNotification } from "./websocket";
 import { 
   loginSchema, 
   insertUserSchema,
@@ -26,11 +25,6 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Health check endpoint
-  app.get("/api/health", (req, res) => {
-    res.json({ status: "OK", timestamp: new Date().toISOString() });
-  });
-
   // Authentication routes
   app.post("/api/auth/login", async (req, res) => {
     try {
@@ -193,9 +187,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       await logAuditEvent(req.user!, "create", "life_insurance", policy.policyId, "Created new policy", getClientIP(req));
 
-      // Send real-time notification
-      sendNotification.policyCreated(policy, req.user!.id);
-
       res.status(201).json(policy);
     } catch (error) {
       res.status(400).json({ message: "Invalid request" });
@@ -233,9 +224,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         getClientIP(req)
       );
 
-      // Send real-time notification
-      sendNotification.policyUpdated(updatedPolicy, req.user!.id);
-
       res.json(updatedPolicy);
     } catch (error) {
       res.status(400).json({ message: "Invalid request" });
@@ -255,10 +243,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (deleted) {
         await logAuditEvent(req.user!, "delete", "life_insurance", policy.policyId, "Deleted policy", getClientIP(req));
-        
-        // Send real-time notification
-        sendNotification.policyDeleted(policy, req.user!.id);
-        
         res.json({ message: "Policy deleted successfully" });
       } else {
         res.status(404).json({ message: "Policy not found" });
@@ -542,9 +526,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       await logAuditEvent(req.user!, "create", "hospicase", claim.claimId, "Created new claim", getClientIP(req));
 
-      // Send real-time notification
-      sendNotification.claimCreated(claim, req.user!.id);
-
       res.status(201).json(claim);
     } catch (error) {
       res.status(400).json({ message: "Invalid request" });
@@ -582,9 +563,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         getClientIP(req)
       );
 
-      // Send real-time notification
-      sendNotification.claimUpdated(updatedClaim, req.user!.id);
-
       res.json(updatedClaim);
     } catch (error) {
       res.status(400).json({ message: "Invalid request" });
@@ -604,10 +582,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (deleted) {
         await logAuditEvent(req.user!, "delete", "hospicase", claim.claimId, "Deleted claim", getClientIP(req));
-        
-        // Send real-time notification
-        sendNotification.claimDeleted(claim, req.user!.id);
-        
         res.json({ message: "Claim deleted successfully" });
       } else {
         res.status(404).json({ message: "Claim not found" });

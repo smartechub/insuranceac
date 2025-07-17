@@ -14,7 +14,6 @@ import { useToast } from "@/hooks/use-toast";
 import { getAuthState } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { NotificationCenter } from "@/components/notifications/notification-center";
 import { HOSPITALS, CLAIM_STATUSES, STATES, BRANCHES } from "@/lib/constants";
 import { 
   Plus, 
@@ -324,10 +323,8 @@ export default function Hospicase() {
             <h1 className="text-3xl font-bold text-gray-900">Hospicase Claims</h1>
             <p className="text-gray-600 mt-1">Track and manage hospital insurance claims</p>
           </div>
-          <div className="flex items-center gap-2">
-            <NotificationCenter />
-            <div className="flex gap-2">
-              {isAdmin && (
+          <div className="flex gap-2">
+            {isAdmin && (
               <>
                 <Button
                   variant="outline"
@@ -360,7 +357,6 @@ export default function Hospicase() {
                 Add New Claim
               </Button>
             )}
-            </div>
           </div>
         </div>
 

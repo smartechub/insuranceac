@@ -71,11 +71,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        <div style={{ padding: "20px", backgroundColor: "#f0f0f0", minHeight: "100vh" }}>
-          <h1>Insurance Tracker System</h1>
-          <p>Application is loading...</p>
-          <Router />
-        </div>
+        <Router />
       </TooltipProvider>
     </QueryClientProvider>
   );
