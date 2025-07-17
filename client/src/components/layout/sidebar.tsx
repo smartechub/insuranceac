@@ -69,6 +69,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     item => !item.permission || hasPermission(item.permission)
   );
 
+
+
   return (
     <nav className={`sidebar fixed top-0 left-0 h-full w-80 z-50 ${isOpen ? "show" : ""}`}>
       <div className="p-6">
