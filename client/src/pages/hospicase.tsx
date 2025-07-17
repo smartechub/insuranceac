@@ -289,24 +289,50 @@ export default function Hospicase() {
   // Table columns
   const columns = [
     { key: "claimId", label: "Claim ID" },
-    { key: "patientName", label: "Patient Name" },
-    { key: "hospital", label: "Hospital" },
-    { key: "treatment", label: "Treatment" },
+    { key: "clientName", label: "Patient Name" },
+    { key: "insurerName", label: "Hospital" },
+    { key: "finalRemarks", label: "Treatment" },
     { 
       key: "claimAmount", 
       label: "Claim Amount",
-      render: (value: number) => `$${value?.toLocaleString()}`
+      render: (value: string) => `₹${Number(value)?.toLocaleString()}`
     },
-    { key: "status", label: "Status" },
+    { key: "claimStatus", label: "Status" },
     { 
-      key: "admissionDate", 
+      key: "dateOfAdmission", 
       label: "Admission Date",
-      render: (value: string) => new Date(value).toLocaleDateString()
+      render: (value: string) => {
+        if (!value) return "N/A";
+        try {
+          const date = new Date(value);
+          if (isNaN(date.getTime())) return "Invalid Date";
+          return date.toLocaleDateString('en-IN', { 
+            day: '2-digit', 
+            month: '2-digit', 
+            year: 'numeric' 
+          });
+        } catch (error) {
+          return "Invalid Date";
+        }
+      }
     },
     { 
-      key: "dischargeDate", 
+      key: "dateOfDischarge", 
       label: "Discharge Date",
-      render: (value: string) => value ? new Date(value).toLocaleDateString() : "N/A"
+      render: (value: string) => {
+        if (!value) return "N/A";
+        try {
+          const date = new Date(value);
+          if (isNaN(date.getTime())) return "Invalid Date";
+          return date.toLocaleDateString('en-IN', { 
+            day: '2-digit', 
+            month: '2-digit', 
+            year: 'numeric' 
+          });
+        } catch (error) {
+          return "Invalid Date";
+        }
+      }
     },
   ];
 
