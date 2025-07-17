@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { seedUsers } from "./seed";
+import { createSampleData } from "./sample-data";
 
 const app = express();
 app.use(express.json());
@@ -40,6 +41,9 @@ app.use((req, res, next) => {
 (async () => {
   // Seed initial users
   await seedUsers();
+  
+  // Create sample data for demo
+  await createSampleData();
   
   const server = await registerRoutes(app);
 

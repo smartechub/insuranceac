@@ -85,7 +85,6 @@ export default function Dashboard() {
               value={lifeInsuranceStats.total || 0}
               icon={Heart}
               iconColor="text-blue-600"
-              trend={{ value: "+12%", isPositive: true }}
             />
           </StaggerItem>
           <StaggerItem>
@@ -94,7 +93,6 @@ export default function Dashboard() {
               value={hospicaseStats.total || 0}
               icon={Building2}
               iconColor="text-green-600"
-              trend={{ value: "-3%", isPositive: false }}
             />
           </StaggerItem>
           <StaggerItem>
@@ -112,7 +110,6 @@ export default function Dashboard() {
               value={hospicaseStats.settled || 0}
               icon={CheckCircle}
               iconColor="text-green-600"
-              trend={{ value: "+8%", isPositive: true }}
             />
           </StaggerItem>
         </StaggerContainer>
