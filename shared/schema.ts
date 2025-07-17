@@ -75,26 +75,26 @@ export const lifeInsurancePolicies = pgTable("life_insurance_policies", {
 export const hospicaseClaims = pgTable("hospicase_claims", {
   id: serial("id").primaryKey(),
   claimId: text("claim_id").notNull().unique(),
-  insurerName: text("insurer_name").notNull(),
+  insurerName: text("insurer_name"),
   recDate: timestamp("rec_date"),
   days: integer("days"),
   bucket: text("bucket"),
-  state: text("state").notNull(),
-  branch: text("branch").notNull(),
-  clientId: text("client_id").notNull(),
-  loanId: text("loan_id").notNull(),
+  state: text("state"),
+  branch: text("branch"),
+  clientId: text("client_id"),
+  loanId: text("loan_id"),
   centarName: text("centar_name"),
-  clientName: text("client_name").notNull(),
-  nameOfInsuredPerson: text("name_of_insured_person").notNull(),
+  clientName: text("client_name"),
+  nameOfInsuredPerson: text("name_of_insured_person"),
   clientSpouse: text("client_spouse"),
   spouseName: text("spouse_name"),
   dateOfAdmission: timestamp("date_of_admission"),
   dateOfDischarge: timestamp("date_of_discharge"),
   daysHospitalized: integer("days_hospitalized"),
-  claimAmount: decimal("claim_amount", { precision: 15, scale: 2 }).notNull(),
+  claimAmount: text("claim_amount"),
   policyStartDate: timestamp("policy_start_date"),
-  policyNumber: text("policy_number").notNull(),
-  claimStatus: text("claim_status").notNull().default("pending"),
+  policyNumber: text("policy_number"),
+  claimStatus: text("claim_status").default("pending"),
   instructionReferenceNumber: text("instruction_reference_number"),
   customerReferenceNumber: text("customer_reference_number"),
   neftDate: timestamp("neft_date"),
@@ -165,8 +165,7 @@ export const insertHospicaseSchema = createInsertSchema(hospicaseClaims).omit({
   dateOfDischarge: z.coerce.date().optional().nullable(),
   policyStartDate: z.coerce.date().optional().nullable(),
   neftDate: z.coerce.date().optional().nullable(),
-  claimAmount: z.coerce.string().optional().nullable(),
-});
+}).partial();
 
 export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
   id: true,
@@ -196,7 +195,6 @@ export const updateHospicaseSchema = createInsertSchema(hospicaseClaims).omit({
   dateOfDischarge: z.coerce.date().optional().nullable(),
   policyStartDate: z.coerce.date().optional().nullable(),
   neftDate: z.coerce.date().optional().nullable(),
-  claimAmount: z.coerce.string().optional().nullable(),
 }).partial();
 
 // Login schema
