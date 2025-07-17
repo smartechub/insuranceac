@@ -12,6 +12,8 @@ import { getAuthState, clearAuthState } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
+import { PERMISSIONS } from "@shared/permissions";
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -22,6 +24,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const [location] = useLocation();
   const queryClient = useQueryClient();
   const { user } = getAuthState();
+  const { hasPermission } = useAuth();
 
   const handleLogout = () => {
     clearAuthState();
@@ -34,35 +37,36 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       path: "/",
       icon: Home,
       label: "Dashboard",
+      permission: PERMISSIONS.DASHBOARD_VIEW,
     },
     {
       path: "/life-insurance",
       icon: Heart,
       label: "Life Insurance",
-      roles: ["admin", "viewer"],
+      permission: PERMISSIONS.LIFE_INSURANCE_VIEW,
     },
     {
       path: "/hospicase",
       icon: Building2,
       label: "Hospicase Claims",
-      roles: ["admin", "viewer"],
+      permission: PERMISSIONS.HOSPICASE_VIEW,
     },
     {
       path: "/users",
       icon: User,
       label: "User Management",
-      roles: ["admin"],
+      permission: PERMISSIONS.USER_VIEW,
     },
     {
       path: "/audit-logs",
       icon: FileText,
       label: "Audit Logs",
-      roles: ["admin", "auditor"],
+      permission: PERMISSIONS.AUDIT_VIEW,
     },
   ];
 
   const filteredNavItems = navItems.filter(
-    item => !item.roles || item.roles.includes(user?.role || "")
+    item => !item.permission || hasPermission(item.permission)
   );
 
   return (

@@ -11,6 +11,8 @@ import { useToast } from "@/hooks/use-toast";
 import { getAuthState } from "@/lib/auth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { AUDIT_ACTIONS } from "@/lib/constants";
+import { useAuth } from "@/contexts/AuthContext";
+import { PERMISSIONS } from "@shared/permissions";
 import { 
   Download, 
   Search,
@@ -29,6 +31,20 @@ export default function AuditLogs() {
   const isMobile = useIsMobile();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = getAuthState();
+  const { hasPermission } = useAuth();
+
+  // Only allow users with audit view permission to access this page
+  if (!hasPermission(PERMISSIONS.AUDIT_VIEW)) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <FileText className="w-16 h-16 mx-auto text-red-500 mb-4" />
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Access Denied</h2>
+          <p className="text-gray-600">You don't have permission to view audit logs.</p>
+        </div>
+      </div>
+    );
+  }
 
   // Filters
   const [filters, setFilters] = useState({

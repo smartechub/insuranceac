@@ -12,6 +12,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useOnboarding } from "@/hooks/use-onboarding";
 import { HelpMenu } from "@/components/onboarding/help-menu";
 import { OnboardingTutorial } from "@/components/onboarding/onboarding-tutorial";
+import { useAuth } from "@/contexts/AuthContext";
+import { PERMISSIONS } from "@shared/permissions";
 import { 
   FadeIn, 
   HoverScale, 
@@ -38,6 +40,7 @@ export default function Dashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = getAuthState();
   const { showTutorial, closeTutorial } = useOnboarding();
+  const { hasPermission } = useAuth();
 
   const { data: stats, isLoading, refetch } = useQuery({
     queryKey: ["/api/dashboard/stats"],

@@ -13,6 +13,8 @@ import { useToast } from "@/hooks/use-toast";
 import { getAuthState, getAuthHeaders } from "@/lib/auth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/contexts/AuthContext";
+import { PERMISSIONS } from "@shared/permissions";
 import { 
   Users, 
   Plus, 
@@ -30,9 +32,10 @@ export default function UsersPage() {
   const queryClient = useQueryClient();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = getAuthState();
+  const { hasPermission } = useAuth();
 
-  // Only allow admins to access this page
-  if (user?.role !== "admin") {
+  // Only allow users with user view permission to access this page
+  if (!hasPermission(PERMISSIONS.USER_VIEW)) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
@@ -170,6 +173,10 @@ export default function UsersPage() {
     },
   });
 
+  const canCreate = hasPermission(PERMISSIONS.USER_CREATE);
+  const canEdit = hasPermission(PERMISSIONS.USER_EDIT);
+  const canDelete = hasPermission(PERMISSIONS.USER_DELETE);
+
   const handleAdd = () => {
     setAddEditModal({ open: true, mode: "add", data: null });
   };
@@ -277,10 +284,12 @@ export default function UsersPage() {
             <h1 className="text-3xl font-bold text-gray-900">User Management</h1>
             <p className="text-gray-600 mt-1">Manage system users and their roles</p>
           </div>
-          <Button onClick={handleAdd}>
-            <Plus className="w-4 h-4 mr-2" />
-            Add User
-          </Button>
+          {canCreate && (
+            <Button onClick={handleAdd}>
+              <Plus className="w-4 h-4 mr-2" />
+              Add User
+            </Button>
+          )}
         </div>
 
         {/* Filters */}
@@ -359,11 +368,11 @@ export default function UsersPage() {
             <DataTable
               data={users}
               columns={columns}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
+              onEdit={canEdit ? handleEdit : undefined}
+              onDelete={canDelete ? handleDelete : undefined}
               isLoading={isLoading}
-              canEdit={true}
-              canDelete={true}
+              canEdit={canEdit}
+              canDelete={canDelete}
             />
           </CardContent>
         </Card>

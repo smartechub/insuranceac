@@ -16,6 +16,8 @@ import { getAuthState } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { HOSPITALS, CLAIM_STATUSES, STATES, BRANCHES } from "@/lib/constants";
+import { useAuth } from "@/contexts/AuthContext";
+import { PERMISSIONS } from "@shared/permissions";
 import { 
   Plus, 
   Upload, 
@@ -34,6 +36,7 @@ export default function Hospicase() {
   const isMobile = useIsMobile();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = getAuthState();
+  const { hasPermission } = useAuth();
 
   // Advanced Filters
   const [filters, setFilters] = useState({
@@ -397,6 +400,11 @@ export default function Hospicase() {
   ];
 
   const isAdmin = user?.role === "admin";
+  const canCreate = hasPermission(PERMISSIONS.HOSPICASE_CREATE);
+  const canEdit = hasPermission(PERMISSIONS.HOSPICASE_EDIT);
+  const canDelete = hasPermission(PERMISSIONS.HOSPICASE_DELETE);
+  const canImport = hasPermission(PERMISSIONS.HOSPICASE_IMPORT);
+  const canExport = hasPermission(PERMISSIONS.HOSPICASE_EXPORT);
   const hospicaseStats = stats?.hospicase || {};
 
   return (
@@ -410,32 +418,34 @@ export default function Hospicase() {
             <p className="text-gray-600 mt-1">Track and manage hospital insurance claims</p>
           </div>
           <div className="flex gap-2">
-            {isAdmin && (
-              <>
-                <Button
-                  variant="outline"
-                  onClick={handleTemplateDownload}
-                >
-                  <Download className="w-4 h-4 mr-2" />
-                  Download Template
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => setImportModal(true)}
-                >
-                  <Upload className="w-4 h-4 mr-2" />
-                  Import
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={handleExport}
-                >
-                  <Download className="w-4 h-4 mr-2" />
-                  Export
-                </Button>
-              </>
+            {canImport && (
+              <Button
+                variant="outline"
+                onClick={handleTemplateDownload}
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Download Template
+              </Button>
             )}
-            {isAdmin && (
+            {canImport && (
+              <Button
+                variant="outline"
+                onClick={() => setImportModal(true)}
+              >
+                <Upload className="w-4 h-4 mr-2" />
+                Import
+              </Button>
+            )}
+            {canExport && (
+              <Button
+                variant="outline"
+                onClick={handleExport}
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Export
+              </Button>
+            )}
+            {canCreate && (
               <Button
                 onClick={() => setAddEditModal({ open: true, mode: "add" })}
               >
@@ -559,11 +569,11 @@ export default function Hospicase() {
           onView={(row) => {
             setViewModal({ open: true, data: row });
           }}
-          onEdit={isAdmin ? (row) => setAddEditModal({ open: true, mode: "edit", data: row }) : undefined}
-          onDelete={isAdmin ? (row) => setDeleteModal({ open: true, data: row }) : undefined}
+          onEdit={canEdit ? (row) => setAddEditModal({ open: true, mode: "edit", data: row }) : undefined}
+          onDelete={canDelete ? (row) => setDeleteModal({ open: true, data: row }) : undefined}
           isLoading={isLoading}
-          canEdit={isAdmin}
-          canDelete={isAdmin}
+          canEdit={canEdit}
+          canDelete={canDelete}
         />
 
         {/* Modals */}

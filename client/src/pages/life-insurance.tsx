@@ -15,6 +15,8 @@ import { getAuthState } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { STATES, BRANCHES, POLICY_STATUSES, CLAIM_STATUSES } from "@/lib/constants";
+import { useAuth } from "@/contexts/AuthContext";
+import { PERMISSIONS } from "@shared/permissions";
 import { 
   FadeIn, 
   HoverScale, 
@@ -49,6 +51,7 @@ export default function LifeInsurance() {
   const isMobile = useIsMobile();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = getAuthState();
+  const { hasPermission } = useAuth();
 
   // Filters
   const [filters, setFilters] = useState({
@@ -356,6 +359,11 @@ export default function LifeInsurance() {
   ];
 
   const isAdmin = user?.role === "admin";
+  const canCreate = hasPermission(PERMISSIONS.LIFE_INSURANCE_CREATE);
+  const canEdit = hasPermission(PERMISSIONS.LIFE_INSURANCE_EDIT);
+  const canDelete = hasPermission(PERMISSIONS.LIFE_INSURANCE_DELETE);
+  const canImport = hasPermission(PERMISSIONS.LIFE_INSURANCE_IMPORT);
+  const canExport = hasPermission(PERMISSIONS.LIFE_INSURANCE_EXPORT);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -369,32 +377,34 @@ export default function LifeInsurance() {
             <p className="text-gray-600 mt-1">Manage and track life insurance</p>
           </div>
           <div className="flex gap-2">
-            {isAdmin && (
-              <>
-                <Button
-                  variant="outline"
-                  onClick={handleTemplateDownload}
-                >
-                  <Download className="w-4 h-4 mr-2" />
-                  Download Template
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => setImportModal(true)}
-                >
-                  <Upload className="w-4 h-4 mr-2" />
-                  Import
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={handleExport}
-                >
-                  <Download className="w-4 h-4 mr-2" />
-                  Export
-                </Button>
-              </>
+            {canImport && (
+              <Button
+                variant="outline"
+                onClick={handleTemplateDownload}
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Download Template
+              </Button>
             )}
-            {isAdmin && (
+            {canImport && (
+              <Button
+                variant="outline"
+                onClick={() => setImportModal(true)}
+              >
+                <Upload className="w-4 h-4 mr-2" />
+                Import
+              </Button>
+            )}
+            {canExport && (
+              <Button
+                variant="outline"
+                onClick={handleExport}
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Export
+              </Button>
+            )}
+            {canCreate && (
               <Button
                 onClick={() => setAddEditModal({ open: true, mode: "add" })}
               >
@@ -488,11 +498,11 @@ export default function LifeInsurance() {
           onView={(row) => {
             setViewModal({ open: true, data: row });
           }}
-          onEdit={isAdmin ? (row) => setAddEditModal({ open: true, mode: "edit", data: row }) : undefined}
-          onDelete={isAdmin ? (row) => setDeleteModal({ open: true, data: row }) : undefined}
+          onEdit={canEdit ? (row) => setAddEditModal({ open: true, mode: "edit", data: row }) : undefined}
+          onDelete={canDelete ? (row) => setDeleteModal({ open: true, data: row }) : undefined}
           isLoading={isLoading}
-          canEdit={isAdmin}
-          canDelete={isAdmin}
+          canEdit={canEdit}
+          canDelete={canDelete}
         />
 
         {/* Modals */}

@@ -6,7 +6,8 @@ import * as XLSX from "xlsx";
 import path from "path";
 import fs from "fs";
 import { storage } from "./storage";
-import { authenticate, authorize, generateToken, AuthRequest } from "./middleware/auth";
+import { authenticate, authorize, authorizePermission, authorizeAnyPermission, generateToken, AuthRequest } from "./middleware/auth";
+import { PERMISSIONS } from "@shared/permissions";
 import { sendPolicyUpdateEmail, sendClaimUpdateEmail } from "./services/email";
 import { logAuditEvent, getClientIP } from "./services/audit";
 import { 
@@ -118,7 +119,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Life Insurance routes
-  app.get("/api/life-insurance", authenticate, async (req: AuthRequest, res) => {
+  app.get("/api/life-insurance", authenticate, authorizePermission(PERMISSIONS.LIFE_INSURANCE_VIEW), async (req: AuthRequest, res) => {
     try {
       const filters = {
         status: req.query.status as string,
@@ -163,7 +164,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/life-insurance/:id", authenticate, async (req: AuthRequest, res) => {
+  app.get("/api/life-insurance/:id", authenticate, authorizePermission(PERMISSIONS.LIFE_INSURANCE_VIEW), async (req: AuthRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       const policy = await storage.getLifeInsurancePolicy(id);
@@ -180,7 +181,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/life-insurance", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
+  app.post("/api/life-insurance", authenticate, authorizePermission(PERMISSIONS.LIFE_INSURANCE_CREATE), async (req: AuthRequest, res) => {
     try {
       const policyData = insertLifeInsuranceSchema.parse(req.body);
       const policy = await storage.createLifeInsurancePolicy(policyData);
@@ -193,7 +194,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/life-insurance/:id", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
+  app.put("/api/life-insurance/:id", authenticate, authorizePermission(PERMISSIONS.LIFE_INSURANCE_EDIT), async (req: AuthRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       const policyData = updateLifeInsuranceSchema.parse(req.body);
@@ -230,7 +231,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/life-insurance/:id", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
+  app.delete("/api/life-insurance/:id", authenticate, authorizePermission(PERMISSIONS.LIFE_INSURANCE_DELETE), async (req: AuthRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       const policy = await storage.getLifeInsurancePolicy(id);
@@ -253,7 +254,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Life Insurance import/export
-  app.post("/api/life-insurance/import", authenticate, authorize(["admin"]), upload.single("file"), async (req: AuthRequest, res) => {
+  app.post("/api/life-insurance/import", authenticate, authorizePermission(PERMISSIONS.LIFE_INSURANCE_IMPORT), upload.single("file"), async (req: AuthRequest, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ message: "No file uploaded" });
@@ -413,7 +414,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
-  app.get("/api/life-insurance/export", authenticate, async (req: AuthRequest, res) => {
+  app.get("/api/life-insurance/export", authenticate, authorizePermission(PERMISSIONS.LIFE_INSURANCE_EXPORT), async (req: AuthRequest, res) => {
     try {
       const filters = {
         status: req.query.status as string,
@@ -441,7 +442,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Hospicase routes
-  app.get("/api/hospicase", authenticate, async (req: AuthRequest, res) => {
+  app.get("/api/hospicase", authenticate, authorizePermission(PERMISSIONS.HOSPICASE_VIEW), async (req: AuthRequest, res) => {
     try {
       const filters = {
         search: req.query.search as string,
@@ -502,7 +503,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/hospicase/:id", authenticate, async (req: AuthRequest, res) => {
+  app.get("/api/hospicase/:id", authenticate, authorizePermission(PERMISSIONS.HOSPICASE_VIEW), async (req: AuthRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       const claim = await storage.getHospicaseClaim(id);
@@ -519,7 +520,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/hospicase", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
+  app.post("/api/hospicase", authenticate, authorizePermission(PERMISSIONS.HOSPICASE_CREATE), async (req: AuthRequest, res) => {
     try {
       let claimData = insertHospicaseSchema.parse(req.body);
       
@@ -555,7 +556,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/hospicase/:id", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
+  app.put("/api/hospicase/:id", authenticate, authorizePermission(PERMISSIONS.HOSPICASE_EDIT), async (req: AuthRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       let claimData = updateHospicaseSchema.parse(req.body);
@@ -614,7 +615,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/hospicase/:id", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
+  app.delete("/api/hospicase/:id", authenticate, authorizePermission(PERMISSIONS.HOSPICASE_DELETE), async (req: AuthRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       const claim = await storage.getHospicaseClaim(id);
@@ -637,7 +638,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Hospicase import/export
-  app.post("/api/hospicase/import", authenticate, authorize(["admin"]), upload.single("file"), async (req: AuthRequest, res) => {
+  app.post("/api/hospicase/import", authenticate, authorizePermission(PERMISSIONS.HOSPICASE_IMPORT), upload.single("file"), async (req: AuthRequest, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ message: "No file uploaded" });
@@ -797,7 +798,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
-  app.get("/api/hospicase/export", authenticate, async (req: AuthRequest, res) => {
+  app.get("/api/hospicase/export", authenticate, authorizePermission(PERMISSIONS.HOSPICASE_EXPORT), async (req: AuthRequest, res) => {
     try {
       const filters = {
         status: req.query.status as string,
@@ -825,7 +826,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Audit logs routes
   // Get all users (admin only)
-  app.get("/api/users", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
+  app.get("/api/users", authenticate, authorizePermission(PERMISSIONS.USER_VIEW), async (req: AuthRequest, res) => {
     try {
       const { search, role, status } = req.query;
       
@@ -866,7 +867,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create user (admin only)
-  app.post("/api/users", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
+  app.post("/api/users", authenticate, authorizePermission(PERMISSIONS.USER_CREATE), async (req: AuthRequest, res) => {
     try {
       const validatedData = insertUserSchema.parse(req.body);
       
@@ -910,7 +911,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update user (admin only)
-  app.put("/api/users/:id", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
+  app.put("/api/users/:id", authenticate, authorizePermission(PERMISSIONS.USER_EDIT), async (req: AuthRequest, res) => {
     try {
       const userId = parseInt(req.params.id);
       const validatedData = insertUserSchema.partial().parse(req.body);
@@ -958,7 +959,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete user (admin only)
-  app.delete("/api/users/:id", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
+  app.delete("/api/users/:id", authenticate, authorizePermission(PERMISSIONS.USER_DELETE), async (req: AuthRequest, res) => {
     try {
       const userId = parseInt(req.params.id);
       
