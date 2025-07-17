@@ -334,10 +334,12 @@ export function AddEditModal({
 
     // Helper function to convert date strings to Date objects
     const parseDate = (dateString: string | null): Date | null => {
-      if (!dateString) return null;
+      if (!dateString || dateString.trim() === '') return null;
       const date = new Date(dateString);
       return isNaN(date.getTime()) ? null : date;
     };
+
+    console.log("Form data before submission:", formData);
 
     // Prepare data for submission
     const submitData = type === "life-insurance" 
@@ -443,6 +445,7 @@ export function AddEditModal({
           ...(formData.password && { password: formData.password }),
         };
 
+    console.log("Submit data after transformation:", submitData);
     onSave(submitData);
   };
 
