@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Sidebar } from "@/components/layout/sidebar";
 import { StatsCard } from "@/components/shared/stats-card";
 import { AnimatedStatsCard } from "@/components/shared/animated-stats-card";
@@ -39,6 +40,7 @@ export default function Dashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, hasPermission } = useAuth();
   const { showTutorial, closeTutorial } = useOnboarding();
+  const [, setLocation] = useLocation();
 
   const { data: stats, isLoading, refetch } = useQuery({
     queryKey: ["/api/dashboard/stats"],
@@ -143,18 +145,20 @@ export default function Dashboard() {
                 </div>
                 
                 <div className="flex gap-2">
-                  <Button asChild className="flex-1">
-                    <a href="/life-insurance">
-                      <Heart className="w-4 h-4 mr-2" />
-                      View Life Insurance
-                    </a>
+                  <Button 
+                    className="flex-1"
+                    onClick={() => setLocation("/life-insurance")}
+                  >
+                    <Heart className="w-4 h-4 mr-2" />
+                    View Life Insurance
                   </Button>
                   {hasPermission(PERMISSIONS.LIFE_INSURANCE_CREATE) && (
-                    <Button variant="outline" asChild>
-                      <a href="/life-insurance?action=add">
-                        <Plus className="w-4 h-4 mr-2" />
-                        Add New
-                      </a>
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setLocation("/life-insurance?action=add")}
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add New
                     </Button>
                   )}
               </div>
@@ -191,18 +195,20 @@ export default function Dashboard() {
                 </div>
                 
                 <div className="flex gap-2">
-                  <Button asChild className="flex-1">
-                    <a href="/hospicase">
-                      <Building2 className="w-4 h-4 mr-2" />
-                      View Claims
-                    </a>
+                  <Button 
+                    className="flex-1"
+                    onClick={() => setLocation("/hospicase")}
+                  >
+                    <Building2 className="w-4 h-4 mr-2" />
+                    View Claims
                   </Button>
                   {hasPermission(PERMISSIONS.HOSPICASE_CREATE) && (
-                    <Button variant="outline" asChild>
-                      <a href="/hospicase?action=add">
-                        <Plus className="w-4 h-4 mr-2" />
-                        Add New
-                      </a>
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setLocation("/hospicase?action=add")}
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add New
                     </Button>
                   )}
               </div>
