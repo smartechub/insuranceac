@@ -552,12 +552,11 @@ export function AddEditModal({
                   />
                 </div>
                 <div>
-                  <Label htmlFor="clientName">Client Name *</Label>
+                  <Label htmlFor="clientName">Client Name</Label>
                   <Input
                     id="clientName"
                     value={formData.clientName}
                     onChange={(e) => handleInputChange("clientName", e.target.value)}
-                    required
                   />
                 </div>
                 <div>
@@ -935,36 +934,33 @@ export function AddEditModal({
             ) : type === "user" ? (
               <>
                 <div>
-                  <Label htmlFor="name">Name *</Label>
+                  <Label htmlFor="name">Name</Label>
                   <Input
                     id="name"
                     value={formData.name}
                     onChange={(e) => handleInputChange("name", e.target.value)}
-                    required
                   />
                 </div>
                 <div>
-                  <Label htmlFor="email">Email *</Label>
+                  <Label htmlFor="email">Email</Label>
                   <Input
                     id="email"
                     type="email"
                     value={formData.email}
                     onChange={(e) => handleInputChange("email", e.target.value)}
-                    required
                   />
                 </div>
                 <div>
-                  <Label htmlFor="password">{mode === "add" ? "Password *" : "New Password (leave blank to keep current)"}</Label>
+                  <Label htmlFor="password">{mode === "add" ? "Password" : "New Password (leave blank to keep current)"}</Label>
                   <Input
                     id="password"
                     type="password"
                     value={formData.password}
                     onChange={(e) => handleInputChange("password", e.target.value)}
-                    required={mode === "add"}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="role">Role *</Label>
+                  <Label htmlFor="role">Role</Label>
                   <Select value={formData.role} onValueChange={(value) => handleInputChange("role", value)}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select Role" />
@@ -977,7 +973,7 @@ export function AddEditModal({
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="isActive">Status *</Label>
+                  <Label htmlFor="isActive">Status</Label>
                   <Select value={formData.isActive ? "active" : "inactive"} onValueChange={(value) => handleInputChange("isActive", value === "active")}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select Status" />
@@ -992,12 +988,11 @@ export function AddEditModal({
             ) : (
               <>
                 <div>
-                  <Label htmlFor="insurerName">Insurer Name *</Label>
+                  <Label htmlFor="insurerName">Insurer Name</Label>
                   <Input
                     id="insurerName"
                     value={formData.insurerName}
                     onChange={(e) => handleInputChange("insurerName", e.target.value)}
-                    required
                   />
                 </div>
                 <div>
@@ -1027,7 +1022,7 @@ export function AddEditModal({
                   />
                 </div>
                 <div>
-                  <Label htmlFor="state">State *</Label>
+                  <Label htmlFor="state">State</Label>
                   <Select value={formData.state} onValueChange={handleStateChange}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select State" />
@@ -1040,7 +1035,7 @@ export function AddEditModal({
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="branch">Branch *</Label>
+                  <Label htmlFor="branch">Branch</Label>
                   <Select value={formData.branch} onValueChange={(value) => handleInputChange("branch", value)}>
                     <SelectTrigger>
                       <SelectValue placeholder={formData.state ? "Select Branch" : "Select State First"} />
@@ -1053,7 +1048,7 @@ export function AddEditModal({
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="clientId">Client ID *</Label>
+                  <Label htmlFor="clientId">Client ID</Label>
                   <Input
                     id="clientId"
                     value={formData.clientId}
@@ -1061,11 +1056,10 @@ export function AddEditModal({
                       const value = e.target.value.replace(/[^0-9]/g, '');
                       handleInputChange("clientId", value);
                     }}
-                    required
                   />
                 </div>
                 <div>
-                  <Label htmlFor="loanId">Loan ID *</Label>
+                  <Label htmlFor="loanId">Loan ID</Label>
                   <Input
                     id="loanId"
                     value={formData.loanId}
@@ -1073,7 +1067,6 @@ export function AddEditModal({
                       const value = e.target.value.replace(/[^0-9]/g, '');
                       handleInputChange("loanId", value);
                     }}
-                    required
                   />
                 </div>
                 <div>
@@ -1085,21 +1078,19 @@ export function AddEditModal({
                   />
                 </div>
                 <div>
-                  <Label htmlFor="clientName">Client Name *</Label>
+                  <Label htmlFor="clientName">Client Name</Label>
                   <Input
                     id="clientName"
                     value={formData.clientName}
                     onChange={(e) => handleInputChange("clientName", e.target.value)}
-                    required
                   />
                 </div>
                 <div>
-                  <Label htmlFor="nameOfInsuredPerson">Name of Insured Person *</Label>
+                  <Label htmlFor="nameOfInsuredPerson">Name of Insured Person</Label>
                   <Input
                     id="nameOfInsuredPerson"
                     value={formData.nameOfInsuredPerson}
                     onChange={(e) => handleInputChange("nameOfInsuredPerson", e.target.value)}
-                    required
                   />
                 </div>
                 <div>
