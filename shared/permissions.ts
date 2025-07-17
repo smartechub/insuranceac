@@ -1,6 +1,7 @@
 export const ROLES = {
   ADMIN: 'admin',
-  EDITOR: 'editor',
+  MANAGER: 'manager',
+  DATA_ENTRY: 'data_entry',
   VIEWER: 'viewer',
   AUDITOR: 'auditor'
 } as const;
@@ -66,17 +67,32 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     PERMISSIONS.DASHBOARD_VIEW,
   ],
   
-  [ROLES.EDITOR]: [
-    // Can view, create, and edit records but cannot delete or manage users
+  [ROLES.MANAGER]: [
+    // Can view, create, edit, import, and export records but cannot delete or manage users
     PERMISSIONS.LIFE_INSURANCE_VIEW,
     PERMISSIONS.LIFE_INSURANCE_CREATE,
     PERMISSIONS.LIFE_INSURANCE_EDIT,
+    PERMISSIONS.LIFE_INSURANCE_IMPORT,
     PERMISSIONS.LIFE_INSURANCE_EXPORT,
     
     PERMISSIONS.HOSPICASE_VIEW,
     PERMISSIONS.HOSPICASE_CREATE,
     PERMISSIONS.HOSPICASE_EDIT,
+    PERMISSIONS.HOSPICASE_IMPORT,
     PERMISSIONS.HOSPICASE_EXPORT,
+    
+    PERMISSIONS.DASHBOARD_VIEW,
+  ],
+  
+  [ROLES.DATA_ENTRY]: [
+    // Can view, create, and edit records but cannot import/export or delete
+    PERMISSIONS.LIFE_INSURANCE_VIEW,
+    PERMISSIONS.LIFE_INSURANCE_CREATE,
+    PERMISSIONS.LIFE_INSURANCE_EDIT,
+    
+    PERMISSIONS.HOSPICASE_VIEW,
+    PERMISSIONS.HOSPICASE_CREATE,
+    PERMISSIONS.HOSPICASE_EDIT,
     
     PERMISSIONS.DASHBOARD_VIEW,
   ],
