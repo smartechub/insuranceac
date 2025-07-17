@@ -985,6 +985,8 @@ export function AddEditModal({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="admin">Admin</SelectItem>
+                      <SelectItem value="manager">Manager</SelectItem>
+                      <SelectItem value="data_entry">Data Entry</SelectItem>
                       <SelectItem value="viewer">Viewer</SelectItem>
                       <SelectItem value="auditor">Auditor</SelectItem>
                     </SelectContent>

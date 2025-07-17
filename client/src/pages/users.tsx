@@ -222,6 +222,10 @@ export default function UsersPage() {
     switch (role) {
       case "admin":
         return <Badge variant="destructive">Admin</Badge>;
+      case "manager":
+        return <Badge className="bg-blue-100 text-blue-800">Manager</Badge>;
+      case "data_entry":
+        return <Badge className="bg-green-100 text-green-800">Data Entry</Badge>;
       case "auditor":
         return <Badge variant="secondary">Auditor</Badge>;
       case "viewer":
@@ -324,8 +328,10 @@ export default function UsersPage() {
                   <SelectContent>
                     <SelectItem value="all">All Roles</SelectItem>
                     <SelectItem value="admin">Admin</SelectItem>
-                    <SelectItem value="auditor">Auditor</SelectItem>
+                    <SelectItem value="manager">Manager</SelectItem>
+                    <SelectItem value="data_entry">Data Entry</SelectItem>
                     <SelectItem value="viewer">Viewer</SelectItem>
+                    <SelectItem value="auditor">Auditor</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
