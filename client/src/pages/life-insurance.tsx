@@ -5,6 +5,7 @@ import { DataTable } from "@/components/shared/data-table";
 import { AddEditModal } from "@/components/modals/add-edit-modal";
 import { ImportModal } from "@/components/modals/import-modal";
 import { DeleteModal } from "@/components/modals/delete-modal";
+import { ViewModal } from "@/components/modals/view-modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -66,6 +67,11 @@ export default function LifeInsurance() {
   
   const [importModal, setImportModal] = useState(false);
   const [deleteModal, setDeleteModal] = useState<{
+    open: boolean;
+    data?: any;
+  }>({ open: false });
+  
+  const [viewModal, setViewModal] = useState<{
     open: boolean;
     data?: any;
   }>({ open: false });
@@ -480,8 +486,7 @@ export default function LifeInsurance() {
           data={policies}
           columns={columns}
           onView={(row) => {
-            // TODO: Implement view modal
-            console.log("View", row);
+            setViewModal({ open: true, data: row });
           }}
           onEdit={isAdmin ? (row) => setAddEditModal({ open: true, mode: "edit", data: row }) : undefined}
           onDelete={isAdmin ? (row) => setDeleteModal({ open: true, data: row }) : undefined}
@@ -514,6 +519,13 @@ export default function LifeInsurance() {
           title="Are you sure you want to delete this policy?"
           description="This action cannot be undone. The policy will be permanently deleted from the system."
           isLoading={deleteMutation.isPending}
+        />
+
+        <ViewModal
+          isOpen={viewModal.open}
+          onClose={() => setViewModal({ open: false })}
+          data={viewModal.data}
+          type="life-insurance"
         />
         </FadeIn>
       </div>
