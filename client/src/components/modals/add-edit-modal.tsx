@@ -311,7 +311,7 @@ export function AddEditModal({
     const requiredFields = type === "life-insurance" 
       ? ["clientName"]
       : type === "hospicase" 
-      ? ["insurerName", "state", "branch", "clientId", "loanId", "clientName", "nameOfInsuredPerson", "claimAmount", "policyNumber", "claimStatus"]
+      ? ["insurerName", "state", "branch", "clientId", "loanId", "clientName", "nameOfInsuredPerson", "claimAmount"]
       : ["name", "email", "role"];
     
     // For user creation, password is required only in add mode
@@ -322,9 +322,11 @@ export function AddEditModal({
     const missingFields = requiredFields.filter(field => !formData[field as keyof typeof formData]);
     
     if (missingFields.length > 0) {
+      console.log("Missing fields:", missingFields);
+      console.log("Form data:", formData);
       toast({
         title: "Validation Error",
-        description: "Please fill in all required fields",
+        description: `Please fill in all required fields: ${missingFields.join(", ")}`,
         variant: "destructive",
       });
       return;
