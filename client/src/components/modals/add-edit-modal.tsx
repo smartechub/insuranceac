@@ -287,6 +287,24 @@ export function AddEditModal({
     }
   }, [data, isOpen]);
 
+  // Auto-calculate days hospitalized based on admission and discharge dates
+  useEffect(() => {
+    if (type === "hospicase" && formData.dateOfAdmission && formData.dateOfDischarge) {
+      const admissionDate = new Date(formData.dateOfAdmission);
+      const dischargeDate = new Date(formData.dateOfDischarge);
+      
+      if (admissionDate && dischargeDate && dischargeDate >= admissionDate) {
+        const timeDiff = dischargeDate.getTime() - admissionDate.getTime();
+        const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24)) + 1; // Add 1 to include both admission and discharge days
+        
+        setFormData(prev => ({
+          ...prev,
+          daysHospitalized: daysDiff.toString()
+        }));
+      }
+    }
+  }, [formData.dateOfAdmission, formData.dateOfDischarge, type]);
+
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };

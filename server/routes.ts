@@ -521,7 +521,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/hospicase", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
     try {
-      const claimData = insertHospicaseSchema.parse(req.body);
+      let claimData = insertHospicaseSchema.parse(req.body);
+      
+      // Auto-calculate days hospitalized if both dates are provided
+      if (claimData.dateOfAdmission && claimData.dateOfDischarge) {
+        const admissionDate = new Date(claimData.dateOfAdmission);
+        const dischargeDate = new Date(claimData.dateOfDischarge);
+        
+        if (admissionDate && dischargeDate && dischargeDate >= admissionDate) {
+          const timeDiff = dischargeDate.getTime() - admissionDate.getTime();
+          const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24)) + 1;
+          claimData = { ...claimData, daysHospitalized: daysDiff };
+        }
+      }
+      
       const claim = await storage.createHospicaseClaim(claimData);
       
       await logAuditEvent(req.user!, "create", "hospicase", claim.claimId, "Created new claim", getClientIP(req));
@@ -545,7 +558,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/hospicase/:id", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
     try {
       const id = parseInt(req.params.id);
-      const claimData = updateHospicaseSchema.parse(req.body);
+      let claimData = updateHospicaseSchema.parse(req.body);
+      
+      // Auto-calculate days hospitalized if both dates are provided
+      if (claimData.dateOfAdmission && claimData.dateOfDischarge) {
+        const admissionDate = new Date(claimData.dateOfAdmission);
+        const dischargeDate = new Date(claimData.dateOfDischarge);
+        
+        if (admissionDate && dischargeDate && dischargeDate >= admissionDate) {
+          const timeDiff = dischargeDate.getTime() - admissionDate.getTime();
+          const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24)) + 1;
+          claimData = { ...claimData, daysHospitalized: daysDiff };
+        }
+      }
       
       const existingClaim = await storage.getHospicaseClaim(id);
       if (!existingClaim) {
@@ -682,6 +707,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Map CSV columns to database schema
       const mapRowToSchema = (row: any) => {
+        const dateOfAdmission = parseExcelDate(row["Date of Admission"]);
+        const dateOfDischarge = parseExcelDate(row["Date of Discharge"]);
+        
+        // Auto-calculate days hospitalized if both dates are available
+        let daysHospitalized = null;
+        if (dateOfAdmission && dateOfDischarge) {
+          const timeDiff = dateOfDischarge.getTime() - dateOfAdmission.getTime();
+          daysHospitalized = Math.ceil(timeDiff / (1000 * 3600 * 24)) + 1; // Add 1 to include both admission and discharge days
+        } else if (row["Days Hospitalized"]) {
+          // Fallback to manual value if dates are not available
+          daysHospitalized = parseInt(String(row["Days Hospitalized"]));
+        }
+        
         return {
           insurerName: row["Insurer Name"] ? String(row["Insurer Name"]) : "Unknown",
           recDate: parseExcelDate(row["Rec Date"]),
@@ -696,9 +734,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           nameOfInsuredPerson: row["Name of Insured Person"] ? String(row["Name of Insured Person"]) : "Unknown",
           clientSpouse: row["Client - Spouse"] ? String(row["Client - Spouse"]) : null,
           spouseName: row["Spouse Name"] ? String(row["Spouse Name"]) : null,
-          dateOfAdmission: parseExcelDate(row["Date of Admission"]),
-          dateOfDischarge: parseExcelDate(row["Date of Discharge"]),
-          daysHospitalized: row["Days Hospitalized"] ? parseInt(String(row["Days Hospitalized"])) : null,
+          dateOfAdmission,
+          dateOfDischarge,
+          daysHospitalized,
           claimAmount: row["Claim Amount"] ? String(row["Claim Amount"]) : "0",
           policyStartDate: parseExcelDate(row["Policy Start Date-Enrolment Date"]),
           policyNumber: row["Policy No"] ? String(row["Policy No"]) : "N/A",
