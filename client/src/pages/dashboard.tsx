@@ -66,14 +66,14 @@ export default function Dashboard() {
         <div className="flex justify-between items-center mb-6">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-            <p className="text-gray-600 mt-1">Welcome back, {user?.name}</p>
+            <p className="text-gray-600 mt-1">Welcome back, Admin User</p>
           </div>
           <div className="flex gap-2">
-            <HelpMenu userRole={user?.role || "viewer"} />
-            <Button onClick={handleRefresh} variant="outline">
+            <Button variant="outline" size="sm" onClick={handleRefresh}>
               <RefreshCw className="w-4 h-4 mr-2" />
               Refresh
             </Button>
+            <HelpMenu userRole={user?.role || "viewer"} />
           </div>
         </div>
 
@@ -145,19 +145,19 @@ export default function Dashboard() {
                 </div>
                 
                 <div className="flex gap-2">
-                  <EnhancedButton asChild className="flex-1">
+                  <Button asChild className="flex-1">
                     <a href="/life-insurance">
                       <Heart className="w-4 h-4 mr-2" />
                       View Policies
                     </a>
-                  </EnhancedButton>
-                  {user?.role === "admin" && (
-                    <EnhancedButton variant="outline" asChild>
+                  </Button>
+                  {hasPermission(PERMISSIONS.LIFE_INSURANCE_CREATE) && (
+                    <Button variant="outline" asChild>
                       <a href="/life-insurance?action=add">
                         <Plus className="w-4 h-4 mr-2" />
                         Add New
                       </a>
-                    </EnhancedButton>
+                    </Button>
                   )}
               </div>
             </CardContent>
@@ -193,23 +193,19 @@ export default function Dashboard() {
                 </div>
                 
                 <div className="flex gap-2">
-                  <HoverScale>
-                    <Button asChild className="flex-1">
-                      <a href="/hospicase">
-                        <Building2 className="w-4 h-4 mr-2" />
-                        View Claims
+                  <Button asChild className="flex-1">
+                    <a href="/hospicase">
+                      <Building2 className="w-4 h-4 mr-2" />
+                      View Claims
+                    </a>
+                  </Button>
+                  {hasPermission(PERMISSIONS.HOSPICASE_CREATE) && (
+                    <Button variant="outline" asChild>
+                      <a href="/hospicase?action=add">
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add New
                       </a>
                     </Button>
-                  </HoverScale>
-                  {user?.role === "admin" && (
-                    <HoverScale>
-                      <Button variant="outline" asChild>
-                        <a href="/hospicase?action=add">
-                          <Plus className="w-4 h-4 mr-2" />
-                          Add New
-                        </a>
-                      </Button>
-                    </HoverScale>
                   )}
               </div>
             </CardContent>
