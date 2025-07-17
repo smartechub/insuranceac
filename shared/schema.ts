@@ -68,11 +68,6 @@ export const lifeInsurancePolicies = pgTable("life_insurance_policies", {
   amountMissMatchCovidVishwas: text("amount_miss_match_covid_vishwas"),
   finfluxBranch: text("finflux_branch"),
   loanStatus: text("loan_status"),
-  // External API Integration fields
-  lastSyncedAt: timestamp("last_synced_at"),
-  externalApiSource: text("external_api_source"), // LIC, HDFC_Life, etc.
-  externalId: text("external_id"), // External policy ID
-  policyId: text("policy_id"), // Policy number from external system
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -117,10 +112,6 @@ export const hospicaseClaims = pgTable("hospicase_claims", {
   remark: text("remark"),
   newLoanStatus: text("new_loan_status"),
   moJustifiedDays: integer("mo_justified_days"),
-  // External API Integration fields
-  lastSyncedAt: timestamp("last_synced_at"),
-  externalApiSource: text("external_api_source"), // LIC, HDFC_Life, etc.
-  externalId: text("external_id"), // External claim ID
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

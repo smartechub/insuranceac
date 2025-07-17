@@ -10,8 +10,6 @@ import { authenticate, authorize, generateToken, AuthRequest } from "./middlewar
 import { sendPolicyUpdateEmail, sendClaimUpdateEmail } from "./services/email";
 import { logAuditEvent, getClientIP } from "./services/audit";
 import { sendNotification } from "./websocket";
-import { apiManager } from "./services/insurance-api";
-import { syncService } from "./services/sync-service";
 import { 
   loginSchema, 
   insertUserSchema,
@@ -28,6 +26,11 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Health check endpoint
+  app.get("/api/health", (req, res) => {
+    res.json({ status: "OK", timestamp: new Date().toISOString() });
+  });
+
   // Authentication routes
   app.post("/api/auth/login", async (req, res) => {
     try {
@@ -1006,141 +1009,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.send(buffer);
     } catch (error) {
       res.status(500).json({ message: "Export failed" });
-    }
-  });
-
-  // External API Integration Routes
-  // Test API connections
-  app.get("/api/external/test-connections", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
-    try {
-      const results = await apiManager.testAllConnections();
-      res.json(results);
-    } catch (error) {
-      console.error("Error testing API connections:", error);
-      res.status(500).json({ message: "Failed to test API connections" });
-    }
-  });
-
-  // Get sync status
-  app.get("/api/external/sync-status", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
-    try {
-      const status = syncService.getSyncStatus();
-      res.json(status);
-    } catch (error) {
-      console.error("Error getting sync status:", error);
-      res.status(500).json({ message: "Failed to get sync status" });
-    }
-  });
-
-  // Sync policies from external API
-  app.post("/api/external/sync-policies", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
-    try {
-      const { apiName, filters, dryRun } = req.body;
-      
-      if (!apiName) {
-        return res.status(400).json({ message: "API name is required" });
-      }
-
-      const result = await syncService.syncPolicies({
-        apiName,
-        syncType: 'policies',
-        filters,
-        dryRun: dryRun || false,
-        userId: req.user!.id,
-        batchSize: 25,
-      });
-
-      await logAuditEvent(
-        req.user!,
-        "sync_policies",
-        "external_api",
-        apiName,
-        `Synced policies from ${apiName}: ${result.inserted} inserted, ${result.updated} updated`,
-        getClientIP(req)
-      );
-
-      res.json(result);
-    } catch (error) {
-      console.error("Error syncing policies:", error);
-      res.status(500).json({ message: "Failed to sync policies" });
-    }
-  });
-
-  // Sync claims from external API
-  app.post("/api/external/sync-claims", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
-    try {
-      const { apiName, filters, dryRun } = req.body;
-      
-      if (!apiName) {
-        return res.status(400).json({ message: "API name is required" });
-      }
-
-      const result = await syncService.syncClaims({
-        apiName,
-        syncType: 'claims',
-        filters,
-        dryRun: dryRun || false,
-        userId: req.user!.id,
-        batchSize: 25,
-      });
-
-      await logAuditEvent(
-        req.user!,
-        "sync_claims",
-        "external_api",
-        apiName,
-        `Synced claims from ${apiName}: ${result.inserted} inserted, ${result.updated} updated`,
-        getClientIP(req)
-      );
-
-      res.json(result);
-    } catch (error) {
-      console.error("Error syncing claims:", error);
-      res.status(500).json({ message: "Failed to sync claims" });
-    }
-  });
-
-  // Cancel ongoing sync
-  app.post("/api/external/cancel-sync", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
-    try {
-      await syncService.cancelSync();
-      
-      await logAuditEvent(
-        req.user!,
-        "cancel_sync",
-        "external_api",
-        undefined,
-        "Cancelled ongoing sync operation",
-        getClientIP(req)
-      );
-
-      res.json({ message: "Sync cancelled successfully" });
-    } catch (error) {
-      console.error("Error cancelling sync:", error);
-      res.status(500).json({ message: "Failed to cancel sync" });
-    }
-  });
-
-  // Get available APIs
-  app.get("/api/external/apis", authenticate, authorize(["admin"]), async (req: AuthRequest, res) => {
-    try {
-      const apis = [
-        { 
-          name: process.env.LIC_API_KEY ? 'LIC' : 'Demo LIC', 
-          available: true,
-          isDemo: !process.env.LIC_API_KEY
-        },
-        { 
-          name: process.env.HDFC_LIFE_API_KEY ? 'HDFC_Life' : 'Demo HDFC Life', 
-          available: true,
-          isDemo: !process.env.HDFC_LIFE_API_KEY
-        },
-      ];
-      
-      res.json(apis);
-    } catch (error) {
-      console.error("Error getting available APIs:", error);
-      res.status(500).json({ message: "Failed to get available APIs" });
     }
   });
 

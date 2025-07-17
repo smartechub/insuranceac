@@ -6,8 +6,7 @@ import {
   FileText, 
   LogOut, 
   Shield,
-  User,
-  Cloud
+  User
 } from "lucide-react";
 import { getAuthState, clearAuthState } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
@@ -59,12 +58,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       icon: FileText,
       label: "Audit Logs",
       roles: ["admin", "auditor"],
-    },
-    {
-      path: "/external-api",
-      icon: Cloud,
-      label: "External APIs",
-      roles: ["admin"],
     },
   ];
 

@@ -11,7 +11,6 @@ import LifeInsurance from "@/pages/life-insurance";
 import Hospicase from "@/pages/hospicase";
 import Users from "@/pages/users";
 import AuditLogs from "@/pages/audit-logs";
-import ExternalApi from "@/pages/external-api";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = getAuthState();
@@ -59,12 +58,6 @@ function Router() {
       <Route path="/audit-logs">
         <ProtectedRoute>
           <AuditLogs />
-        </ProtectedRoute>
-      </Route>
-      
-      <Route path="/external-api">
-        <ProtectedRoute>
-          <ExternalApi />
         </ProtectedRoute>
       </Route>
       
