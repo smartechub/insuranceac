@@ -3,7 +3,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "./contexts/AuthContext";
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { getAuthState } from "./lib/auth";
 import NotFound from "@/pages/not-found";
 import Login from "@/pages/login";
@@ -14,7 +14,7 @@ import Users from "@/pages/users";
 import AuditLogs from "@/pages/audit-logs";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = getAuthState();
+  const { isAuthenticated } = useAuth();
   
   if (!isAuthenticated) {
     return <Redirect to="/login" />;
@@ -24,7 +24,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function Router() {
-  const { isAuthenticated } = getAuthState();
+  const { isAuthenticated } = useAuth();
   
   return (
     <Switch>

@@ -71,22 +71,11 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     item => !item.permission || hasPermission(item.permission)
   );
 
-  console.log('Sidebar Debug:', {
-    user,
-    isMobile,
-    isOpen,
-    shouldShowSidebar: !isMobile || isOpen,
-    navItems: navItems.length,
-    filteredNavItems: filteredNavItems.length,
-    permissions: filteredNavItems.map(item => ({ label: item.label, permission: item.permission, hasPermission: hasPermission(item.permission) }))
-  });
-
-
-
   // Show sidebar always on desktop, or when isOpen is true on mobile
   const shouldShowSidebar = !isMobile || isOpen;
   
-  if (!shouldShowSidebar) {
+  // Don't render sidebar if user is not available
+  if (!user || !shouldShowSidebar) {
     return null;
   }
 
