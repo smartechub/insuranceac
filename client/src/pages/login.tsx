@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Shield } from "lucide-react";
+import lightFinanceLogo from "@assets/image_1752750642897.png";
 import { apiRequest } from "@/lib/queryClient";
 import { setAuthState } from "@/lib/auth";
 
@@ -50,7 +51,7 @@ export default function Login() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex items-center justify-center mb-4">
-            <Shield className="w-10 h-10 text-blue-600" />
+            <img src={lightFinanceLogo} alt="Light Finance" className="h-16 w-auto" />
           </div>
           <CardTitle className="text-2xl font-bold">Insurance Tracker</CardTitle>
           <CardDescription>
