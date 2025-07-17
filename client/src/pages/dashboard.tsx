@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { EnhancedButton } from "@/components/ui/enhanced-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { getAuthState } from "@/lib/auth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useOnboarding } from "@/hooks/use-onboarding";
 import { HelpMenu } from "@/components/onboarding/help-menu";
@@ -38,9 +37,8 @@ export default function Dashboard() {
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { user } = getAuthState();
+  const { user, hasPermission } = useAuth();
   const { showTutorial, closeTutorial } = useOnboarding();
-  const { hasPermission } = useAuth();
 
   const { data: stats, isLoading, refetch } = useQuery({
     queryKey: ["/api/dashboard/stats"],

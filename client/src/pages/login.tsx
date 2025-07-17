@@ -8,11 +8,12 @@ import { useToast } from "@/hooks/use-toast";
 import { Shield } from "lucide-react";
 import lightFinanceLogo from "@assets/image_1752750642897.png";
 import { apiRequest } from "@/lib/queryClient";
-import { setAuthState } from "@/lib/auth";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function Login() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { login } = useAuth();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -27,7 +28,7 @@ export default function Login() {
       const response = await apiRequest("POST", "/api/auth/login", formData);
       const data = await response.json();
       
-      setAuthState(data.user, data.token);
+      login(data.token, data.user);
       
       toast({
         title: "Login Successful",
