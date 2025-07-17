@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { PERMISSIONS } from "@shared/permissions";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -25,6 +26,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const queryClient = useQueryClient();
   const { user } = getAuthState();
   const { hasPermission } = useAuth();
+  const isMobile = useIsMobile();
 
   const handleLogout = () => {
     clearAuthState();
@@ -70,6 +72,13 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   );
 
 
+
+  // Show sidebar always on desktop, or when isOpen is true on mobile
+  const shouldShowSidebar = !isMobile || isOpen;
+  
+  if (!shouldShowSidebar) {
+    return null;
+  }
 
   return (
     <nav className="sidebar fixed top-0 left-0 h-full w-80 z-50">
