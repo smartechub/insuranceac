@@ -2,7 +2,6 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { wsManager } from "./websocket";
-import { initializeApis } from "./services/insurance-api";
 
 const app = express();
 app.use(express.json());
@@ -39,9 +38,6 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Initialize external APIs
-  await initializeApis();
-  
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
