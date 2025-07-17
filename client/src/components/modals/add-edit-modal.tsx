@@ -332,10 +332,17 @@ export function AddEditModal({
       return;
     }
 
+    // Helper function to convert date strings to Date objects
+    const parseDate = (dateString: string | null): Date | null => {
+      if (!dateString) return null;
+      const date = new Date(dateString);
+      return isNaN(date.getTime()) ? null : date;
+    };
+
     // Prepare data for submission
     const submitData = type === "life-insurance" 
       ? {
-          docReceivedDate: formData.docReceivedDate || null,
+          docReceivedDate: parseDate(formData.docReceivedDate),
           insurerName: formData.insurerName || null,
           recoNonReco: formData.recoNonReco || null,
           state: formData.state || null,
@@ -351,37 +358,37 @@ export function AddEditModal({
           deceasedPerson: formData.deceasedPerson || null,
           deceasedPersonName: formData.deceasedPersonName || null,
           age: formData.age ? parseInt(formData.age) : null,
-          deathDate: formData.deathDate || null,
+          deathDate: parseDate(formData.deathDate),
           causeOfDeath: formData.causeOfDeath || null,
           loanAmount: formData.loanAmount ? parseFloat(formData.loanAmount) : null,
           loanName: formData.loanName || null,
           fundSource: formData.fundSource || null,
-          loanDisbursementDate: formData.loanDisbursementDate || null,
+          loanDisbursementDate: parseDate(formData.loanDisbursementDate),
           loanPurpose: formData.loanPurpose || null,
           posAtTimeOfDeath: formData.posAtTimeOfDeath ? parseFloat(formData.posAtTimeOfDeath) : null,
           clientInsuredAmt: formData.clientInsuredAmt ? parseFloat(formData.clientInsuredAmt) : null,
           claimAmount: formData.claimAmount ? parseFloat(formData.claimAmount) : null,
-          iclCreatedDate: formData.iclCreatedDate || null,
+          iclCreatedDate: parseDate(formData.iclCreatedDate),
           days: formData.days ? parseInt(formData.days) : null,
           bucket: formData.bucket || null,
           kyc: formData.kyc || null,
           bankPassbook: formData.bankPassbook || null,
-          claimSentDate: formData.claimSentDate || null,
+          claimSentDate: parseDate(formData.claimSentDate),
           coi: formData.coi || null,
           beneficiaryName: formData.beneficiaryName || null,
           bankName: formData.bankName || null,
           bankAccountNo: formData.bankAccountNo || null,
           ifscCode: formData.ifscCode || null,
           chequeNeft: formData.chequeNeft || null,
-          chequeSentDate: formData.chequeSentDate || null,
-          neftDate: formData.neftDate || null,
+          chequeSentDate: parseDate(formData.chequeSentDate),
+          neftDate: parseDate(formData.neftDate),
           iclStatus: formData.iclStatus || null,
-          insuranceLoanClosedDate: formData.insuranceLoanClosedDate || null,
+          insuranceLoanClosedDate: parseDate(formData.insuranceLoanClosedDate),
           claimStatus: formData.claimStatus || "pending",
           remark1: formData.remark1 || null,
           remark2: formData.remark2 || null,
           remark3: formData.remark3 || null,
-          clientNeftDate: formData.clientNeftDate || null,
+          clientNeftDate: parseDate(formData.clientNeftDate),
           revisedPaymentLightClient: formData.revisedPaymentLightClient || null,
           me: formData.me || null,
           amountMissMatchCovidVishwas: formData.amountMissMatchCovidVishwas || null,
@@ -391,7 +398,7 @@ export function AddEditModal({
       : type === "hospicase" 
       ? {
           insurerName: formData.insurerName,
-          recDate: formData.recDate || null,
+          recDate: parseDate(formData.recDate),
           days: formData.days ? parseInt(formData.days) : null,
           bucket: formData.bucket || null,
           state: formData.state,
@@ -403,16 +410,16 @@ export function AddEditModal({
           nameOfInsuredPerson: formData.nameOfInsuredPerson,
           clientSpouse: formData.clientSpouse || null,
           spouseName: formData.spouseName || null,
-          dateOfAdmission: formData.dateOfAdmission || null,
-          dateOfDischarge: formData.dateOfDischarge || null,
+          dateOfAdmission: parseDate(formData.dateOfAdmission),
+          dateOfDischarge: parseDate(formData.dateOfDischarge),
           daysHospitalized: formData.daysHospitalized ? parseInt(formData.daysHospitalized) : null,
-          claimAmount: formData.claimAmount ? parseFloat(formData.claimAmount) : null,
-          policyStartDate: formData.policyStartDate || null,
-          policyNumber: formData.policyNumber,
-          claimStatus: formData.claimStatus,
+          claimAmount: formData.claimAmount || null,
+          policyStartDate: parseDate(formData.policyStartDate),
+          policyNumber: formData.policyNumber || null,
+          claimStatus: formData.claimStatus || "pending",
           instructionReferenceNumber: formData.instructionReferenceNumber || null,
           customerReferenceNumber: formData.customerReferenceNumber || null,
-          neftDate: formData.neftDate || null,
+          neftDate: parseDate(formData.neftDate),
           neftAmount: formData.neftAmount ? parseFloat(formData.neftAmount) : null,
           requiredDocuments: formData.requiredDocuments || null,
           finalRemarks: formData.finalRemarks || null,
