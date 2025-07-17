@@ -148,7 +148,7 @@ export default function Dashboard() {
                   <Button asChild className="flex-1">
                     <a href="/life-insurance">
                       <Heart className="w-4 h-4 mr-2" />
-                      View Policies
+                      View Life Insurance
                     </a>
                   </Button>
                   {hasPermission(PERMISSIONS.LIFE_INSURANCE_CREATE) && (
