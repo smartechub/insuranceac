@@ -159,6 +159,13 @@ export const insertHospicaseSchema = createInsertSchema(hospicaseClaims).omit({
   claimId: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  recDate: z.coerce.date().optional().nullable(),
+  dateOfAdmission: z.coerce.date().optional().nullable(),
+  dateOfDischarge: z.coerce.date().optional().nullable(),
+  policyStartDate: z.coerce.date().optional().nullable(),
+  neftDate: z.coerce.date().optional().nullable(),
+  claimAmount: z.coerce.string().optional().nullable(),
 });
 
 export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
@@ -183,6 +190,13 @@ export const updateHospicaseSchema = createInsertSchema(hospicaseClaims).omit({
   claimId: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  recDate: z.coerce.date().optional().nullable(),
+  dateOfAdmission: z.coerce.date().optional().nullable(),
+  dateOfDischarge: z.coerce.date().optional().nullable(),
+  policyStartDate: z.coerce.date().optional().nullable(),
+  neftDate: z.coerce.date().optional().nullable(),
+  claimAmount: z.coerce.string().optional().nullable(),
 }).partial();
 
 // Login schema
