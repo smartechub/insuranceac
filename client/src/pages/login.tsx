@@ -86,13 +86,7 @@ export default function Login() {
             </Button>
           </form>
           
-          <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-            <p className="text-sm text-blue-800 font-medium">Demo Credentials:</p>
-            <p className="text-sm text-blue-700">
-              Email: admin@insurance.com<br />
-              Password: password
-            </p>
-          </div>
+
         </CardContent>
       </Card>
     </div>
