@@ -457,32 +457,7 @@ export default function Hospicase() {
         </div>
 
         {/* Summary Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-          <StatsCard
-            title="Total Cases"
-            value={hospicaseStats.total || 0}
-            icon={ClipboardList}
-            iconColor="text-blue-600"
-          />
-          <StatsCard
-            title="Pending Claims"
-            value={hospicaseStats.pending || 0}
-            icon={Clock}
-            iconColor="text-yellow-600"
-          />
-          <StatsCard
-            title="Approved Claims"
-            value={hospicaseStats.approved || 0}
-            icon={CheckCircle2}
-            iconColor="text-blue-600"
-          />
-          <StatsCard
-            title="Settled Claims"
-            value={hospicaseStats.settled || 0}
-            icon={CheckCircle2}
-            iconColor="text-green-600"
-          />
-        </div>
+
 
         {/* Search and Filters */}
         <div className="search-filters mb-6">
