@@ -74,27 +74,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   return (
     <nav className={`sidebar fixed top-0 left-0 h-full w-80 z-50 ${isOpen ? "show" : ""}`}>
       <div className="p-6">
-        {/* User Info */}
-        <div className="user-info text-white mb-6">
-          <div className="flex items-center gap-3 mb-3">
-            <User className="w-8 h-8" />
-            <div>
-              <div className="font-semibold">{user?.name}</div>
-              <div className="text-sm opacity-75">{user?.email}</div>
-            </div>
-          </div>
-          <Badge 
-            variant="secondary" 
-            className={`role-badge ${
-              user?.role === "admin" ? "bg-yellow-500 text-black" :
-              user?.role === "auditor" ? "bg-blue-500 text-white" :
-              "bg-gray-500 text-white"
-            }`}
-          >
-            {user?.role?.toUpperCase()}
-          </Badge>
-        </div>
-
         {/* Logo */}
         <div className="flex items-center gap-3 mb-8">
           <Shield className="w-6 h-6 text-white" />
