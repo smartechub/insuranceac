@@ -832,14 +832,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         search: req.query.search as string,
         state: req.query.state as string,
         branch: req.query.branch as string,
-        clientId: req.query.clientId as string,
-        loanId: req.query.loanId as string,
-        clientName: req.query.clientName as string,
-        centerId: req.query.centerId as string,
-        centreName: req.query.centreName as string,
-        loanName: req.query.loanName as string,
-        fundName: req.query.fundName as string,
-        loanPurpose: req.query.loanPurpose as string,
       };
 
       const entries = await storage.getMasterSheetEntries(filters);

@@ -53,15 +53,7 @@ export default function MasterSheet() {
   const [filters, setFilters] = useState({
     search: "",
     state: "all",
-    branch: "all",
-    clientId: "",
-    loanId: "",
-    clientName: "",
-    centerId: "",
-    centreName: "",
-    loanName: "",
-    fundName: "",
-    loanPurpose: ""
+    branch: "all"
   });
   
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -363,15 +355,7 @@ export default function MasterSheet() {
     setFilters({
       search: "",
       state: "all",
-      branch: "all",
-      clientId: "",
-      loanId: "",
-      clientName: "",
-      centerId: "",
-      centreName: "",
-      loanName: "",
-      fundName: "",
-      loanPurpose: ""
+      branch: "all"
     });
   };
 
@@ -485,73 +469,7 @@ export default function MasterSheet() {
               </div>
             </div>
             
-            {/* Specific Field Searches */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div>
-                <Label>Client ID</Label>
-                <Input
-                  placeholder="Client ID..."
-                  value={filters.clientId}
-                  onChange={(e) => setFilters(prev => ({ ...prev, clientId: e.target.value }))}
-                />
-              </div>
-              
-              <div>
-                <Label>Loan ID</Label>
-                <Input
-                  placeholder="Loan ID..."
-                  value={filters.loanId}
-                  onChange={(e) => setFilters(prev => ({ ...prev, loanId: e.target.value }))}
-                />
-              </div>
-              
-              <div>
-                <Label>Client Name</Label>
-                <Input
-                  placeholder="Client name..."
-                  value={filters.clientName}
-                  onChange={(e) => setFilters(prev => ({ ...prev, clientName: e.target.value }))}
-                />
-              </div>
-              
-              <div>
-                <Label>Center ID</Label>
-                <Input
-                  placeholder="Center ID..."
-                  value={filters.centerId}
-                  onChange={(e) => setFilters(prev => ({ ...prev, centerId: e.target.value }))}
-                />
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <Label>Centre Name</Label>
-                <Input
-                  placeholder="Centre name..."
-                  value={filters.centreName}
-                  onChange={(e) => setFilters(prev => ({ ...prev, centreName: e.target.value }))}
-                />
-              </div>
-              
-              <div>
-                <Label>Loan Name</Label>
-                <Input
-                  placeholder="Loan name..."
-                  value={filters.loanName}
-                  onChange={(e) => setFilters(prev => ({ ...prev, loanName: e.target.value }))}
-                />
-              </div>
-              
-              <div>
-                <Label>Fund Name</Label>
-                <Input
-                  placeholder="Fund name..."
-                  value={filters.fundName}
-                  onChange={(e) => setFilters(prev => ({ ...prev, fundName: e.target.value }))}
-                />
-              </div>
-            </div>
+
             
             <div className="flex justify-end">
               <Button variant="outline" onClick={resetFilters}>
