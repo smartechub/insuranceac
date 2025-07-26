@@ -844,6 +844,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Auto-population endpoint for getting Master Sheet data by Client ID and Loan ID
+  app.get("/api/master-sheet/lookup", authenticate, async (req: AuthRequest, res) => {
+    try {
+      const { clientId, loanId } = req.query;
+      
+      if (!clientId || !loanId) {
+        return res.status(400).json({ message: "Client ID and Loan ID are required" });
+      }
+
+      const entry = await storage.getMasterSheetByClientAndLoan(clientId as string, loanId as string);
+      
+      if (!entry) {
+        return res.status(404).json({ message: "No matching Master Sheet entry found" });
+      }
+
+      await logAuditEvent(req.user!, "view", "master_sheet", entry.id, `Looked up entry for Client ID: ${clientId}, Loan ID: ${loanId}`, getClientIP(req));
+
+      res.json(entry);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Template download route - must come before the :id route to avoid conflict
   app.get("/api/master-sheet/template", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_CREATE), async (req: AuthRequest, res) => {
     try {

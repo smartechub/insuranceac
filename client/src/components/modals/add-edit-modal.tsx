@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { STATES, BRANCHES, HOSPITALS, POLICY_STATUSES, CLAIM_STATUSES, RECO_NON_RECO, BANK_PASSBOOK, ICL_STATUS, LOAN_STATUS } from "@/lib/constants";
+import { getAuthState } from "@/lib/auth";
 
 interface AddEditModalProps {
   isOpen: boolean;
@@ -26,6 +27,7 @@ export function AddEditModal({
   mode 
 }: AddEditModalProps) {
   const { toast } = useToast();
+  const [isAutoPopulating, setIsAutoPopulating] = useState(false);
   const [formData, setFormData] = useState({
     // Life insurance comprehensive fields
     docReceivedDate: "",
@@ -305,8 +307,81 @@ export function AddEditModal({
     }
   }, [formData.dateOfAdmission, formData.dateOfDischarge, type]);
 
+  // Auto-populate from Master Sheet when both clientId and loanId are entered
+  const autoPopulateFromMasterSheet = async (clientId: string, loanId: string) => {
+    if (!clientId || !loanId || mode === "edit") return; // Only auto-populate for new records
+    
+    setIsAutoPopulating(true);
+    try {
+      const { token } = getAuthState();
+      const response = await fetch(`/api/master-sheet/lookup?clientId=${encodeURIComponent(clientId)}&loanId=${encodeURIComponent(loanId)}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      if (response.ok) {
+        const masterData = await response.json();
+        
+        // Auto-populate common fields based on form type
+        if (type === "life-insurance") {
+          setFormData(prev => ({
+            ...prev,
+            state: masterData.state || prev.state,
+            branch: masterData.branchName || prev.branch,
+            clientName: masterData.clientName || prev.clientName,
+            centerId: masterData.centerId || prev.centerId,
+            centreName: masterData.centreName || prev.centreName,
+            loanAmount: masterData.loanAmount || prev.loanAmount,
+            loanName: masterData.loanName || prev.loanName,
+            fundSource: masterData.fundName || prev.fundSource,
+            loanPurpose: masterData.loanPurpose || prev.loanPurpose,
+            loanDisbursementDate: masterData.disbursedDate || prev.loanDisbursementDate,
+          }));
+        } else if (type === "hospicase") {
+          setFormData(prev => ({
+            ...prev,
+            state: masterData.state || prev.state,
+            branch: masterData.branchName || prev.branch,
+            clientName: masterData.clientName || prev.clientName,
+            spouseName: masterData.spouseName || prev.spouseName,
+            centarName: masterData.centreName || prev.centarName,
+          }));
+        }
+        
+        toast({
+          title: "Auto-populated",
+          description: "Fields have been filled with data from Master Sheet.",
+        });
+      } else if (response.status === 404) {
+        toast({
+          title: "No data found",
+          description: "No matching Master Sheet entry found for this Client ID and Loan ID.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Auto-population error:", error);
+      toast({
+        title: "Auto-population failed",
+        description: "Unable to fetch data from Master Sheet.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsAutoPopulating(false);
+    }
+  };
+
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    
+    // Trigger auto-population when both clientId and loanId are entered
+    if ((field === "clientId" || field === "loanId") && (type === "life-insurance" || type === "hospicase")) {
+      const newFormData = { ...formData, [field]: value };
+      if (newFormData.clientId && newFormData.loanId && newFormData.clientId.trim() && newFormData.loanId.trim()) {
+        autoPopulateFromMasterSheet(newFormData.clientId.trim(), newFormData.loanId.trim());
+      }
+    }
   };
 
   const handleStateChange = (stateValue: string) => {
@@ -510,7 +585,14 @@ export function AddEditModal({
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="clientId">Client Id</Label>
+                  <Label htmlFor="clientId">
+                    Client Id
+                    {isAutoPopulating && (
+                      <span className="text-blue-500 text-xs ml-2">
+                        Auto-populating...
+                      </span>
+                    )}
+                  </Label>
                   <Input
                     id="clientId"
                     type="number"
@@ -520,10 +602,18 @@ export function AddEditModal({
                       const target = e.target as HTMLInputElement;
                       target.value = target.value.replace(/[^0-9]/g, '');
                     }}
+                    disabled={isAutoPopulating}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="loanId">Loan ID</Label>
+                  <Label htmlFor="loanId">
+                    Loan ID
+                    {mode === "add" && (
+                      <span className="text-gray-500 text-xs ml-2">
+                        (Enter both Client ID & Loan ID to auto-fill fields)
+                      </span>
+                    )}
+                  </Label>
                   <Input
                     id="loanId"
                     type="number"
@@ -533,6 +623,7 @@ export function AddEditModal({
                       const target = e.target as HTMLInputElement;
                       target.value = target.value.replace(/[^0-9]/g, '');
                     }}
+                    disabled={isAutoPopulating}
                   />
                 </div>
                 <div>
@@ -1068,7 +1159,14 @@ export function AddEditModal({
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="clientId">Client ID</Label>
+                  <Label htmlFor="clientId">
+                    Client ID
+                    {isAutoPopulating && (
+                      <span className="text-blue-500 text-xs ml-2">
+                        Auto-populating...
+                      </span>
+                    )}
+                  </Label>
                   <Input
                     id="clientId"
                     value={formData.clientId}
@@ -1076,10 +1174,18 @@ export function AddEditModal({
                       const value = e.target.value.replace(/[^0-9]/g, '');
                       handleInputChange("clientId", value);
                     }}
+                    disabled={isAutoPopulating}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="loanId">Loan ID</Label>
+                  <Label htmlFor="loanId">
+                    Loan ID
+                    {mode === "add" && (
+                      <span className="text-gray-500 text-xs ml-2">
+                        (Enter both Client ID & Loan ID to auto-fill fields)
+                      </span>
+                    )}
+                  </Label>
                   <Input
                     id="loanId"
                     value={formData.loanId}
@@ -1087,6 +1193,7 @@ export function AddEditModal({
                       const value = e.target.value.replace(/[^0-9]/g, '');
                       handleInputChange("loanId", value);
                     }}
+                    disabled={isAutoPopulating}
                   />
                 </div>
                 <div>

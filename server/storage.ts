@@ -460,6 +460,15 @@ export class MemStorage implements IStorage {
     return this.masterSheetEntries.get(id);
   }
 
+  async getMasterSheetByClientAndLoan(clientId: string, loanId: string): Promise<MasterSheetEntry | undefined> {
+    for (const entry of this.masterSheetEntries.values()) {
+      if (entry.clientId === clientId && entry.loanId === loanId) {
+        return entry;
+      }
+    }
+    return undefined;
+  }
+
   async createMasterSheetEntry(insertEntry: InsertMasterSheet): Promise<MasterSheetEntry> {
     const id = this.currentMasterSheetId++;
     const now = new Date();
@@ -911,6 +920,19 @@ export class PostgreSQLStorage implements IStorage {
 
   async getMasterSheetEntry(id: number): Promise<MasterSheetEntry | undefined> {
     const result = await this.db.select().from(masterSheetEntries).where(eq(masterSheetEntries.id, id));
+    return result[0];
+  }
+
+  async getMasterSheetByClientAndLoan(clientId: string, loanId: string): Promise<MasterSheetEntry | undefined> {
+    const result = await this.db
+      .select()
+      .from(masterSheetEntries)
+      .where(
+        and(
+          eq(masterSheetEntries.clientId, clientId),
+          eq(masterSheetEntries.loanId, loanId)
+        )
+      );
     return result[0];
   }
 
