@@ -844,6 +844,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Template download route - must come before the :id route to avoid conflict
+  app.get("/api/master-sheet/template", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_CREATE), async (req: AuthRequest, res) => {
+    try {
+      console.log("Template download request received from user:", req.user?.email);
+      
+      // Template data with empty fields for user to fill
+      const templateData = [
+        {
+          "State": "",
+          "Branch Name": "",
+          "Client Id": "",
+          "Loan Id": "",
+          "Client Name": "",
+          "Spouse name": "",
+          "CenterId": "",
+          "Centre Name": "",
+          "Client age": "",
+          "Date of Birth": "",
+          "Loan Amount": "",
+          "Loan Name": "",
+          "Disbursed Date": "",
+          "Fund name": "",
+          "Loan purpose": ""
+        }
+      ];
+      
+      const worksheet = XLSX.utils.json_to_sheet(templateData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Master Sheet Template");
+      
+      const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
+      
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      res.setHeader("Content-Disposition", "attachment; filename=\"master_sheet_template.xlsx\"");
+      res.send(buffer);
+      
+      await logAuditEvent(req.user, "download", "master_sheet", undefined, "Downloaded Master Sheet template", getClientIP(req));
+    } catch (error) {
+      console.error("Template download error:", error);
+      res.status(500).json({ message: "Template download failed", error: String(error) });
+    }
+  });
+
   app.get("/api/master-sheet/:id", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_VIEW), async (req: AuthRequest, res) => {
     try {
       const id = parseInt(req.params.id);
@@ -1015,43 +1058,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/master-sheet/template", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_CREATE), async (req: AuthRequest, res) => {
+  // Test route for debugging
+  app.get("/api/test-template", (req, res) => {
+    res.json({ message: "Test route working" });
+  });
+
+  // Test xlsx generation without auth
+  app.get("/api/test-xlsx", async (req, res) => {
     try {
-      console.log("Template download request received from user:", req.user?.email);
-      const templateData = [
-        {
-          "State": "",
-          "Branch Name": "",
-          "Client Id": "",
-          "Loan Id": "",
-          "Client Name": "",
-          "Spouse name": "",
-          "CenterId": "",
-          "Centre Name": "",
-          "Client age": "",
-          "Date of Birth": "",
-          "Loan Amount": "",
-          "Loan Name": "",
-          "Disbursed Date": "",
-          "Fund name": "",
-          "Loan purpose": ""
-        }
-      ];
-      
-      const worksheet = XLSX.utils.json_to_sheet(templateData);
+      console.log("Testing XLSX generation");
+      const data = [{ name: "Test", value: "123" }];
+      const worksheet = XLSX.utils.json_to_sheet(data);
       const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Master Sheet Template");
-      
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Test");
       const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
       
       res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-      res.setHeader("Content-Disposition", "attachment; filename=\"master_sheet_template.xlsx\"");
+      res.setHeader("Content-Disposition", "attachment; filename=\"test.xlsx\"");
       res.send(buffer);
     } catch (error) {
-      console.error("Template download error:", error);
-      res.status(500).json({ message: "Template download failed", error: String(error) });
+      console.error("XLSX test error:", error);
+      res.status(500).json({ error: String(error) });
     }
   });
+
+
 
   app.get("/api/master-sheet/export", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_EXPORT), async (req: AuthRequest, res) => {
     try {
