@@ -47,6 +47,7 @@ export default function MasterSheet() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState<MasterSheetEntry | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   const [formData, setFormData] = useState({
     state: "",
@@ -222,6 +223,45 @@ export default function MasterSheet() {
     }
   };
 
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const response = await apiRequest("POST", "/api/master-sheet/import", formData);
+      const result = await response.json();
+      
+      if (result.success) {
+        queryClient.invalidateQueries({ queryKey: ["/api/master-sheet"] });
+        toast({
+          title: "Success",
+          description: `${result.imported} entries imported successfully`,
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: result.error || "Failed to import master sheet",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to import master sheet",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploading(false);
+      // Reset the file input
+      event.target.value = '';
+    }
+  };
+
   const filteredEntries = entries.filter(entry =>
     Object.values(entry).some(value =>
       value && value.toString().toLowerCase().includes(searchTerm.toLowerCase())
@@ -257,6 +297,26 @@ export default function MasterSheet() {
                 <Download className="w-4 h-4 mr-2" />
                 Export
               </Button>
+            )}
+            
+            {hasPermission(PERMISSIONS.MASTER_SHEET_CREATE) && (
+              <div>
+                <input
+                  type="file"
+                  accept=".xlsx,.csv"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                  id="file-upload"
+                />
+                <Button
+                  variant="outline"
+                  onClick={() => document.getElementById('file-upload')?.click()}
+                  disabled={isUploading}
+                >
+                  <Upload className="w-4 h-4 mr-2" />
+                  {isUploading ? "Importing..." : "Import"}
+                </Button>
+              </div>
             )}
             
             {hasPermission(PERMISSIONS.MASTER_SHEET_CREATE) && (
