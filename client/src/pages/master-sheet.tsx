@@ -463,7 +463,7 @@ export default function MasterSheet() {
                   <SelectContent>
                     <SelectItem value="all">All States</SelectItem>
                     {STATES.map(state => (
-                      <SelectItem key={state} value={state}>{state}</SelectItem>
+                      <SelectItem key={state.value} value={state.label}>{state.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -478,7 +478,7 @@ export default function MasterSheet() {
                   <SelectContent>
                     <SelectItem value="all">All Branches</SelectItem>
                     {BRANCHES.map(branch => (
-                      <SelectItem key={branch} value={branch}>{branch}</SelectItem>
+                      <SelectItem key={branch.value} value={branch.label}>{branch.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
