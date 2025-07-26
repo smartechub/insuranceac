@@ -929,6 +929,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "No file uploaded" });
       }
 
+      const skipDuplicates = req.body.skipDuplicates === 'true';
+      const validateData = req.body.validateData === 'true';
+
       const workbook = XLSX.read(req.file.buffer, { type: "buffer" });
       const sheetName = workbook.SheetNames[0];
       const worksheet = workbook.Sheets[sheetName];
@@ -936,11 +939,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       let successCount = 0;
       let errorCount = 0;
+      let skippedCount = 0;
 
       for (const row of data) {
         try {
-          const validatedData = insertMasterSheetSchema.parse(row);
-          await storage.createMasterSheetEntry(validatedData);
+          // Map Excel column names to database fields
+          const mappedData = {
+            state: row["State"] || "",
+            branchName: row["Branch Name"] || "",
+            clientId: row["Client Id"] || "",
+            loanId: row["Loan Id"] || "",
+            clientName: row["Client Name"] || "",
+            spouseName: row["Spouse name"] || "",
+            centerId: row["CenterId"] || "",
+            centreName: row["Centre Name"] || "",
+            clientAge: row["Client age"] ? parseInt(row["Client age"]) : null,
+            dateOfBirth: row["Date of Birth"] ? new Date(row["Date of Birth"]) : null,
+            loanAmount: row["Loan Amount"] ? parseFloat(row["Loan Amount"]) : null,
+            loanName: row["Loan Name"] || "",
+            disbursedDate: row["Disbursed Date"] ? new Date(row["Disbursed Date"]) : null,
+            fundName: row["Fund name"] || "",
+            loanPurpose: row["Loan purpose"] || "",
+          };
+
+          if (validateData) {
+            insertMasterSheetSchema.parse(mappedData);
+          }
+
+          // Check for duplicates if skipDuplicates is enabled
+          if (skipDuplicates && mappedData.clientId && mappedData.loanId) {
+            const existingEntries = await storage.getMasterSheetEntries({
+              search: mappedData.clientId
+            });
+            const duplicate = existingEntries.find(entry => 
+              entry.clientId === mappedData.clientId && entry.loanId === mappedData.loanId
+            );
+            
+            if (duplicate) {
+              skippedCount++;
+              continue;
+            }
+          }
+
+          await storage.createMasterSheetEntry(mappedData);
           successCount++;
         } catch (error) {
           console.error("Row processing error:", error);
@@ -958,11 +999,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
         errorCount,
       });
 
-      await logAuditEvent(req.user!, "import", "master_sheet", undefined, `Imported ${successCount} entries`, getClientIP(req));
+      await logAuditEvent(req.user!, "import", "master_sheet", undefined, `Imported ${successCount} entries, skipped ${skippedCount} duplicates`, getClientIP(req));
 
-      res.json({ successCount, errorCount, totalCount: data.length });
+      res.json({ 
+        success: true,
+        imported: successCount,
+        skipped: skippedCount,
+        errors: errorCount,
+        total: data.length 
+      });
     } catch (error) {
-      res.status(500).json({ message: "Import failed" });
+      console.error("Import error:", error);
+      res.status(500).json({ success: false, error: "Import failed" });
+    }
+  });
+
+  app.get("/api/master-sheet/template", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_CREATE), async (req: AuthRequest, res) => {
+    try {
+      const templateData = [
+        {
+          "State": "",
+          "Branch Name": "",
+          "Client Id": "",
+          "Loan Id": "",
+          "Client Name": "",
+          "Spouse name": "",
+          "CenterId": "",
+          "Centre Name": "",
+          "Client age": "",
+          "Date of Birth": "",
+          "Loan Amount": "",
+          "Loan Name": "",
+          "Disbursed Date": "",
+          "Fund name": "",
+          "Loan purpose": ""
+        }
+      ];
+      
+      const worksheet = XLSX.utils.json_to_sheet(templateData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Master Sheet Template");
+      
+      const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
+      
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      res.setHeader("Content-Disposition", "attachment; filename=\"master_sheet_template.xlsx\"");
+      res.send(buffer);
+    } catch (error) {
+      res.status(500).json({ message: "Template download failed" });
     }
   });
 

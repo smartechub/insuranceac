@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuth } from "@/contexts/AuthContext";
@@ -48,6 +49,12 @@ export default function MasterSheet() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState<MasterSheetEntry | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [importOptions, setImportOptions] = useState({
+    skipDuplicates: true,
+    validateData: true,
+  });
 
   const [formData, setFormData] = useState({
     state: "",
@@ -223,15 +230,45 @@ export default function MasterSheet() {
     }
   };
 
-  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file) return;
+    setSelectedFile(file || null);
+  };
+
+  const handleDownloadTemplate = async () => {
+    try {
+      const response = await apiRequest("GET", "/api/master-sheet/template");
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "master_sheet_template.xlsx";
+      a.click();
+      window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Success",
+        description: "Template downloaded successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to download template",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleImportData = async () => {
+    if (!selectedFile) return;
 
     setIsUploading(true);
     
     try {
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('file', selectedFile);
+      formData.append('skipDuplicates', importOptions.skipDuplicates.toString());
+      formData.append('validateData', importOptions.validateData.toString());
       
       const response = await apiRequest("POST", "/api/master-sheet/import", formData);
       const result = await response.json();
@@ -242,6 +279,8 @@ export default function MasterSheet() {
           title: "Success",
           description: `${result.imported} entries imported successfully`,
         });
+        setIsImportDialogOpen(false);
+        setSelectedFile(null);
       } else {
         toast({
           title: "Error",
@@ -257,8 +296,6 @@ export default function MasterSheet() {
       });
     } finally {
       setIsUploading(false);
-      // Reset the file input
-      event.target.value = '';
     }
   };
 
@@ -300,23 +337,14 @@ export default function MasterSheet() {
             )}
             
             {hasPermission(PERMISSIONS.MASTER_SHEET_CREATE) && (
-              <div>
-                <input
-                  type="file"
-                  accept=".xlsx,.csv"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                  id="file-upload"
-                />
-                <Button
-                  variant="outline"
-                  onClick={() => document.getElementById('file-upload')?.click()}
-                  disabled={isUploading}
-                >
-                  <Upload className="w-4 h-4 mr-2" />
-                  {isUploading ? "Importing..." : "Import"}
-                </Button>
-              </div>
+              <Button
+                variant="outline"
+                onClick={() => setIsImportDialogOpen(true)}
+                disabled={isUploading}
+              >
+                <Upload className="w-4 h-4 mr-2" />
+                Import
+              </Button>
             )}
             
             {hasPermission(PERMISSIONS.MASTER_SHEET_CREATE) && (
@@ -612,6 +640,131 @@ export default function MasterSheet() {
                 </Button>
               </div>
             </form>
+          </DialogContent>
+        </Dialog>
+
+        {/* Import Dialog */}
+        <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Import Master Sheet Data</DialogTitle>
+            </DialogHeader>
+            
+            <div className="space-y-6">
+              {/* File Selection */}
+              <div>
+                <Label className="text-sm font-medium">Select CSV or Excel File</Label>
+                <div className="mt-2">
+                  <input
+                    type="file"
+                    accept=".xlsx,.csv,.xls"
+                    onChange={handleFileSelect}
+                    className="hidden"
+                    id="import-file-upload"
+                  />
+                  <Button
+                    variant="outline"
+                    onClick={() => document.getElementById('import-file-upload')?.click()}
+                    className="w-full justify-start text-left"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    {selectedFile ? selectedFile.name : "Choose File"}
+                  </Button>
+                </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  Accepted formats: CSV, Excel (.xlsx, .xls). Maximum file size: 10MB
+                </p>
+              </div>
+
+              {/* Import Options */}
+              <div>
+                <Label className="text-sm font-medium">Import Options</Label>
+                <div className="mt-3 space-y-3">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="skipDuplicates"
+                      checked={importOptions.skipDuplicates}
+                      onCheckedChange={(checked) => 
+                        setImportOptions(prev => ({ ...prev, skipDuplicates: !!checked }))
+                      }
+                    />
+                    <Label htmlFor="skipDuplicates" className="text-sm">
+                      Skip duplicate records
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="validateData"
+                      checked={importOptions.validateData}
+                      onCheckedChange={(checked) => 
+                        setImportOptions(prev => ({ ...prev, validateData: !!checked }))
+                      }
+                    />
+                    <Label htmlFor="validateData" className="text-sm">
+                      Validate data before import
+                    </Label>
+                  </div>
+                </div>
+              </div>
+
+              {/* Template Download */}
+              <div className="bg-blue-50 p-3 rounded-lg">
+                <div className="flex items-start space-x-2">
+                  <div className="w-5 h-5 bg-blue-100 rounded-full flex items-center justify-center mt-0.5">
+                    <span className="text-blue-600 text-xs font-bold">i</span>
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-blue-900">Need a template?</p>
+                    <p className="text-xs text-blue-700 mt-1">
+                      Download a sample CSV template with the correct column headers
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleDownloadTemplate}
+                      className="mt-2 h-8"
+                    >
+                      <Download className="w-3 h-3 mr-1" />
+                      Download Template
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Audit Info */}
+              <div className="bg-gray-50 p-3 rounded-lg">
+                <div className="flex items-start space-x-2">
+                  <div className="w-2 h-2 bg-blue-400 rounded-full mt-2"></div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-gray-700">Audit Info:</p>
+                    <p className="text-xs text-gray-600">
+                      Import actions are logged with file name, record count, and user information.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setIsImportDialogOpen(false);
+                    setSelectedFile(null);
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleImportData}
+                  disabled={!selectedFile || isUploading}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  <Upload className="w-4 h-4 mr-2" />
+                  {isUploading ? "Importing..." : "Import Data"}
+                </Button>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
       </div>
