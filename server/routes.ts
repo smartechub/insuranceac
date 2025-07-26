@@ -1015,8 +1015,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/master-sheet/template", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_IMPORT), async (req: AuthRequest, res) => {
+  app.get("/api/master-sheet/template", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_CREATE), async (req: AuthRequest, res) => {
     try {
+      console.log("Template download request received from user:", req.user?.email);
       const templateData = [
         {
           "State": "",
