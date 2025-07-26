@@ -45,10 +45,10 @@ export function ImportModal({ isOpen, onClose, onImport, type }: ImportModalProp
         return;
       }
       
-      if (file.size > 10 * 1024 * 1024) { // 10MB limit
+      if (file.size > 100 * 1024 * 1024) { // 100MB limit
         toast({
           title: "File Too Large",
-          description: "Please select a file smaller than 10MB",
+          description: "Please select a file smaller than 100MB",
           variant: "destructive",
         });
         return;
@@ -108,7 +108,7 @@ export function ImportModal({ isOpen, onClose, onImport, type }: ImportModalProp
               className="mt-1"
             />
             <p className="text-sm text-gray-600 mt-1">
-              Accepted formats: CSV, Excel (.xlsx, .xls). Maximum file size: 10MB
+              Accepted formats: CSV, Excel (.xlsx, .xls). Maximum file size: 100MB
             </p>
           </div>
           

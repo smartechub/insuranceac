@@ -110,7 +110,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Security Considerations
 - **CORS Protection**: Configured for production domains
-- **Rate Limiting**: File upload size limits (10MB)
+- **Rate Limiting**: File upload size limits (100MB) - increased for larger import files
 - **Input Validation**: Zod schema validation on all endpoints
 - **SQL Injection Prevention**: Parameterized queries through Drizzle ORM
 

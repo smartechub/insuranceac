@@ -232,7 +232,35 @@ export default function MasterSheet() {
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    setSelectedFile(file || null);
+    if (file) {
+      const validTypes = [
+        "text/csv",
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      ];
+      
+      if (!validTypes.includes(file.type)) {
+        toast({
+          title: "Invalid File Type",
+          description: "Please select a CSV or Excel file",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      if (file.size > 100 * 1024 * 1024) { // 100MB limit
+        toast({
+          title: "File Too Large",
+          description: "Please select a file smaller than 100MB",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      setSelectedFile(file);
+    } else {
+      setSelectedFile(null);
+    }
   };
 
   const handleDownloadTemplate = async () => {
@@ -672,7 +700,7 @@ export default function MasterSheet() {
                   </Button>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  Accepted formats: CSV, Excel (.xlsx, .xls). Maximum file size: 10MB
+                  Accepted formats: CSV, Excel (.xlsx, .xls). Maximum file size: 100MB
                 </p>
               </div>
 

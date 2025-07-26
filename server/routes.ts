@@ -23,7 +23,7 @@ import { z } from "zod";
 
 const upload = multer({ 
   storage: multer.memoryStorage(),
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  limits: { fileSize: 100 * 1024 * 1024 }, // 100MB limit - increased for larger import files
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
