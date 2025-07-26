@@ -2,6 +2,7 @@ import {
   users, 
   lifeInsurancePolicies, 
   hospicaseClaims, 
+  masterSheetEntries,
   auditLogs, 
   importLogs,
   type User, 
@@ -12,6 +13,8 @@ import {
   type HospicaseClaim,
   type InsertHospicase,
   type UpdateHospicase,
+  type MasterSheetEntry,
+  type InsertMasterSheet,
   type AuditLog,
   type InsertAuditLog,
   type ImportLog,
@@ -48,6 +51,13 @@ export interface IStorage {
   deleteHospicaseClaim(id: number): Promise<boolean>;
   getHospicaseStats(): Promise<{ total: number; pending: number; approved: number; settled: number; rejected: number }>;
   
+  // Master Sheet
+  getMasterSheetEntries(filters?: any): Promise<MasterSheetEntry[]>;
+  getMasterSheetEntry(id: number): Promise<MasterSheetEntry | undefined>;
+  createMasterSheetEntry(entry: InsertMasterSheet): Promise<MasterSheetEntry>;
+  updateMasterSheetEntry(id: number, entry: InsertMasterSheet): Promise<MasterSheetEntry | undefined>;
+  deleteMasterSheetEntry(id: number): Promise<boolean>;
+  
   // Audit Logs
   getAuditLogs(filters?: any): Promise<AuditLog[]>;
   createAuditLog(log: InsertAuditLog): Promise<AuditLog>;
@@ -61,12 +71,14 @@ export class MemStorage implements IStorage {
   private users: Map<number, User> = new Map();
   private lifeInsurancePolicies: Map<number, LifeInsurancePolicy> = new Map();
   private hospicaseClaims: Map<number, HospicaseClaim> = new Map();
+  private masterSheetEntries: Map<number, MasterSheetEntry> = new Map();
   private auditLogs: Map<number, AuditLog> = new Map();
   private importLogs: Map<number, ImportLog> = new Map();
   
   private currentUserId = 1;
   private currentLifeInsuranceId = 1;
   private currentHospicaseId = 1;
+  private currentMasterSheetId = 1;
   private currentAuditLogId = 1;
   private currentImportLogId = 1;
 
@@ -364,6 +376,61 @@ export class MemStorage implements IStorage {
       settled: claims.filter(c => c.status === 'settled').length,
       rejected: claims.filter(c => c.status === 'rejected').length,
     };
+  }
+
+  // Master Sheet
+  async getMasterSheetEntries(filters?: any): Promise<MasterSheetEntry[]> {
+    let entries = Array.from(this.masterSheetEntries.values());
+    
+    if (filters?.search) {
+      entries = entries.filter(entry => 
+        entry.clientName?.toLowerCase().includes(filters.search.toLowerCase()) ||
+        entry.clientId?.toLowerCase().includes(filters.search.toLowerCase()) ||
+        entry.loanId?.toLowerCase().includes(filters.search.toLowerCase())
+      );
+    }
+    
+    if (filters?.state && filters.state !== "all") {
+      entries = entries.filter(entry => entry.state === filters.state);
+    }
+    
+    if (filters?.branch && filters.branch !== "all") {
+      entries = entries.filter(entry => entry.branchName === filters.branch);
+    }
+    
+    return entries.sort((a, b) => b.createdAt!.getTime() - a.createdAt!.getTime());
+  }
+
+  async getMasterSheetEntry(id: number): Promise<MasterSheetEntry | undefined> {
+    return this.masterSheetEntries.get(id);
+  }
+
+  async createMasterSheetEntry(insertEntry: InsertMasterSheet): Promise<MasterSheetEntry> {
+    const id = this.currentMasterSheetId++;
+    const now = new Date();
+    
+    const entry: MasterSheetEntry = {
+      ...insertEntry,
+      id,
+      createdAt: now,
+      updatedAt: now,
+    };
+    
+    this.masterSheetEntries.set(id, entry);
+    return entry;
+  }
+
+  async updateMasterSheetEntry(id: number, updateEntry: InsertMasterSheet): Promise<MasterSheetEntry | undefined> {
+    const entry = this.masterSheetEntries.get(id);
+    if (!entry) return undefined;
+    
+    const updatedEntry = { ...entry, ...updateEntry, updatedAt: new Date() };
+    this.masterSheetEntries.set(id, updatedEntry);
+    return updatedEntry;
+  }
+
+  async deleteMasterSheetEntry(id: number): Promise<boolean> {
+    return this.masterSheetEntries.delete(id);
   }
 
   // Audit Logs
@@ -719,6 +786,58 @@ export class PostgreSQLStorage implements IStorage {
     return stats;
   }
 
+  // Master Sheet
+  async getMasterSheetEntries(filters?: any): Promise<MasterSheetEntry[]> {
+    let query = this.db.select().from(masterSheetEntries);
+    
+    if (filters?.search) {
+      query = query.where(
+        or(
+          like(masterSheetEntries.clientName, `%${filters.search}%`),
+          like(masterSheetEntries.clientId, `%${filters.search}%`),
+          like(masterSheetEntries.loanId, `%${filters.search}%`)
+        )
+      );
+    }
+    
+    if (filters?.state && filters.state !== "all") {
+      query = query.where(eq(masterSheetEntries.state, filters.state));
+    }
+    
+    if (filters?.branch && filters.branch !== "all") {
+      query = query.where(eq(masterSheetEntries.branchName, filters.branch));
+    }
+    
+    return query.orderBy(desc(masterSheetEntries.createdAt));
+  }
+
+  async getMasterSheetEntry(id: number): Promise<MasterSheetEntry | undefined> {
+    const result = await this.db.select().from(masterSheetEntries).where(eq(masterSheetEntries.id, id));
+    return result[0];
+  }
+
+  async createMasterSheetEntry(insertEntry: InsertMasterSheet): Promise<MasterSheetEntry> {
+    const result = await this.db.insert(masterSheetEntries).values(insertEntry).returning();
+    return result[0];
+  }
+
+  async updateMasterSheetEntry(id: number, updateEntry: InsertMasterSheet): Promise<MasterSheetEntry | undefined> {
+    const result = await this.db
+      .update(masterSheetEntries)
+      .set(updateEntry)
+      .where(eq(masterSheetEntries.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteMasterSheetEntry(id: number): Promise<boolean> {
+    const result = await this.db
+      .delete(masterSheetEntries)
+      .where(eq(masterSheetEntries.id, id))
+      .returning();
+    return result.length > 0;
+  }
+
   // Audit Logs
   async getAuditLogs(filters?: any): Promise<AuditLog[]> {
     let query = this.db.select().from(auditLogs);
@@ -762,5 +881,5 @@ export class PostgreSQLStorage implements IStorage {
   }
 }
 
-// Use PostgreSQL in production, MemStorage for development/testing
-export const storage = new MemStorage();
+// Use PostgreSQL for database functionality
+export const storage = new PostgreSQLStorage();

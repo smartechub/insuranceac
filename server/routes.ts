@@ -16,7 +16,8 @@ import {
   insertLifeInsuranceSchema,
   updateLifeInsuranceSchema,
   insertHospicaseSchema,
-  updateHospicaseSchema
+  updateHospicaseSchema,
+  insertMasterSheetSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -824,7 +825,174 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Audit logs routes
+  // Master Sheet routes
+  app.get("/api/master-sheet", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_VIEW), async (req: AuthRequest, res) => {
+    try {
+      const filters = {
+        state: req.query.state as string,
+        branch: req.query.branch as string,
+        search: req.query.search as string,
+      };
+
+      const entries = await storage.getMasterSheetEntries(filters);
+      
+      await logAuditEvent(req.user!, "view", "master_sheet", undefined, "Viewed master sheet entries", getClientIP(req));
+
+      res.json(entries);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/master-sheet/:id", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_VIEW), async (req: AuthRequest, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const entry = await storage.getMasterSheetEntry(id);
+      
+      if (!entry) {
+        return res.status(404).json({ message: "Entry not found" });
+      }
+
+      res.json(entry);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/master-sheet", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_CREATE), async (req: AuthRequest, res) => {
+    try {
+      const validatedData = insertMasterSheetSchema.parse(req.body);
+      const entry = await storage.createMasterSheetEntry(validatedData);
+      
+      await logAuditEvent(req.user!, "create", "master_sheet", entry.id.toString(), `Created master sheet entry: ${entry.clientName}`, getClientIP(req));
+
+      res.status(201).json(entry);
+    } catch (error) {
+      console.error("Master sheet creation error:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.put("/api/master-sheet/:id", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_EDIT), async (req: AuthRequest, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validatedData = insertMasterSheetSchema.parse(req.body);
+      
+      const entry = await storage.getMasterSheetEntry(id);
+      if (!entry) {
+        return res.status(404).json({ message: "Entry not found" });
+      }
+
+      const updatedEntry = await storage.updateMasterSheetEntry(id, validatedData);
+      
+      await logAuditEvent(req.user!, "update", "master_sheet", entry.id.toString(), `Updated master sheet entry: ${entry.clientName}`, getClientIP(req));
+
+      res.json(updatedEntry);
+    } catch (error) {
+      console.error("Master sheet update error:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/master-sheet/:id", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_DELETE), async (req: AuthRequest, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const entry = await storage.getMasterSheetEntry(id);
+      
+      if (!entry) {
+        return res.status(404).json({ message: "Entry not found" });
+      }
+
+      const deleted = await storage.deleteMasterSheetEntry(id);
+      
+      if (deleted) {
+        await logAuditEvent(req.user!, "delete", "master_sheet", entry.id.toString(), "Deleted master sheet entry", getClientIP(req));
+        res.json({ message: "Entry deleted successfully" });
+      } else {
+        res.status(404).json({ message: "Entry not found" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Master Sheet import/export
+  app.post("/api/master-sheet/import", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_IMPORT), upload.single("file"), async (req: AuthRequest, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const workbook = XLSX.read(req.file.buffer, { type: "buffer" });
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      const data = XLSX.utils.sheet_to_json(worksheet);
+
+      let successCount = 0;
+      let errorCount = 0;
+
+      for (const row of data) {
+        try {
+          const validatedData = insertMasterSheetSchema.parse(row);
+          await storage.createMasterSheetEntry(validatedData);
+          successCount++;
+        } catch (error) {
+          console.error("Row processing error:", error);
+          errorCount++;
+        }
+      }
+
+      await storage.createImportLog({
+        userId: req.user!.id,
+        userEmail: req.user!.email,
+        module: "master_sheet",
+        fileName: req.file.originalname,
+        recordCount: data.length,
+        successCount,
+        errorCount,
+      });
+
+      await logAuditEvent(req.user!, "import", "master_sheet", undefined, `Imported ${successCount} entries`, getClientIP(req));
+
+      res.json({ successCount, errorCount, totalCount: data.length });
+    } catch (error) {
+      res.status(500).json({ message: "Import failed" });
+    }
+  });
+
+  app.get("/api/master-sheet/export", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_EXPORT), async (req: AuthRequest, res) => {
+    try {
+      const filters = {
+        state: req.query.state as string,
+        branch: req.query.branch as string,
+        search: req.query.search as string,
+      };
+
+      const entries = await storage.getMasterSheetEntries(filters);
+      
+      const worksheet = XLSX.utils.json_to_sheet(entries);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Master Sheet");
+      
+      const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
+      
+      await logAuditEvent(req.user!, "export", "master_sheet", undefined, `Exported ${entries.length} entries`, getClientIP(req));
+
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      res.setHeader("Content-Disposition", `attachment; filename="master-sheet-${new Date().toISOString().split('T')[0]}.xlsx"`);
+      res.send(buffer);
+    } catch (error) {
+      res.status(500).json({ message: "Export failed" });
+    }
+  });
+
+  // User management routes
   // Get all users (admin only)
   app.get("/api/users", authenticate, authorizePermission(PERMISSIONS.USER_VIEW), async (req: AuthRequest, res) => {
     try {

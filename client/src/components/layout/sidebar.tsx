@@ -6,7 +6,8 @@ import {
   FileText, 
   LogOut, 
   Shield,
-  User
+  User,
+  FileSpreadsheet
 } from "lucide-react";
 import { getAuthState, clearAuthState } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
@@ -52,6 +53,12 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       icon: Building2,
       label: "Hospicase Claims",
       permission: PERMISSIONS.HOSPICASE_VIEW,
+    },
+    {
+      path: "/master-sheet",
+      icon: FileSpreadsheet,
+      label: "Master Sheet",
+      permission: PERMISSIONS.MASTER_SHEET_VIEW,
     },
     {
       path: "/users",

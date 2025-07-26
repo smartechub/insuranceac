@@ -72,6 +72,27 @@ export const lifeInsurancePolicies = pgTable("life_insurance_policies", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const masterSheetEntries = pgTable("master_sheet_entries", {
+  id: serial("id").primaryKey(),
+  state: text("state"),
+  branchName: text("branch_name"),
+  clientId: text("client_id"),
+  loanId: text("loan_id"),
+  clientName: text("client_name"),
+  spouseName: text("spouse_name"),
+  centerId: text("center_id"),
+  centreName: text("centre_name"),
+  clientAge: integer("client_age"),
+  dateOfBirth: date("date_of_birth"),
+  loanAmount: decimal("loan_amount", { precision: 15, scale: 2 }),
+  loanName: text("loan_name"),
+  disbursedDate: date("disbursed_date"),
+  fundName: text("fund_name"),
+  loanPurpose: text("loan_purpose"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const hospicaseClaims = pgTable("hospicase_claims", {
   id: serial("id").primaryKey(),
   claimId: text("claim_id").notNull().unique(),
@@ -198,6 +219,22 @@ export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
   timestamp: true,
 });
 
+export const insertMasterSheetSchema = createInsertSchema(masterSheetEntries).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  dateOfBirth: z.coerce.date().optional().nullable(),
+  disbursedDate: z.coerce.date().optional().nullable(),
+  // Handle numeric fields that come from Excel
+  clientAge: z.coerce.number().optional().nullable(),
+  loanAmount: z.coerce.number().optional().nullable(),
+  // Handle text fields that might be numbers in Excel
+  clientId: z.coerce.string().optional().nullable(),
+  loanId: z.coerce.string().optional().nullable(),
+  centerId: z.coerce.string().optional().nullable(),
+}).partial();
+
 export const insertImportLogSchema = createInsertSchema(importLogs).omit({
   id: true,
   timestamp: true,
@@ -264,6 +301,8 @@ export type UpdateLifeInsurance = z.infer<typeof updateLifeInsuranceSchema>;
 export type HospicaseClaim = typeof hospicaseClaims.$inferSelect;
 export type InsertHospicase = z.infer<typeof insertHospicaseSchema>;
 export type UpdateHospicase = z.infer<typeof updateHospicaseSchema>;
+export type MasterSheetEntry = typeof masterSheetEntries.$inferSelect;
+export type InsertMasterSheet = z.infer<typeof insertMasterSheetSchema>;
 export type AuditLog = typeof auditLogs.$inferSelect;
 export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
 export type ImportLog = typeof importLogs.$inferSelect;

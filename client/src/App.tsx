@@ -10,6 +10,7 @@ import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import LifeInsurance from "@/pages/life-insurance";
 import Hospicase from "@/pages/hospicase";
+import MasterSheet from "@/pages/master-sheet";
 import Users from "@/pages/users";
 import AuditLogs from "@/pages/audit-logs";
 
@@ -47,6 +48,12 @@ function Router() {
       <Route path="/hospicase">
         <ProtectedRoute>
           <Hospicase />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/master-sheet">
+        <ProtectedRoute>
+          <MasterSheet />
         </ProtectedRoute>
       </Route>
       

@@ -31,7 +31,8 @@ import {
   RefreshCw, 
   Plus,
   TrendingUp,
-  TrendingDown
+  TrendingDown,
+  FileSpreadsheet
 } from "lucide-react";
 
 export default function Dashboard() {
@@ -206,6 +207,56 @@ export default function Dashboard() {
                     <Button 
                       variant="outline" 
                       onClick={() => setLocation("/hospicase?action=add")}
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add New
+                    </Button>
+                  )}
+              </div>
+            </CardContent>
+          </Card>
+          </HoverScale>
+
+          <HoverScale>
+            <Card className="stats-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <FileSpreadsheet className="w-5 h-5 text-purple-600" />
+                  Master Sheet Module
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600 mb-4">
+                  Manage loan and client information with comprehensive data tracking.
+                </p>
+                
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-purple-600">
+                      15
+                    </div>
+                    <div className="text-sm text-gray-600">Data Fields</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-blue-600">
+                      <CountUp value={0} />
+                    </div>
+                    <div className="text-sm text-gray-600">Total Entries</div>
+                  </div>
+                </div>
+                
+                <div className="flex gap-2">
+                  <Button 
+                    className="flex-1"
+                    onClick={() => setLocation("/master-sheet")}
+                  >
+                    <FileSpreadsheet className="w-4 h-4 mr-2" />
+                    View Master Sheet
+                  </Button>
+                  {hasPermission(PERMISSIONS.MASTER_SHEET_CREATE) && (
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setLocation("/master-sheet?action=add")}
                     >
                       <Plus className="w-4 h-4 mr-2" />
                       Add New
