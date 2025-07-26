@@ -944,22 +944,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (const row of data) {
         try {
           // Map Excel column names to database fields
+          const rowData = row as any;
           const mappedData = {
-            state: row["State"] || "",
-            branchName: row["Branch Name"] || "",
-            clientId: row["Client Id"] || "",
-            loanId: row["Loan Id"] || "",
-            clientName: row["Client Name"] || "",
-            spouseName: row["Spouse name"] || "",
-            centerId: row["CenterId"] || "",
-            centreName: row["Centre Name"] || "",
-            clientAge: row["Client age"] ? parseInt(row["Client age"]) : null,
-            dateOfBirth: row["Date of Birth"] ? new Date(row["Date of Birth"]) : null,
-            loanAmount: row["Loan Amount"] ? parseFloat(row["Loan Amount"]) : null,
-            loanName: row["Loan Name"] || "",
-            disbursedDate: row["Disbursed Date"] ? new Date(row["Disbursed Date"]) : null,
-            fundName: row["Fund name"] || "",
-            loanPurpose: row["Loan purpose"] || "",
+            state: rowData["State"] || "",
+            branchName: rowData["Branch Name"] || "",
+            clientId: rowData["Client Id"] || "",
+            loanId: rowData["Loan Id"] || "",
+            clientName: rowData["Client Name"] || "",
+            spouseName: rowData["Spouse name"] || "",
+            centerId: rowData["CenterId"] || "",
+            centreName: rowData["Centre Name"] || "",
+            clientAge: rowData["Client age"] ? parseInt(rowData["Client age"]) : null,
+            dateOfBirth: rowData["Date of Birth"] ? new Date(rowData["Date of Birth"]) : null,
+            loanAmount: rowData["Loan Amount"] ? parseFloat(rowData["Loan Amount"]) : null,
+            loanName: rowData["Loan Name"] || "",
+            disbursedDate: rowData["Disbursed Date"] ? new Date(rowData["Disbursed Date"]) : null,
+            fundName: rowData["Fund name"] || "",
+            loanPurpose: rowData["Loan purpose"] || "",
           };
 
           if (validateData) {
@@ -1014,7 +1015,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/master-sheet/template", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_CREATE), async (req: AuthRequest, res) => {
+  app.get("/api/master-sheet/template", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_IMPORT), async (req: AuthRequest, res) => {
     try {
       const templateData = [
         {
@@ -1046,7 +1047,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.setHeader("Content-Disposition", "attachment; filename=\"master_sheet_template.xlsx\"");
       res.send(buffer);
     } catch (error) {
-      res.status(500).json({ message: "Template download failed" });
+      console.error("Template download error:", error);
+      res.status(500).json({ message: "Template download failed", error: String(error) });
     }
   });
 
