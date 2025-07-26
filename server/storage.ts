@@ -383,10 +383,17 @@ export class MemStorage implements IStorage {
     let entries = Array.from(this.masterSheetEntries.values());
     
     if (filters?.search) {
+      const searchTerm = filters.search.toLowerCase();
       entries = entries.filter(entry => 
-        entry.clientName?.toLowerCase().includes(filters.search.toLowerCase()) ||
-        entry.clientId?.toLowerCase().includes(filters.search.toLowerCase()) ||
-        entry.loanId?.toLowerCase().includes(filters.search.toLowerCase())
+        entry.clientName?.toLowerCase().includes(searchTerm) ||
+        entry.clientId?.toLowerCase().includes(searchTerm) ||
+        entry.loanId?.toLowerCase().includes(searchTerm) ||
+        entry.spouseName?.toLowerCase().includes(searchTerm) ||
+        entry.centerId?.toLowerCase().includes(searchTerm) ||
+        entry.centreName?.toLowerCase().includes(searchTerm) ||
+        entry.loanName?.toLowerCase().includes(searchTerm) ||
+        entry.fundName?.toLowerCase().includes(searchTerm) ||
+        entry.loanPurpose?.toLowerCase().includes(searchTerm)
       );
     }
     
@@ -396,6 +403,54 @@ export class MemStorage implements IStorage {
     
     if (filters?.branch && filters.branch !== "all") {
       entries = entries.filter(entry => entry.branchName === filters.branch);
+    }
+    
+    if (filters?.clientId) {
+      entries = entries.filter(entry => 
+        entry.clientId?.toLowerCase().includes(filters.clientId.toLowerCase())
+      );
+    }
+    
+    if (filters?.loanId) {
+      entries = entries.filter(entry => 
+        entry.loanId?.toLowerCase().includes(filters.loanId.toLowerCase())
+      );
+    }
+    
+    if (filters?.clientName) {
+      entries = entries.filter(entry => 
+        entry.clientName?.toLowerCase().includes(filters.clientName.toLowerCase())
+      );
+    }
+    
+    if (filters?.centerId) {
+      entries = entries.filter(entry => 
+        entry.centerId?.toLowerCase().includes(filters.centerId.toLowerCase())
+      );
+    }
+    
+    if (filters?.centreName) {
+      entries = entries.filter(entry => 
+        entry.centreName?.toLowerCase().includes(filters.centreName.toLowerCase())
+      );
+    }
+    
+    if (filters?.loanName) {
+      entries = entries.filter(entry => 
+        entry.loanName?.toLowerCase().includes(filters.loanName.toLowerCase())
+      );
+    }
+    
+    if (filters?.fundName) {
+      entries = entries.filter(entry => 
+        entry.fundName?.toLowerCase().includes(filters.fundName.toLowerCase())
+      );
+    }
+    
+    if (filters?.loanPurpose) {
+      entries = entries.filter(entry => 
+        entry.loanPurpose?.toLowerCase().includes(filters.loanPurpose.toLowerCase())
+      );
     }
     
     return entries.sort((a, b) => b.createdAt!.getTime() - a.createdAt!.getTime());
@@ -789,23 +844,66 @@ export class PostgreSQLStorage implements IStorage {
   // Master Sheet
   async getMasterSheetEntries(filters?: any): Promise<MasterSheetEntry[]> {
     let query = this.db.select().from(masterSheetEntries);
+    const conditions = [];
     
     if (filters?.search) {
-      query = query.where(
+      conditions.push(
         or(
           like(masterSheetEntries.clientName, `%${filters.search}%`),
           like(masterSheetEntries.clientId, `%${filters.search}%`),
-          like(masterSheetEntries.loanId, `%${filters.search}%`)
+          like(masterSheetEntries.loanId, `%${filters.search}%`),
+          like(masterSheetEntries.spouseName, `%${filters.search}%`),
+          like(masterSheetEntries.centerId, `%${filters.search}%`),
+          like(masterSheetEntries.centreName, `%${filters.search}%`),
+          like(masterSheetEntries.loanName, `%${filters.search}%`),
+          like(masterSheetEntries.fundName, `%${filters.search}%`),
+          like(masterSheetEntries.loanPurpose, `%${filters.search}%`)
         )
       );
     }
     
     if (filters?.state && filters.state !== "all") {
-      query = query.where(eq(masterSheetEntries.state, filters.state));
+      conditions.push(eq(masterSheetEntries.state, filters.state));
     }
     
     if (filters?.branch && filters.branch !== "all") {
-      query = query.where(eq(masterSheetEntries.branchName, filters.branch));
+      conditions.push(eq(masterSheetEntries.branchName, filters.branch));
+    }
+    
+    if (filters?.clientId) {
+      conditions.push(like(masterSheetEntries.clientId, `%${filters.clientId}%`));
+    }
+    
+    if (filters?.loanId) {
+      conditions.push(like(masterSheetEntries.loanId, `%${filters.loanId}%`));
+    }
+    
+    if (filters?.clientName) {
+      conditions.push(like(masterSheetEntries.clientName, `%${filters.clientName}%`));
+    }
+    
+    if (filters?.centerId) {
+      conditions.push(like(masterSheetEntries.centerId, `%${filters.centerId}%`));
+    }
+    
+    if (filters?.centreName) {
+      conditions.push(like(masterSheetEntries.centreName, `%${filters.centreName}%`));
+    }
+    
+    if (filters?.loanName) {
+      conditions.push(like(masterSheetEntries.loanName, `%${filters.loanName}%`));
+    }
+    
+    if (filters?.fundName) {
+      conditions.push(like(masterSheetEntries.fundName, `%${filters.fundName}%`));
+    }
+    
+    if (filters?.loanPurpose) {
+      conditions.push(like(masterSheetEntries.loanPurpose, `%${filters.loanPurpose}%`));
+    }
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
     }
     
     return query.orderBy(desc(masterSheetEntries.createdAt));

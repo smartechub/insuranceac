@@ -35,8 +35,12 @@ import {
   Download, 
   Upload, 
   FileSpreadsheet,
-  Search
+  Search,
+  RotateCcw
 } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { getAuthState } from "@/lib/auth";
+import { STATES, BRANCHES } from "@/lib/constants";
 
 export default function MasterSheet() {
   const [, setLocation] = useLocation();
@@ -45,7 +49,21 @@ export default function MasterSheet() {
   const isMobile = useIsMobile();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { hasPermission } = useAuth();
-  const [searchTerm, setSearchTerm] = useState("");
+  // Advanced Filters
+  const [filters, setFilters] = useState({
+    search: "",
+    state: "all",
+    branch: "all",
+    clientId: "",
+    loanId: "",
+    clientName: "",
+    centerId: "",
+    centreName: "",
+    loanName: "",
+    fundName: "",
+    loanPurpose: ""
+  });
+  
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState<MasterSheetEntry | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -75,7 +93,20 @@ export default function MasterSheet() {
   });
 
   const { data: entries = [], isLoading, refetch } = useQuery<MasterSheetEntry[]>({
-    queryKey: ["/api/master-sheet"],
+    queryKey: ["/api/master-sheet", filters],
+    queryFn: async () => {
+      const searchParams = new URLSearchParams();
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value && value !== "all") searchParams.append(key, value);
+      });
+      const response = await fetch(`/api/master-sheet?${searchParams}`, {
+        headers: {
+          'Authorization': `Bearer ${getAuthState().token}`
+        }
+      });
+      if (!response.ok) throw new Error("Failed to fetch master sheet entries");
+      return response.json();
+    },
     enabled: hasPermission(PERMISSIONS.MASTER_SHEET_VIEW),
   });
 
@@ -327,11 +358,22 @@ export default function MasterSheet() {
     }
   };
 
-  const filteredEntries = entries.filter(entry =>
-    Object.values(entry).some(value =>
-      value && value.toString().toLowerCase().includes(searchTerm.toLowerCase())
-    )
-  );
+  // Reset filters function
+  const resetFilters = () => {
+    setFilters({
+      search: "",
+      state: "all",
+      branch: "all",
+      clientId: "",
+      loanId: "",
+      clientName: "",
+      centerId: "",
+      centreName: "",
+      loanName: "",
+      fundName: "",
+      loanPurpose: ""
+    });
+  };
 
   if (!hasPermission(PERMISSIONS.MASTER_SHEET_VIEW)) {
     return (
@@ -388,17 +430,134 @@ export default function MasterSheet() {
           </div>
         </div>
 
-        {/* Search */}
+        {/* Advanced Search and Filters */}
         <Card className="mb-6">
-          <CardContent className="p-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-              <Input
-                placeholder="Search entries..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Search className="w-5 h-5" />
+              Search & Filters
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Primary Search */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <Label>General Search</Label>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Input
+                    placeholder="Search all fields..."
+                    value={filters.search}
+                    onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <Label>State</Label>
+                <Select value={filters.state} onValueChange={(value) => setFilters(prev => ({ ...prev, state: value }))}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select state" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All States</SelectItem>
+                    {STATES.map(state => (
+                      <SelectItem key={state} value={state}>{state}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div>
+                <Label>Branch</Label>
+                <Select value={filters.branch} onValueChange={(value) => setFilters(prev => ({ ...prev, branch: value }))}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select branch" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Branches</SelectItem>
+                    {BRANCHES.map(branch => (
+                      <SelectItem key={branch} value={branch}>{branch}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            
+            {/* Specific Field Searches */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div>
+                <Label>Client ID</Label>
+                <Input
+                  placeholder="Client ID..."
+                  value={filters.clientId}
+                  onChange={(e) => setFilters(prev => ({ ...prev, clientId: e.target.value }))}
+                />
+              </div>
+              
+              <div>
+                <Label>Loan ID</Label>
+                <Input
+                  placeholder="Loan ID..."
+                  value={filters.loanId}
+                  onChange={(e) => setFilters(prev => ({ ...prev, loanId: e.target.value }))}
+                />
+              </div>
+              
+              <div>
+                <Label>Client Name</Label>
+                <Input
+                  placeholder="Client name..."
+                  value={filters.clientName}
+                  onChange={(e) => setFilters(prev => ({ ...prev, clientName: e.target.value }))}
+                />
+              </div>
+              
+              <div>
+                <Label>Center ID</Label>
+                <Input
+                  placeholder="Center ID..."
+                  value={filters.centerId}
+                  onChange={(e) => setFilters(prev => ({ ...prev, centerId: e.target.value }))}
+                />
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <Label>Centre Name</Label>
+                <Input
+                  placeholder="Centre name..."
+                  value={filters.centreName}
+                  onChange={(e) => setFilters(prev => ({ ...prev, centreName: e.target.value }))}
+                />
+              </div>
+              
+              <div>
+                <Label>Loan Name</Label>
+                <Input
+                  placeholder="Loan name..."
+                  value={filters.loanName}
+                  onChange={(e) => setFilters(prev => ({ ...prev, loanName: e.target.value }))}
+                />
+              </div>
+              
+              <div>
+                <Label>Fund Name</Label>
+                <Input
+                  placeholder="Fund name..."
+                  value={filters.fundName}
+                  onChange={(e) => setFilters(prev => ({ ...prev, fundName: e.target.value }))}
+                />
+              </div>
+            </div>
+            
+            <div className="flex justify-end">
+              <Button variant="outline" onClick={resetFilters}>
+                <RotateCcw className="w-4 h-4 mr-2" />
+                Reset Filters
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -435,7 +594,7 @@ export default function MasterSheet() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredEntries.map((entry) => (
+                    {entries.map((entry) => (
                       <TableRow key={entry.id}>
                         <TableCell>{entry.state}</TableCell>
                         <TableCell>{entry.branchName}</TableCell>
