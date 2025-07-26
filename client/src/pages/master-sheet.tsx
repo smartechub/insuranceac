@@ -647,9 +647,9 @@ export default function MasterSheet() {
                   </TableBody>
                 </Table>
                 
-                {filteredEntries.length === 0 && (
+                {entries && entries.length === 0 && (
                   <div className="p-6 text-center text-gray-500">
-                    {searchTerm ? "No entries found matching your search." : "No entries found."}
+                    {filters.search ? "No entries found matching your search." : "No entries found."}
                   </div>
                 )}
               </div>
