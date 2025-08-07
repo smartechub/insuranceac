@@ -307,6 +307,43 @@ export function AddEditModal({
     }
   }, [formData.dateOfAdmission, formData.dateOfDischarge, type]);
 
+  // Function to map master data values to dropdown values
+  const mapStateValue = (masterState: string): string => {
+    const stateMapping: { [key: string]: string } = {
+      'Gujarat': 'gujarat',
+      'Rajasthan': 'rajasthan', 
+      'Haryana': 'haryana',
+      'Madhya Pradesh': 'madhya_pradesh',
+      'Himachal Pradesh': 'himachal_pradesh',
+      'Uttar Pradesh': 'uttar_pradesh',
+      'Odisha': 'odisha',
+      'Jharkhand': 'jharkhand',
+      'Uttarakhand': 'uttarakhand'
+    };
+    return stateMapping[masterState] || masterState.toLowerCase().replace(/ /g, '_');
+  };
+
+  const mapBranchValue = (masterBranch: string, masterState: string): string => {
+    const branchMapping: { [key: string]: string } = {
+      'Pali': 'pali',
+      'Dhandhuka': 'dhandhuka',
+      'Udaipurwati': 'udaipurwati',
+      'Bhinder': 'bhinder',
+      'Gandhinagar': 'gandhinagar',
+      'Limkheda': 'limkheda',
+      'Bharatpur': 'bharatpur',
+      'Chhindwara': 'chhindwara',
+      'Gwalior': 'gwalior',
+      'Moga': 'moga',
+      'Kangra': 'kangra',
+      'Ghaziabad': 'ghaziabad',
+      'Keonjhar': 'keonjhar',
+      'Lohardaga': 'lohardaga',
+      'Haridwar': 'haridwar'
+    };
+    return branchMapping[masterBranch] || masterBranch.toLowerCase().replace(/ /g, '_');
+  };
+
   // Auto-populate from Master Sheet when loanId is entered (and optionally clientId)
   const autoPopulateFromMasterSheet = async (clientId?: string, loanId?: string) => {
     // For Life Insurance: require both clientId and loanId
@@ -351,8 +388,8 @@ export function AddEditModal({
         } else if (type === "hospicase") {
           setFormData(prev => ({
             ...prev,
-            state: masterData.state || prev.state,
-            branch: masterData.branchName || prev.branch,
+            state: masterData.state ? mapStateValue(masterData.state) : prev.state,
+            branch: masterData.branchName ? mapBranchValue(masterData.branchName, masterData.state) : prev.branch,
             clientId: masterData.clientId || prev.clientId,
             loanId: masterData.loanId || prev.loanId,
             clientName: masterData.clientName || prev.clientName,
