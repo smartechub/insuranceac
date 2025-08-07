@@ -355,6 +355,7 @@ export function AddEditModal({
             branch: masterData.branchName || prev.branch,
             clientId: masterData.clientId || prev.clientId,
             loanId: masterData.loanId || prev.loanId,
+            clientName: masterData.clientName || prev.clientName,
             centarName: masterData.centreName || prev.centarName,
             spouseName: masterData.spouseName || prev.spouseName,
           }));
