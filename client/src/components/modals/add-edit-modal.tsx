@@ -307,14 +307,24 @@ export function AddEditModal({
     }
   }, [formData.dateOfAdmission, formData.dateOfDischarge, type]);
 
-  // Auto-populate from Master Sheet when both clientId and loanId are entered
-  const autoPopulateFromMasterSheet = async (clientId: string, loanId: string) => {
-    if (!clientId || !loanId || mode === "edit") return; // Only auto-populate for new records
+  // Auto-populate from Master Sheet when loanId is entered (and optionally clientId)
+  const autoPopulateFromMasterSheet = async (clientId?: string, loanId?: string) => {
+    // For Life Insurance: require both clientId and loanId
+    // For Hospicase: require only loanId
+    const shouldAutoPopulate = type === "life-insurance" 
+      ? (clientId && loanId)
+      : (type === "hospicase" && loanId);
+      
+    if (!shouldAutoPopulate || mode === "edit") return; // Only auto-populate for new records
     
     setIsAutoPopulating(true);
     try {
       const { token } = getAuthState();
-      const response = await fetch(`/api/master-sheet/lookup?clientId=${encodeURIComponent(clientId)}&loanId=${encodeURIComponent(loanId)}`, {
+      const queryParams = new URLSearchParams();
+      if (loanId) queryParams.append('loanId', loanId);
+      if (clientId) queryParams.append('clientId', clientId);
+      
+      const response = await fetch(`/api/master-sheet/lookup?${queryParams.toString()}`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -343,9 +353,10 @@ export function AddEditModal({
             ...prev,
             state: masterData.state || prev.state,
             branch: masterData.branchName || prev.branch,
-            clientName: masterData.clientName || prev.clientName,
-            spouseName: masterData.spouseName || prev.spouseName,
+            clientId: masterData.clientId || prev.clientId,
+            loanId: masterData.loanId || prev.loanId,
             centarName: masterData.centreName || prev.centarName,
+            spouseName: masterData.spouseName || prev.spouseName,
           }));
         }
         
@@ -356,7 +367,9 @@ export function AddEditModal({
       } else if (response.status === 404) {
         toast({
           title: "No data found",
-          description: "No matching Master Sheet entry found for this Client ID and Loan ID.",
+          description: type === "hospicase" 
+            ? "No matching Master Sheet entry found for this Loan ID." 
+            : "No matching Master Sheet entry found for this Client ID and Loan ID.",
           variant: "destructive",
         });
       }
@@ -375,11 +388,20 @@ export function AddEditModal({
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     
-    // Trigger auto-population when both clientId and loanId are entered
+    // Trigger auto-population based on form type
     if ((field === "clientId" || field === "loanId") && (type === "life-insurance" || type === "hospicase")) {
       const newFormData = { ...formData, [field]: value };
-      if (newFormData.clientId && newFormData.loanId && newFormData.clientId.trim() && newFormData.loanId.trim()) {
-        autoPopulateFromMasterSheet(newFormData.clientId.trim(), newFormData.loanId.trim());
+      
+      if (type === "life-insurance") {
+        // For Life Insurance: require both clientId and loanId
+        if (newFormData.clientId && newFormData.loanId && newFormData.clientId.trim() && newFormData.loanId.trim()) {
+          autoPopulateFromMasterSheet(newFormData.clientId.trim(), newFormData.loanId.trim());
+        }
+      } else if (type === "hospicase" && field === "loanId") {
+        // For Hospicase: trigger auto-population when loanId is entered
+        if (newFormData.loanId && newFormData.loanId.trim()) {
+          autoPopulateFromMasterSheet(undefined, newFormData.loanId.trim());
+        }
       }
     }
   };

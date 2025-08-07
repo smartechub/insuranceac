@@ -849,11 +849,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { clientId, loanId } = req.query;
       
-      if (!clientId || !loanId) {
-        return res.status(400).json({ message: "Client ID and Loan ID are required" });
+      // Support lookup by both clientId+loanId or just loanId
+      if (!loanId) {
+        return res.status(400).json({ message: "Loan ID is required" });
       }
 
-      const entry = await storage.getMasterSheetByClientAndLoan(clientId as string, loanId as string);
+      let entry;
+      if (clientId) {
+        // Lookup by both clientId and loanId (existing functionality)
+        entry = await storage.getMasterSheetByClientAndLoan(clientId as string, loanId as string);
+      } else {
+        // Lookup by just loanId (new functionality for Hospicase)
+        entry = await storage.getMasterSheetByLoanId(loanId as string);
+      }
       
       if (!entry) {
         return res.status(404).json({ message: "No matching Master Sheet entry found" });
