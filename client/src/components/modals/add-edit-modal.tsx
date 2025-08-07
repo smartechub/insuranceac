@@ -346,11 +346,8 @@ export function AddEditModal({
 
   // Auto-populate from Master Sheet when loanId is entered (and optionally clientId)
   const autoPopulateFromMasterSheet = async (clientId?: string, loanId?: string) => {
-    // For Life Insurance: require both clientId and loanId
-    // For Hospicase: require only loanId
-    const shouldAutoPopulate = type === "life-insurance" 
-      ? (clientId && loanId)
-      : (type === "hospicase" && loanId);
+    // Both Life Insurance and Hospicase: require only loanId
+    const shouldAutoPopulate = (type === "life-insurance" || type === "hospicase") && loanId;
       
     if (!shouldAutoPopulate || mode === "edit") return; // Only auto-populate for new records
     
@@ -374,9 +371,12 @@ export function AddEditModal({
         if (type === "life-insurance") {
           setFormData(prev => ({
             ...prev,
-            state: masterData.state || prev.state,
-            branch: masterData.branchName || prev.branch,
+            state: masterData.state ? mapStateValue(masterData.state) : prev.state,
+            branch: masterData.branchName ? mapBranchValue(masterData.branchName, masterData.state) : prev.branch,
+            clientId: masterData.clientId || prev.clientId,
+            loanId: masterData.loanId || prev.loanId,
             clientName: masterData.clientName || prev.clientName,
+            husbandName: masterData.spouseName || prev.husbandName,
             centerId: masterData.centerId || prev.centerId,
             centreName: masterData.centreName || prev.centreName,
             loanAmount: masterData.loanAmount || prev.loanAmount,
@@ -426,20 +426,12 @@ export function AddEditModal({
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     
-    // Trigger auto-population based on form type
-    if ((field === "clientId" || field === "loanId") && (type === "life-insurance" || type === "hospicase")) {
+    // Trigger auto-population when loanId is entered for both Life Insurance and Hospicase
+    if (field === "loanId" && (type === "life-insurance" || type === "hospicase")) {
       const newFormData = { ...formData, [field]: value };
       
-      if (type === "life-insurance") {
-        // For Life Insurance: require both clientId and loanId
-        if (newFormData.clientId && newFormData.loanId && newFormData.clientId.trim() && newFormData.loanId.trim()) {
-          autoPopulateFromMasterSheet(newFormData.clientId.trim(), newFormData.loanId.trim());
-        }
-      } else if (type === "hospicase" && field === "loanId") {
-        // For Hospicase: trigger auto-population when loanId is entered
-        if (newFormData.loanId && newFormData.loanId.trim()) {
-          autoPopulateFromMasterSheet(undefined, newFormData.loanId.trim());
-        }
+      if (newFormData.loanId && newFormData.loanId.trim()) {
+        autoPopulateFromMasterSheet(undefined, newFormData.loanId.trim());
       }
     }
   };
