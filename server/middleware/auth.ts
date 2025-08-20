@@ -78,5 +78,5 @@ export const authorizeAnyPermission = (permissions: Permission[]) => {
 };
 
 export const generateToken = (userId: number): string => {
-  return jwt.sign({ userId }, JWT_SECRET, { expiresIn: "24h" });
+  return jwt.sign({ userId }, JWT_SECRET, { expiresIn: "7d" });
 };
