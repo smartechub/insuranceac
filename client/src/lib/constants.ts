@@ -12,6 +12,86 @@ export const POLICY_STATUSES = {
   CLAIMED: "claimed",
 } as const;
 
+// New Hospicase dropdown options
+export const HOSPICASE_INSURERS = [
+  { value: "acko", label: "Acko" },
+  { value: "digit", label: "Digit" },
+  { value: "acko_combi", label: "Acko Combi" },
+  { value: "aditya_birla", label: "Aditya Birla" },
+  { value: "digit_combi", label: "Digit Combi" },
+];
+
+export const INSURED_PERSON_OPTIONS = [
+  { value: "client", label: "Client" },
+  { value: "spouse", label: "Spouse" },
+];
+
+export const DPD_BUCKET_OPTIONS = [
+  { value: "1_to_30", label: "1 to 30 DPD" },
+  { value: "31_to_60", label: "31 to 60 DPD" },
+  { value: "61_to_90", label: "61 to 90 DPD" },
+  { value: "91_to_179", label: "91 to 179 DPD" },
+  { value: "180_plus", label: "180+" },
+];
+
+export const HOSPICASE_CLAIM_STATUSES = [
+  { value: "rejected", label: "Rejected" },
+  { value: "settled", label: "Settled" },
+  { value: "pending", label: "Pending" },
+];
+
+export const HOSPICASE_FINAL_REMARKS = [
+  { value: "bank_details", label: "Bank Details" },
+  { value: "bank_details_medical_document", label: "Bank details & Medical document / prolonged Certificate" },
+  { value: "claim_intimated_wrongly", label: "Claim Intimated Wrongly" },
+  { value: "customer_denied_document", label: "Customer denied to provide Document" },
+  { value: "kyc", label: "KYC" },
+  { value: "kyc_bank_details", label: "KYC & Bank Details" },
+  { value: "kyc_medical_document", label: "KYC / Medical document / Certificate" },
+  { value: "medical_document", label: "Medical document / prolonged Certificate" },
+  { value: "not_covered", label: "Not covered (Over age / Not hospicash / not in policy)" },
+  { value: "under_process", label: "Under Process" },
+];
+
+// New Life Insurance dropdown options
+export const LIFE_INSURANCE_INSURERS = [
+  { value: "acko", label: "Acko" },
+  { value: "digit", label: "Digit" },
+  { value: "premerica", label: "Premerica" },
+  { value: "hdfc", label: "HDFC" },
+  { value: "acko_combi", label: "Acko Combi" },
+];
+
+export const DECEASED_PERSON_OPTIONS = [
+  { value: "client", label: "Client" },
+  { value: "spouse", label: "Spouse" },
+];
+
+export const ICL_STATUS_OPTIONS = [
+  { value: "active", label: "Active" },
+  { value: "close", label: "Close" },
+];
+
+export const LIFE_INSURANCE_CLAIM_STATUSES = [
+  { value: "pending", label: "Pending" },
+  { value: "rejection", label: "Rejection" },
+  { value: "claim_settled", label: "Claim Settled" },
+];
+
+export const LIFE_INSURANCE_FINAL_REMARKS = [
+  { value: "all_documents", label: "All Documents" },
+  { value: "bank_details", label: "Bank details" },
+  { value: "bank_details_death_certificate", label: "Bank Details & Death Certificate" },
+  { value: "death_certificate", label: "Death Certificate" },
+  { value: "finalization", label: "Finalization" },
+  { value: "kyc", label: "KYC" },
+  { value: "kyc_bank_details", label: "KYC & Bank Details" },
+  { value: "kyc_death_certificate", label: "KYC & Death Certificate" },
+  { value: "legal_heir_certificate", label: "Legal Heir Certificate" },
+  { value: "not_covered_in_policy", label: "Not covered in policy" },
+  { value: "under_process", label: "Under Process" },
+];
+
 export const CLAIM_STATUSES = {
   PENDING: "pending",
   APPROVED: "approved",

@@ -1,0 +1,1340 @@
+import { useState, useEffect } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { 
+  STATES, 
+  BRANCHES, 
+  HOSPICASE_INSURERS, 
+  LIFE_INSURANCE_INSURERS, 
+  INSURED_PERSON_OPTIONS, 
+  DECEASED_PERSON_OPTIONS, 
+  DPD_BUCKET_OPTIONS, 
+  HOSPICASE_CLAIM_STATUSES, 
+  LIFE_INSURANCE_CLAIM_STATUSES, 
+  HOSPICASE_FINAL_REMARKS, 
+  LIFE_INSURANCE_FINAL_REMARKS, 
+  ICL_STATUS_OPTIONS 
+} from "@/lib/constants";
+import { getAuthState } from "@/lib/auth";
+
+interface AddEditModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSave: (data: any) => void;
+  data?: any;
+  type: "life-insurance" | "hospicase" | "user";
+  mode: "add" | "edit";
+}
+
+export function NewAddEditModal({ 
+  isOpen, 
+  onClose, 
+  onSave, 
+  data, 
+  type, 
+  mode 
+}: AddEditModalProps) {
+  const { toast } = useToast();
+  const [isAutoPopulating, setIsAutoPopulating] = useState(false);
+  
+  // Initialize form data with the exact fields specified in the document
+  const [formData, setFormData] = useState({
+    // Hospicase fields (in exact order from document)
+    docReceivedDate: "",
+    insurerName: "",
+    state: "",
+    branchName: "",
+    clientId: "",
+    loanId: "",
+    centreName: "",
+    clientName: "",
+    nameOfInsuredPerson: "",
+    insuredPerson: "",
+    spouseName: "",
+    dateOfAdmission: "",
+    dateOfDischarge: "",
+    daysAdmitted: "",
+    claimAmount: "",
+    loanDisbursementDate: "",
+    policyNo: "",
+    beneficiaryName: "",
+    dpdDays: "",
+    dpdBucket: "",
+    bankName: "",
+    bankAccountNo: "",
+    ifscCode: "",
+    claimSentDate: "",
+    claimStatus: "",
+    utrNo: "",
+    neftDate: "",
+    neftAmount: "",
+    requiredDocuments: "",
+    remark1: "",
+    finalRemarks: "",
+    teamsRemark: "",
+    loanStatus: "",
+    queryRaisedDate: "",
+    
+    // Life Insurance fields (in exact order from document)
+    // docReceivedDate: "", // shared with hospicase
+    // insurerName: "", // shared with hospicase
+    // state: "", // shared with hospicase
+    branch: "", // called "branch" in life insurance vs "branchName" in hospicase
+    // clientId: "", // shared with hospicase
+    // loanId: "", // shared with hospicase, but manual entry in life insurance
+    centerId: "",
+    insuranceLoanId: "",
+    // clientName: "", // shared with hospicase, but manual entry in life insurance
+    // spouseName: "", // shared with hospicase (renamed from husbandName)
+    // centreName: "", // shared with hospicase
+    deceasedPerson: "",
+    deceasedPersonName: "",
+    age: "",
+    dateOfDeath: "",
+    loanAmount: "",
+    loanName: "",
+    fundSource: "",
+    // loanDisbursementDate: "", // shared with hospicase
+    loanPurpose: "",
+    posAtTimeOfDeathLight: "",
+    clientInsuredAmount: "",
+    // claimAmount: "", // shared with hospicase
+    iclCreatedDate: "",
+    dpdDaysLife: "", // renamed from "days"
+    dpdBucketLife: "", // renamed from "bucket"
+    dateOfClaimSent: "", // renamed from "claimSentDate"
+    coi: "",
+    // beneficiaryName: "", // shared with hospicase
+    // bankName: "", // shared with hospicase
+    // bankAccountNo: "", // shared with hospicase
+    // ifscCode: "", // shared with hospicase
+    neftLight: "", // renamed from "neftDate"
+    iclStatus: "",
+    dateOfInsuranceLoanClosed: "", // renamed from "insuranceLoanClosedDate"
+    // claimStatus: "", // shared with hospicase, but different dropdown options
+    // remark1: "", // shared with hospicase
+    remark2: "",
+    // finalRemarks: "", // shared with hospicase, but different dropdown options
+    clientNeftDate: "",
+    // teamsRemark: "", // shared with hospicase
+    // loanStatus: "", // shared with hospicase
+    
+    // User fields
+    name: "",
+    email: "",
+    password: "",
+    role: "",
+    isActive: true,
+  });
+
+  // Auto-populate from Master Sheet
+  const autoPopulateFromMasterSheet = async (loanId: string) => {
+    if (!loanId || mode === "edit") return;
+    
+    setIsAutoPopulating(true);
+    try {
+      const { token } = getAuthState();
+      const response = await fetch(`/api/master-sheet/lookup?loanId=${encodeURIComponent(loanId)}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      if (response.ok) {
+        const masterData = await response.json();
+        
+        // Map state and branch values
+        const mapStateValue = (masterState: string): string => {
+          const stateMapping: { [key: string]: string } = {
+            'Gujarat': 'gujarat', 'Rajasthan': 'rajasthan', 'Haryana': 'haryana',
+            'Madhya Pradesh': 'madhya_pradesh', 'Himachal Pradesh': 'himachal_pradesh',
+            'Uttar Pradesh': 'uttar_pradesh', 'Odisha': 'odisha', 'Jharkhand': 'jharkhand',
+            'Uttarakhand': 'uttarakhand'
+          };
+          return stateMapping[masterState] || masterState.toLowerCase().replace(/ /g, '_');
+        };
+
+        const mapBranchValue = (masterBranch: string): string => {
+          const branchMapping: { [key: string]: string } = {
+            'Pali': 'pali', 'Dhandhuka': 'dhandhuka', 'Udaipurwati': 'udaipurwati',
+            'Bhinder': 'bhinder', 'Gandhinagar': 'gandhinagar', 'Limkheda': 'limkheda',
+            'Bharatpur': 'bharatpur', 'Chhindwara': 'chhindwara', 'Gwalior': 'gwalior',
+            'Moga': 'moga', 'Kangra': 'kangra', 'Ghaziabad': 'ghaziabad',
+            'Keonjhar': 'keonjhar', 'Lohardaga': 'lohardaga', 'Haridwar': 'haridwar'
+          };
+          return branchMapping[masterBranch] || masterBranch.toLowerCase().replace(/ /g, '_');
+        };
+        
+        // Auto-populate fields based on form type
+        if (type === "hospicase") {
+          setFormData(prev => ({
+            ...prev,
+            state: masterData.state ? mapStateValue(masterData.state) : prev.state,
+            branchName: masterData.branchName || prev.branchName,
+            clientId: masterData.clientId || prev.clientId,
+            loanId: masterData.loanId || prev.loanId,
+            centreName: masterData.centreName || prev.centreName,
+            clientName: masterData.clientName || prev.clientName,
+            spouseName: masterData.spouseName || prev.spouseName,
+            loanDisbursementDate: masterData.disbursedDate || prev.loanDisbursementDate,
+          }));
+        } else if (type === "life-insurance") {
+          setFormData(prev => ({
+            ...prev,
+            state: masterData.state ? mapStateValue(masterData.state) : prev.state,
+            branch: masterData.branchName ? mapBranchValue(masterData.branchName, masterData.state) : prev.branch,
+            clientId: masterData.clientId || prev.clientId,
+            centerId: masterData.centerId || prev.centerId,
+            centreName: masterData.centreName || prev.centreName,
+            age: masterData.clientAge?.toString() || prev.age,
+            loanAmount: masterData.loanAmount || prev.loanAmount,
+            loanName: masterData.loanName || prev.loanName,
+            fundSource: masterData.fundName || prev.fundSource,
+            loanDisbursementDate: masterData.disbursedDate || prev.loanDisbursementDate,
+            loanPurpose: masterData.loanPurpose || prev.loanPurpose,
+          }));
+        }
+        
+        toast({
+          title: "Auto-populated",
+          description: "Fields have been filled with data from Master Sheet.",
+        });
+      } else if (response.status === 404) {
+        toast({
+          title: "No data found",
+          description: "No matching Master Sheet entry found for this Loan ID.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Auto-population error:", error);
+      toast({
+        title: "Auto-population failed",
+        description: "Unable to fetch data from Master Sheet.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsAutoPopulating(false);
+    }
+  };
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    
+    // Trigger auto-population when loanId is entered
+    if (field === "loanId" && (type === "life-insurance" || type === "hospicase")) {
+      if (value && value.trim()) {
+        autoPopulateFromMasterSheet(value.trim());
+      }
+    }
+  };
+
+  const handleStateChange = (stateValue: string) => {
+    setFormData(prev => ({
+      ...prev,
+      state: stateValue,
+      branch: "", // Reset branch when state changes
+      branchName: "" // Reset branchName when state changes
+    }));
+  };
+
+  // Filter branches based on selected state
+  const filteredBranches = formData.state 
+    ? BRANCHES.filter(branch => branch.state === formData.state)
+    : BRANCHES;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Prepare data for submission based on type
+    const submitData = type === "hospicase" 
+      ? {
+          // Hospicase submission data with new field structure
+          docReceivedDate: formData.docReceivedDate || null,
+          insurerName: formData.insurerName || null,
+          state: formData.state || null,
+          branchName: formData.branchName || null,
+          clientId: formData.clientId || null,
+          loanId: formData.loanId || null,
+          centreName: formData.centreName || null,
+          clientName: formData.clientName || null,
+          nameOfInsuredPerson: formData.nameOfInsuredPerson || null,
+          insuredPerson: formData.insuredPerson || null,
+          spouseName: formData.spouseName || null,
+          dateOfAdmission: formData.dateOfAdmission || null,
+          dateOfDischarge: formData.dateOfDischarge || null,
+          daysAdmitted: formData.daysAdmitted ? parseInt(formData.daysAdmitted) : null,
+          claimAmount: formData.claimAmount ? parseFloat(formData.claimAmount) : null,
+          loanDisbursementDate: formData.loanDisbursementDate || null,
+          policyNo: formData.policyNo || null,
+          beneficiaryName: formData.beneficiaryName || null,
+          dpdDays: formData.dpdDays ? parseInt(formData.dpdDays) : null,
+          dpdBucket: formData.dpdBucket || null,
+          bankName: formData.bankName || null,
+          bankAccountNo: formData.bankAccountNo || null,
+          ifscCode: formData.ifscCode || null,
+          claimSentDate: formData.claimSentDate || null,
+          claimStatus: formData.claimStatus || "pending",
+          utrNo: formData.utrNo || null,
+          neftDate: formData.neftDate || null,
+          neftAmount: formData.neftAmount ? parseFloat(formData.neftAmount) : null,
+          requiredDocuments: formData.requiredDocuments || null,
+          remark1: formData.remark1 || null,
+          finalRemarks: formData.finalRemarks || null,
+          teamsRemark: formData.teamsRemark || null,
+          loanStatus: formData.loanStatus || null,
+          queryRaisedDate: formData.queryRaisedDate || null,
+        }
+      : type === "life-insurance"
+      ? {
+          // Life Insurance submission data with new field structure
+          docReceivedDate: formData.docReceivedDate || null,
+          insurerName: formData.insurerName || null,
+          state: formData.state || null,
+          branch: formData.branch || null,
+          clientId: formData.clientId || null,
+          loanId: formData.loanId || null,
+          centerId: formData.centerId || null,
+          insuranceLoanId: formData.insuranceLoanId || null,
+          clientName: formData.clientName || null,
+          spouseName: formData.spouseName || null,
+          centreName: formData.centreName || null,
+          deceasedPerson: formData.deceasedPerson || null,
+          deceasedPersonName: formData.deceasedPersonName || null,
+          age: formData.age ? parseInt(formData.age) : null,
+          dateOfDeath: formData.dateOfDeath || null,
+          loanAmount: formData.loanAmount ? parseFloat(formData.loanAmount) : null,
+          loanName: formData.loanName || null,
+          fundSource: formData.fundSource || null,
+          loanDisbursementDate: formData.loanDisbursementDate || null,
+          loanPurpose: formData.loanPurpose || null,
+          posAtTimeOfDeathLight: formData.posAtTimeOfDeathLight ? parseFloat(formData.posAtTimeOfDeathLight) : null,
+          clientInsuredAmount: formData.clientInsuredAmount ? parseFloat(formData.clientInsuredAmount) : null,
+          claimAmount: formData.claimAmount ? parseFloat(formData.claimAmount) : null,
+          iclCreatedDate: formData.iclCreatedDate || null,
+          dpdDays: formData.dpdDaysLife ? parseInt(formData.dpdDaysLife) : null,
+          dpdBucket: formData.dpdBucketLife || null,
+          dateOfClaimSent: formData.dateOfClaimSent || null,
+          coi: formData.coi || null,
+          beneficiaryName: formData.beneficiaryName || null,
+          bankName: formData.bankName || null,
+          bankAccountNo: formData.bankAccountNo || null,
+          ifscCode: formData.ifscCode || null,
+          neftLight: formData.neftLight || null,
+          iclStatus: formData.iclStatus || null,
+          dateOfInsuranceLoanClosed: formData.dateOfInsuranceLoanClosed || null,
+          claimStatus: formData.claimStatus || "pending",
+          remark1: formData.remark1 || null,
+          remark2: formData.remark2 || null,
+          finalRemarks: formData.finalRemarks || null,
+          clientNeftDate: formData.clientNeftDate || null,
+          teamsRemark: formData.teamsRemark || null,
+          loanStatus: formData.loanStatus || null,
+        }
+      : {
+          // User submission data
+          name: formData.name,
+          email: formData.email,
+          role: formData.role,
+          isActive: formData.isActive,
+          ...(formData.password && { password: formData.password }),
+        };
+
+    onSave(submitData);
+  };
+
+  const title = mode === "add" 
+    ? `Add New ${type === "life-insurance" ? "Life Insurance Policy" : type === "hospicase" ? "Hospicase Claim" : "User"}`
+    : `Edit ${type === "life-insurance" ? "Policy" : type === "hospicase" ? "Claim" : "User"}`;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-6xl max-h-[85vh] overflow-hidden flex flex-col">
+        <DialogHeader className="flex-shrink-0">
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        
+        <div className="flex-1 overflow-y-auto px-1 pb-4">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="grid grid-cols-2 gap-4 p-2">
+              
+              {/* HOSPICASE FORM - Exact fields and sequence from document */}
+              {type === "hospicase" && (
+                <>
+                  {/* 1. Doc received date */}
+                  <div>
+                    <Label htmlFor="docReceivedDate">Doc received date</Label>
+                    <Input
+                      id="docReceivedDate"
+                      type="date"
+                      value={formData.docReceivedDate}
+                      onChange={(e) => handleInputChange("docReceivedDate", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 2. Insurer name */}
+                  <div>
+                    <Label htmlFor="insurerName">Insurer name</Label>
+                    <Select value={formData.insurerName} onValueChange={(value) => handleInputChange("insurerName", value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Insurer" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {HOSPICASE_INSURERS.map(insurer => (
+                          <SelectItem key={insurer.value} value={insurer.value}>{insurer.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* 3. State (Auto-filled) */}
+                  <div>
+                    <Label htmlFor="state">State (Auto-filled)</Label>
+                    <Select value={formData.state} onValueChange={handleStateChange} disabled={isAutoPopulating}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Auto-filled from Master" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {STATES.map(state => (
+                          <SelectItem key={state.value} value={state.value}>{state.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* 4. Branch Name (Auto-filled) */}
+                  <div>
+                    <Label htmlFor="branchName">Branch Name (Auto-filled)</Label>
+                    <Input
+                      id="branchName"
+                      value={formData.branchName}
+                      onChange={(e) => handleInputChange("branchName", e.target.value)}
+                      disabled={isAutoPopulating}
+                      placeholder="Auto-filled from Master"
+                    />
+                  </div>
+                  
+                  {/* 5. Client ID (Auto-filled) */}
+                  <div>
+                    <Label htmlFor="clientId">Client ID (Auto-filled)</Label>
+                    <Input
+                      id="clientId"
+                      value={formData.clientId}
+                      onChange={(e) => handleInputChange("clientId", e.target.value)}
+                      disabled={isAutoPopulating}
+                      placeholder="Auto-filled from Master"
+                    />
+                  </div>
+                  
+                  {/* 6. Loan ID (Auto-filled) */}
+                  <div>
+                    <Label htmlFor="loanId">
+                      Loan ID (Auto-filled)
+                      {mode === "add" && (
+                        <span className="text-blue-500 text-xs ml-2">
+                          (Enter to auto-fill fields)
+                        </span>
+                      )}
+                    </Label>
+                    <Input
+                      id="loanId"
+                      value={formData.loanId}
+                      onChange={(e) => handleInputChange("loanId", e.target.value)}
+                      disabled={isAutoPopulating}
+                    />
+                  </div>
+                  
+                  {/* 7. Centre Name (Auto-filled) */}
+                  <div>
+                    <Label htmlFor="centreName">Centre Name (Auto-filled)</Label>
+                    <Input
+                      id="centreName"
+                      value={formData.centreName}
+                      onChange={(e) => handleInputChange("centreName", e.target.value)}
+                      disabled={isAutoPopulating}
+                      placeholder="Auto-filled from Master"
+                    />
+                  </div>
+                  
+                  {/* 8. Client Name (Auto-filled) */}
+                  <div>
+                    <Label htmlFor="clientName">Client Name (Auto-filled)</Label>
+                    <Input
+                      id="clientName"
+                      value={formData.clientName}
+                      onChange={(e) => handleInputChange("clientName", e.target.value)}
+                      disabled={isAutoPopulating}
+                      placeholder="Auto-filled from Master"
+                    />
+                  </div>
+                  
+                  {/* 9. Name of Insured Person */}
+                  <div>
+                    <Label htmlFor="nameOfInsuredPerson">Name of Insured Person</Label>
+                    <Input
+                      id="nameOfInsuredPerson"
+                      value={formData.nameOfInsuredPerson}
+                      onChange={(e) => handleInputChange("nameOfInsuredPerson", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 10. Insured Person */}
+                  <div>
+                    <Label htmlFor="insuredPerson">Insured Person</Label>
+                    <Select value={formData.insuredPerson} onValueChange={(value) => handleInputChange("insuredPerson", value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Person" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {INSURED_PERSON_OPTIONS.map(option => (
+                          <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* 11. Spouse Name */}
+                  <div>
+                    <Label htmlFor="spouseName">Spouse Name</Label>
+                    <Input
+                      id="spouseName"
+                      value={formData.spouseName}
+                      onChange={(e) => handleInputChange("spouseName", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 12. Date of Admission */}
+                  <div>
+                    <Label htmlFor="dateOfAdmission">Date of Admission</Label>
+                    <Input
+                      id="dateOfAdmission"
+                      type="date"
+                      value={formData.dateOfAdmission}
+                      onChange={(e) => handleInputChange("dateOfAdmission", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 13. Date of Discharge */}
+                  <div>
+                    <Label htmlFor="dateOfDischarge">Date of Discharge</Label>
+                    <Input
+                      id="dateOfDischarge"
+                      type="date"
+                      value={formData.dateOfDischarge}
+                      onChange={(e) => handleInputChange("dateOfDischarge", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 14. Days (Admitted) */}
+                  <div>
+                    <Label htmlFor="daysAdmitted">Days (Admitted)</Label>
+                    <Input
+                      id="daysAdmitted"
+                      type="number"
+                      value={formData.daysAdmitted}
+                      onChange={(e) => handleInputChange("daysAdmitted", e.target.value)}
+                      placeholder="Calculated manually"
+                    />
+                  </div>
+                  
+                  {/* 15. Claim Amount */}
+                  <div>
+                    <Label htmlFor="claimAmount">Claim Amount</Label>
+                    <Input
+                      id="claimAmount"
+                      type="number"
+                      step="0.01"
+                      value={formData.claimAmount}
+                      onChange={(e) => handleInputChange("claimAmount", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 16. Loan Disbursement Date */}
+                  <div>
+                    <Label htmlFor="loanDisbursementDate">Loan Disbursement Date (Auto from Master)</Label>
+                    <Input
+                      id="loanDisbursementDate"
+                      type="date"
+                      value={formData.loanDisbursementDate}
+                      onChange={(e) => handleInputChange("loanDisbursementDate", e.target.value)}
+                      disabled={isAutoPopulating}
+                    />
+                  </div>
+                  
+                  {/* 17. Policy No. */}
+                  <div>
+                    <Label htmlFor="policyNo">Policy No.</Label>
+                    <Input
+                      id="policyNo"
+                      value={formData.policyNo}
+                      onChange={(e) => handleInputChange("policyNo", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 18. Beneficiary Name */}
+                  <div>
+                    <Label htmlFor="beneficiaryName">Beneficiary Name</Label>
+                    <Input
+                      id="beneficiaryName"
+                      value={formData.beneficiaryName}
+                      onChange={(e) => handleInputChange("beneficiaryName", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 19. DPD Days */}
+                  <div>
+                    <Label htmlFor="dpdDays">DPD Days</Label>
+                    <Input
+                      id="dpdDays"
+                      type="number"
+                      value={formData.dpdDays}
+                      onChange={(e) => handleInputChange("dpdDays", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 20. DPD Bucket */}
+                  <div>
+                    <Label htmlFor="dpdBucket">DPD Bucket</Label>
+                    <Select value={formData.dpdBucket} onValueChange={(value) => handleInputChange("dpdBucket", value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select DPD Bucket" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DPD_BUCKET_OPTIONS.map(option => (
+                          <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* 21. Bank Name */}
+                  <div>
+                    <Label htmlFor="bankName">Bank Name</Label>
+                    <Input
+                      id="bankName"
+                      value={formData.bankName}
+                      onChange={(e) => handleInputChange("bankName", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 22. Bank Account No. */}
+                  <div>
+                    <Label htmlFor="bankAccountNo">Bank Account No.</Label>
+                    <Input
+                      id="bankAccountNo"
+                      value={formData.bankAccountNo}
+                      onChange={(e) => handleInputChange("bankAccountNo", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 23. IFSC Code */}
+                  <div>
+                    <Label htmlFor="ifscCode">IFSC Code</Label>
+                    <Input
+                      id="ifscCode"
+                      value={formData.ifscCode}
+                      onChange={(e) => handleInputChange("ifscCode", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 24. Claim Sent Date */}
+                  <div>
+                    <Label htmlFor="claimSentDate">Claim Sent Date</Label>
+                    <Input
+                      id="claimSentDate"
+                      type="date"
+                      value={formData.claimSentDate}
+                      onChange={(e) => handleInputChange("claimSentDate", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 25. Claim Status */}
+                  <div>
+                    <Label htmlFor="claimStatus">Claim Status</Label>
+                    <Select value={formData.claimStatus} onValueChange={(value) => handleInputChange("claimStatus", value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {HOSPICASE_CLAIM_STATUSES.map(status => (
+                          <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* 26. UTR No. */}
+                  <div>
+                    <Label htmlFor="utrNo">UTR No.</Label>
+                    <Input
+                      id="utrNo"
+                      value={formData.utrNo}
+                      onChange={(e) => handleInputChange("utrNo", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 27. NEFT Date */}
+                  <div>
+                    <Label htmlFor="neftDate">NEFT Date</Label>
+                    <Input
+                      id="neftDate"
+                      type="date"
+                      value={formData.neftDate}
+                      onChange={(e) => handleInputChange("neftDate", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 28. NEFT Amount */}
+                  <div>
+                    <Label htmlFor="neftAmount">NEFT Amount</Label>
+                    <Input
+                      id="neftAmount"
+                      type="number"
+                      step="0.01"
+                      value={formData.neftAmount}
+                      onChange={(e) => handleInputChange("neftAmount", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 29. Required Documents */}
+                  <div className="col-span-2">
+                    <Label htmlFor="requiredDocuments">Required Documents</Label>
+                    <Textarea
+                      id="requiredDocuments"
+                      value={formData.requiredDocuments}
+                      onChange={(e) => handleInputChange("requiredDocuments", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 30. Remark 1 */}
+                  <div className="col-span-2">
+                    <Label htmlFor="remark1">Remark 1</Label>
+                    <Textarea
+                      id="remark1"
+                      value={formData.remark1}
+                      onChange={(e) => handleInputChange("remark1", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 31. Final Remarks */}
+                  <div>
+                    <Label htmlFor="finalRemarks">Final Remarks</Label>
+                    <Select value={formData.finalRemarks} onValueChange={(value) => handleInputChange("finalRemarks", value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Final Remarks" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {HOSPICASE_FINAL_REMARKS.map(remark => (
+                          <SelectItem key={remark.value} value={remark.value}>{remark.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* 32. Team's Remark */}
+                  <div>
+                    <Label htmlFor="teamsRemark">Team's Remark</Label>
+                    <Textarea
+                      id="teamsRemark"
+                      value={formData.teamsRemark}
+                      onChange={(e) => handleInputChange("teamsRemark", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 33. Loan Status */}
+                  <div>
+                    <Label htmlFor="loanStatus">Loan Status</Label>
+                    <Input
+                      id="loanStatus"
+                      value={formData.loanStatus}
+                      onChange={(e) => handleInputChange("loanStatus", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 34. Query raised date */}
+                  <div>
+                    <Label htmlFor="queryRaisedDate">Query raised date</Label>
+                    <Input
+                      id="queryRaisedDate"
+                      type="date"
+                      value={formData.queryRaisedDate}
+                      onChange={(e) => handleInputChange("queryRaisedDate", e.target.value)}
+                    />
+                  </div>
+                </>
+              )}
+              
+              {/* LIFE INSURANCE FORM - Exact fields and sequence from document */}
+              {type === "life-insurance" && (
+                <>
+                  {/* 1. Doc received date */}
+                  <div>
+                    <Label htmlFor="docReceivedDate">Doc received date</Label>
+                    <Input
+                      id="docReceivedDate"
+                      type="date"
+                      value={formData.docReceivedDate}
+                      onChange={(e) => handleInputChange("docReceivedDate", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 2. Insurer name */}
+                  <div>
+                    <Label htmlFor="insurerName">Insurer name</Label>
+                    <Select value={formData.insurerName} onValueChange={(value) => handleInputChange("insurerName", value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Insurer" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {LIFE_INSURANCE_INSURERS.map(insurer => (
+                          <SelectItem key={insurer.value} value={insurer.value}>{insurer.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* 3. State (Auto from Master) */}
+                  <div>
+                    <Label htmlFor="state">State (Auto from Master)</Label>
+                    <Select value={formData.state} onValueChange={handleStateChange} disabled={isAutoPopulating}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Auto from Master" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {STATES.map(state => (
+                          <SelectItem key={state.value} value={state.value}>{state.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* 4. Branch (Auto from Master) */}
+                  <div>
+                    <Label htmlFor="branch">Branch (Auto from Master)</Label>
+                    <Select value={formData.branch} onValueChange={(value) => handleInputChange("branch", value)} disabled={isAutoPopulating}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Auto from Master" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {filteredBranches.map(branch => (
+                          <SelectItem key={branch.value} value={branch.value}>{branch.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* 5. Client ID (Auto from Master) */}
+                  <div>
+                    <Label htmlFor="clientId">Client ID (Auto from Master)</Label>
+                    <Input
+                      id="clientId"
+                      value={formData.clientId}
+                      onChange={(e) => handleInputChange("clientId", e.target.value)}
+                      disabled={isAutoPopulating}
+                      placeholder="Auto from Master"
+                    />
+                  </div>
+                  
+                  {/* 6. Loan ID (Manual entry) */}
+                  <div>
+                    <Label htmlFor="loanId">
+                      Loan ID
+                      {mode === "add" && (
+                        <span className="text-blue-500 text-xs ml-2">
+                          (Enter to auto-fill fields)
+                        </span>
+                      )}
+                    </Label>
+                    <Input
+                      id="loanId"
+                      value={formData.loanId}
+                      onChange={(e) => handleInputChange("loanId", e.target.value)}
+                      disabled={isAutoPopulating}
+                    />
+                  </div>
+                  
+                  {/* 7. Centre ID (Auto from Master) */}
+                  <div>
+                    <Label htmlFor="centerId">Centre ID (Auto from Master)</Label>
+                    <Input
+                      id="centerId"
+                      value={formData.centerId}
+                      onChange={(e) => handleInputChange("centerId", e.target.value)}
+                      disabled={isAutoPopulating}
+                      placeholder="Auto from Master"
+                    />
+                  </div>
+                  
+                  {/* 8. Insurance Loan ID */}
+                  <div>
+                    <Label htmlFor="insuranceLoanId">Insurance Loan ID</Label>
+                    <Input
+                      id="insuranceLoanId"
+                      value={formData.insuranceLoanId}
+                      onChange={(e) => handleInputChange("insuranceLoanId", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 9. Client Name */}
+                  <div>
+                    <Label htmlFor="clientName">Client Name</Label>
+                    <Input
+                      id="clientName"
+                      value={formData.clientName}
+                      onChange={(e) => handleInputChange("clientName", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 10. Spouse Name (renamed from Husband Name) */}
+                  <div>
+                    <Label htmlFor="spouseName">Spouse Name</Label>
+                    <Input
+                      id="spouseName"
+                      value={formData.spouseName}
+                      onChange={(e) => handleInputChange("spouseName", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 11. Centre Name (Auto from Master) */}
+                  <div>
+                    <Label htmlFor="centreName">Centre Name (Auto from Master)</Label>
+                    <Input
+                      id="centreName"
+                      value={formData.centreName}
+                      onChange={(e) => handleInputChange("centreName", e.target.value)}
+                      disabled={isAutoPopulating}
+                      placeholder="Auto from Master"
+                    />
+                  </div>
+                  
+                  {/* 12. Deceased Person */}
+                  <div>
+                    <Label htmlFor="deceasedPerson">Deceased Person</Label>
+                    <Select value={formData.deceasedPerson} onValueChange={(value) => handleInputChange("deceasedPerson", value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Person" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DECEASED_PERSON_OPTIONS.map(option => (
+                          <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* 13. Deceased Person Name */}
+                  <div>
+                    <Label htmlFor="deceasedPersonName">Deceased Person Name</Label>
+                    <Input
+                      id="deceasedPersonName"
+                      value={formData.deceasedPersonName}
+                      onChange={(e) => handleInputChange("deceasedPersonName", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 14. Age (Auto from Master) */}
+                  <div>
+                    <Label htmlFor="age">Age (Auto from Master)</Label>
+                    <Input
+                      id="age"
+                      type="number"
+                      value={formData.age}
+                      onChange={(e) => handleInputChange("age", e.target.value)}
+                      disabled={isAutoPopulating}
+                      placeholder="Auto from Master"
+                    />
+                  </div>
+                  
+                  {/* 15. Date of Death */}
+                  <div>
+                    <Label htmlFor="dateOfDeath">Date of Death</Label>
+                    <Input
+                      id="dateOfDeath"
+                      type="date"
+                      value={formData.dateOfDeath}
+                      onChange={(e) => handleInputChange("dateOfDeath", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 16. Loan Amount (Auto from Master) */}
+                  <div>
+                    <Label htmlFor="loanAmount">Loan Amount (Auto from Master)</Label>
+                    <Input
+                      id="loanAmount"
+                      type="number"
+                      step="0.01"
+                      value={formData.loanAmount}
+                      onChange={(e) => handleInputChange("loanAmount", e.target.value)}
+                      disabled={isAutoPopulating}
+                      placeholder="Auto from Master"
+                    />
+                  </div>
+                  
+                  {/* 17. Loan Name (Auto from Master) */}
+                  <div>
+                    <Label htmlFor="loanName">Loan Name (Auto from Master)</Label>
+                    <Input
+                      id="loanName"
+                      value={formData.loanName}
+                      onChange={(e) => handleInputChange("loanName", e.target.value)}
+                      disabled={isAutoPopulating}
+                      placeholder="Auto from Master"
+                    />
+                  </div>
+                  
+                  {/* 18. Fund Source (Auto from Master) */}
+                  <div>
+                    <Label htmlFor="fundSource">Fund Source (Auto from Master)</Label>
+                    <Input
+                      id="fundSource"
+                      value={formData.fundSource}
+                      onChange={(e) => handleInputChange("fundSource", e.target.value)}
+                      disabled={isAutoPopulating}
+                      placeholder="Auto from Master"
+                    />
+                  </div>
+                  
+                  {/* 19. Loan Disbursement Date (Auto from Master) */}
+                  <div>
+                    <Label htmlFor="loanDisbursementDate">Loan Disbursement Date (Auto from Master)</Label>
+                    <Input
+                      id="loanDisbursementDate"
+                      type="date"
+                      value={formData.loanDisbursementDate}
+                      onChange={(e) => handleInputChange("loanDisbursementDate", e.target.value)}
+                      disabled={isAutoPopulating}
+                    />
+                  </div>
+                  
+                  {/* 20. Loan Purpose (Auto from Master) */}
+                  <div>
+                    <Label htmlFor="loanPurpose">Loan Purpose (Auto from Master)</Label>
+                    <Input
+                      id="loanPurpose"
+                      value={formData.loanPurpose}
+                      onChange={(e) => handleInputChange("loanPurpose", e.target.value)}
+                      disabled={isAutoPopulating}
+                      placeholder="Auto from Master"
+                    />
+                  </div>
+                  
+                  {/* 21. POS at the time of Death (Light) */}
+                  <div>
+                    <Label htmlFor="posAtTimeOfDeathLight">POS at the time of Death (Light)</Label>
+                    <Input
+                      id="posAtTimeOfDeathLight"
+                      type="number"
+                      step="0.01"
+                      value={formData.posAtTimeOfDeathLight}
+                      onChange={(e) => handleInputChange("posAtTimeOfDeathLight", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 22. Client Insured Amount */}
+                  <div>
+                    <Label htmlFor="clientInsuredAmount">Client Insured Amount</Label>
+                    <Input
+                      id="clientInsuredAmount"
+                      type="number"
+                      step="0.01"
+                      value={formData.clientInsuredAmount}
+                      onChange={(e) => handleInputChange("clientInsuredAmount", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 23. Claim Amount */}
+                  <div>
+                    <Label htmlFor="claimAmount">Claim Amount</Label>
+                    <Input
+                      id="claimAmount"
+                      type="number"
+                      step="0.01"
+                      value={formData.claimAmount}
+                      onChange={(e) => handleInputChange("claimAmount", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 24. ICL Created Date */}
+                  <div>
+                    <Label htmlFor="iclCreatedDate">ICL Created Date</Label>
+                    <Input
+                      id="iclCreatedDate"
+                      type="date"
+                      value={formData.iclCreatedDate}
+                      onChange={(e) => handleInputChange("iclCreatedDate", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 25. DPD (Days) - Auto capture */}
+                  <div>
+                    <Label htmlFor="dpdDaysLife">DPD (Days) - Auto capture</Label>
+                    <Input
+                      id="dpdDaysLife"
+                      type="number"
+                      value={formData.dpdDaysLife}
+                      onChange={(e) => handleInputChange("dpdDaysLife", e.target.value)}
+                      placeholder="Auto capture"
+                    />
+                  </div>
+                  
+                  {/* 26. DPD (Bucket) - Auto capture */}
+                  <div>
+                    <Label htmlFor="dpdBucketLife">DPD (Bucket) - Auto capture</Label>
+                    <Input
+                      id="dpdBucketLife"
+                      value={formData.dpdBucketLife}
+                      onChange={(e) => handleInputChange("dpdBucketLife", e.target.value)}
+                      placeholder="Auto capture"
+                    />
+                  </div>
+                  
+                  {/* 27. Date of Claim Sent */}
+                  <div>
+                    <Label htmlFor="dateOfClaimSent">Date of Claim Sent</Label>
+                    <Input
+                      id="dateOfClaimSent"
+                      type="date"
+                      value={formData.dateOfClaimSent}
+                      onChange={(e) => handleInputChange("dateOfClaimSent", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 28. COI */}
+                  <div>
+                    <Label htmlFor="coi">COI</Label>
+                    <Input
+                      id="coi"
+                      value={formData.coi}
+                      onChange={(e) => handleInputChange("coi", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 29. Beneficiary Name */}
+                  <div>
+                    <Label htmlFor="beneficiaryName">Beneficiary Name</Label>
+                    <Input
+                      id="beneficiaryName"
+                      value={formData.beneficiaryName}
+                      onChange={(e) => handleInputChange("beneficiaryName", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 30. Bank Name */}
+                  <div>
+                    <Label htmlFor="bankName">Bank Name</Label>
+                    <Input
+                      id="bankName"
+                      value={formData.bankName}
+                      onChange={(e) => handleInputChange("bankName", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 31. Bank Account No */}
+                  <div>
+                    <Label htmlFor="bankAccountNo">Bank Account No</Label>
+                    <Input
+                      id="bankAccountNo"
+                      value={formData.bankAccountNo}
+                      onChange={(e) => handleInputChange("bankAccountNo", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 32. IFSC Code */}
+                  <div>
+                    <Label htmlFor="ifscCode">IFSC Code</Label>
+                    <Input
+                      id="ifscCode"
+                      value={formData.ifscCode}
+                      onChange={(e) => handleInputChange("ifscCode", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 33. NEFT (Light) */}
+                  <div>
+                    <Label htmlFor="neftLight">NEFT (Light)</Label>
+                    <Input
+                      id="neftLight"
+                      type="date"
+                      value={formData.neftLight}
+                      onChange={(e) => handleInputChange("neftLight", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 34. ICL Status */}
+                  <div>
+                    <Label htmlFor="iclStatus">ICL Status</Label>
+                    <Select value={formData.iclStatus} onValueChange={(value) => handleInputChange("iclStatus", value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {ICL_STATUS_OPTIONS.map(status => (
+                          <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* 35. Date of Insurance Loan Closed */}
+                  <div>
+                    <Label htmlFor="dateOfInsuranceLoanClosed">Date of Insurance Loan Closed</Label>
+                    <Input
+                      id="dateOfInsuranceLoanClosed"
+                      type="date"
+                      value={formData.dateOfInsuranceLoanClosed}
+                      onChange={(e) => handleInputChange("dateOfInsuranceLoanClosed", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 36. Claim Status */}
+                  <div>
+                    <Label htmlFor="claimStatus">Claim Status</Label>
+                    <Select value={formData.claimStatus} onValueChange={(value) => handleInputChange("claimStatus", value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {LIFE_INSURANCE_CLAIM_STATUSES.map(status => (
+                          <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* 37. Remark 1 */}
+                  <div className="col-span-2">
+                    <Label htmlFor="remark1">Remark 1</Label>
+                    <Textarea
+                      id="remark1"
+                      value={formData.remark1}
+                      onChange={(e) => handleInputChange("remark1", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 38. Remark 2 */}
+                  <div className="col-span-2">
+                    <Label htmlFor="remark2">Remark 2</Label>
+                    <Textarea
+                      id="remark2"
+                      value={formData.remark2}
+                      onChange={(e) => handleInputChange("remark2", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 39. Final Remarks */}
+                  <div>
+                    <Label htmlFor="finalRemarks">Final Remarks</Label>
+                    <Select value={formData.finalRemarks} onValueChange={(value) => handleInputChange("finalRemarks", value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Final Remarks" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {LIFE_INSURANCE_FINAL_REMARKS.map(remark => (
+                          <SelectItem key={remark.value} value={remark.value}>{remark.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* 40. Client NEFT Date (placed below NEFT date) */}
+                  <div>
+                    <Label htmlFor="clientNeftDate">Client NEFT Date</Label>
+                    <Input
+                      id="clientNeftDate"
+                      type="date"
+                      value={formData.clientNeftDate}
+                      onChange={(e) => handleInputChange("clientNeftDate", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 41. Team's Remark */}
+                  <div>
+                    <Label htmlFor="teamsRemark">Team's Remark</Label>
+                    <Textarea
+                      id="teamsRemark"
+                      value={formData.teamsRemark}
+                      onChange={(e) => handleInputChange("teamsRemark", e.target.value)}
+                    />
+                  </div>
+                  
+                  {/* 42. Loan Status */}
+                  <div>
+                    <Label htmlFor="loanStatus">Loan Status</Label>
+                    <Input
+                      id="loanStatus"
+                      value={formData.loanStatus}
+                      onChange={(e) => handleInputChange("loanStatus", e.target.value)}
+                    />
+                  </div>
+                </>
+              )}
+              
+              {/* USER FORM - Unchanged */}
+              {type === "user" && (
+                <>
+                  <div>
+                    <Label htmlFor="name">Name</Label>
+                    <Input
+                      id="name"
+                      value={formData.name}
+                      onChange={(e) => handleInputChange("name", e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => handleInputChange("email", e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="role">Role</Label>
+                    <Select value={formData.role} onValueChange={(value) => handleInputChange("role", value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Role" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="admin">Admin</SelectItem>
+                        <SelectItem value="editor">Editor</SelectItem>
+                        <SelectItem value="viewer">Viewer</SelectItem>
+                        <SelectItem value="auditor">Auditor</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="password">{mode === "add" ? "Password" : "New Password (leave blank to keep current)"}</Label>
+                    <Input
+                      id="password"
+                      type="password"
+                      value={formData.password}
+                      onChange={(e) => handleInputChange("password", e.target.value)}
+                      required={mode === "add"}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+            
+            <DialogFooter className="flex-shrink-0">
+              <Button type="button" variant="outline" onClick={onClose}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={isAutoPopulating}>
+                {mode === "add" ? "Add" : "Update"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Sidebar } from "@/components/layout/sidebar";
 import { DataTable } from "@/components/shared/data-table";
 import { StatsCard } from "@/components/shared/stats-card";
-import { AddEditModal } from "@/components/modals/add-edit-modal";
+import { NewAddEditModal as AddEditModal } from "@/components/modals/new-add-edit-modal";
 import { ImportModal } from "@/components/modals/import-modal";
 import { DeleteModal } from "@/components/modals/delete-modal";
 import { ViewModal } from "@/components/modals/view-modal";
