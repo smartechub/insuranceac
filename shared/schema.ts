@@ -212,6 +212,15 @@ export const insertHospicaseSchema = createInsertSchema(hospicaseClaims).omit({
   dateOfDischarge: z.coerce.date().optional().nullable(),
   policyStartDate: z.coerce.date().optional().nullable(),
   neftDate: z.coerce.date().optional().nullable(),
+  // Handle numeric fields that might come from forms
+  claimAmount: z.coerce.string().optional().nullable(),
+  days: z.coerce.number().optional().nullable(),
+  daysHospitalized: z.coerce.number().optional().nullable(),
+  neftAmount: z.coerce.number().optional().nullable(),
+  moJustifiedDays: z.coerce.number().optional().nullable(),
+  // Handle ID fields as strings
+  clientId: z.coerce.string().optional().nullable(),
+  loanId: z.coerce.string().optional().nullable(),
 }).partial();
 
 export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({

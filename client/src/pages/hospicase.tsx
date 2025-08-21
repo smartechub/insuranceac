@@ -264,12 +264,17 @@ export default function Hospicase() {
 
   const handleExport = async () => {
     try {
+      const { token } = getAuthState();
       const searchParams = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => {
         if (value) searchParams.append(key, value);
       });
       
-      const response = await fetch(`/api/hospicase/export?${searchParams}`);
+      const response = await fetch(`/api/hospicase/export?${searchParams}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
       if (!response.ok) throw new Error("Export failed");
       
       const blob = await response.blob();

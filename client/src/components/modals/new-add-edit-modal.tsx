@@ -1023,15 +1023,15 @@ export function NewAddEditModal({
                     />
                   </div>
                   
-                  {/* 21. POS at the time of Death (Light) */}
+                  {/* 21. POS at the time of Death (Light) - Accepts alphanumeric */}
                   <div>
                     <Label htmlFor="posAtTimeOfDeathLight">POS at the time of Death (Light)</Label>
                     <Input
                       id="posAtTimeOfDeathLight"
-                      type="number"
-                      step="0.01"
+                      type="text"
                       value={formData.posAtTimeOfDeathLight}
                       onChange={(e) => handleInputChange("posAtTimeOfDeathLight", e.target.value)}
+                      placeholder="Enter alphanumeric value"
                     />
                   </div>
                   
@@ -1082,15 +1082,21 @@ export function NewAddEditModal({
                     />
                   </div>
                   
-                  {/* 26. DPD (Bucket) - Auto capture */}
+                  {/* 26. DPD (Bucket) - Dropdown */}
                   <div>
-                    <Label htmlFor="dpdBucketLife">DPD (Bucket) - Auto capture</Label>
-                    <Input
-                      id="dpdBucketLife"
-                      value={formData.dpdBucketLife}
-                      onChange={(e) => handleInputChange("dpdBucketLife", e.target.value)}
-                      placeholder="Auto capture"
-                    />
+                    <Label htmlFor="dpdBucketLife">DPD (Bucket)</Label>
+                    <Select value={formData.dpdBucketLife} onValueChange={(value) => handleInputChange("dpdBucketLife", value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select DPD Bucket" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DPD_BUCKET_OPTIONS.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                   
                   {/* 27. Date of Claim Sent */}
