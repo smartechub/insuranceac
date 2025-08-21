@@ -1185,6 +1185,162 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Working master sheet export with proper columns
+  app.get("/api/master-sheet-export", authenticate, async (req: AuthRequest, res) => {
+    try {
+      console.log("Master Sheet export...");
+      
+      const entries = await storage.getMasterSheetEntries({});
+      console.log(`Found ${entries.length} master sheet entries`);
+      
+      // Format data with proper Master Sheet column headers
+      const exportData = entries.map(entry => ({
+        'ID': entry.id,
+        'State': entry.state || '',
+        'Branch Name': entry.branchName || '',
+        'Client ID': entry.clientId || '',
+        'Loan ID': entry.loanId || '',
+        'Client Name': entry.clientName || '',
+        'Spouse Name': entry.spouseName || '',
+        'Center ID': entry.centerId || '',
+        'Centre Name': entry.centreName || '',
+        'Client Age': entry.clientAge || '',
+        'Date of Birth': entry.dateOfBirth || '',
+        'Loan Amount': entry.loanAmount || '',
+        'Loan Name': entry.loanName || '',
+        'Disbursed Date': entry.disbursedDate || '',
+        'Fund Name': entry.fundName || '',
+        'Loan Purpose': entry.loanPurpose || '',
+        'Created At': entry.createdAt ? new Date(entry.createdAt).toLocaleDateString() : ''
+      }));
+      
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Master Sheet");
+      
+      const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
+
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      res.setHeader("Content-Disposition", `attachment; filename="master-sheet-${new Date().toISOString().split('T')[0]}.xlsx"`);
+      res.send(buffer);
+    } catch (error) {
+      console.error("Master sheet export error:", error);
+      res.status(500).json({ message: "Export failed", error: error instanceof Error ? error.message : "Unknown error" });
+    }
+  });
+
+  // Working hospicase export with proper columns
+  app.get("/api/hospicase-export", authenticate, async (req: AuthRequest, res) => {
+    try {
+      console.log("Hospicase export...");
+      
+      const claims = await storage.getHospicaseClaims({});
+      console.log(`Found ${claims.length} hospicase claims`);
+      
+      // Format data with proper Hospicase column headers
+      const exportData = claims.map(claim => ({
+        'ID': claim.id,
+        'Claim ID': claim.claimId || '',
+        'Name': claim.name || '',
+        'Insurer Name': claim.insurerName || '',
+        'State': claim.state || '',
+        'Branch': claim.branch || '',
+        'Client ID': claim.clientId || '',
+        'Loan ID': claim.loanId || '',
+        'Client Name': claim.clientName || '',
+        'Center Name': claim.centarName || '',
+        'Name of Insured Person': claim.nameOfInsuredPerson || '',
+        'Client Spouse': claim.clientSpouse || '',
+        'Spouse Name': claim.spouseName || '',
+        'Claim Amount': claim.claimAmount || '',
+        'Days': claim.days || '',
+        'Days Hospitalized': claim.daysHospitalized || '',
+        'Bucket': claim.bucket || '',
+        'Policy Number': claim.policyNumber || '',
+        'Claim Status': claim.claimStatus || '',
+        'Rec Date': claim.recDate ? new Date(claim.recDate).toLocaleDateString() : '',
+        'Date of Admission': claim.dateOfAdmission ? new Date(claim.dateOfAdmission).toLocaleDateString() : '',
+        'Date of Discharge': claim.dateOfDischarge ? new Date(claim.dateOfDischarge).toLocaleDateString() : '',
+        'Policy Start Date': claim.policyStartDate ? new Date(claim.policyStartDate).toLocaleDateString() : '',
+        'NEFT Date': claim.neftDate ? new Date(claim.neftDate).toLocaleDateString() : '',
+        'NEFT Amount': claim.neftAmount || '',
+        'Created At': claim.createdAt ? new Date(claim.createdAt).toLocaleDateString() : ''
+      }));
+      
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Hospicase Claims");
+      
+      const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
+
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      res.setHeader("Content-Disposition", `attachment; filename="hospicase-claims-${new Date().toISOString().split('T')[0]}.xlsx"`);
+      res.send(buffer);
+    } catch (error) {
+      console.error("Hospicase export error:", error);
+      res.status(500).json({ message: "Export failed", error: error instanceof Error ? error.message : "Unknown error" });
+    }
+  });
+
+  // Working life insurance export with proper columns
+  app.get("/api/life-insurance-export", authenticate, async (req: AuthRequest, res) => {
+    try {
+      console.log("Life Insurance export...");
+      
+      const policies = await storage.getLifeInsurancePolicies({});
+      console.log(`Found ${policies.length} life insurance policies`);
+      
+      // Format data with proper Life Insurance column headers
+      const exportData = policies.map(policy => ({
+        'ID': policy.id,
+        'Sr No': policy.srNo || '',
+        'Doc Received Date': policy.docReceivedDate || '',
+        'Insurer Name': policy.insurerName || '',
+        'Reco/Non-Reco': policy.recoNonReco || '',
+        'State': policy.state || '',
+        'Branch': policy.branch || '',
+        'Client ID': policy.clientId || '',
+        'Loan ID': policy.loanId || '',
+        'Client Name': policy.clientName || '',
+        'Husband Name': policy.husbandName || '',
+        'Centre Name': policy.centreName || '',
+        'Center ID': policy.centerId || '',
+        'Deceased Person': policy.deceasedPerson || '',
+        'Deceased Person Name': policy.deceasedPersonName || '',
+        'Age': policy.age || '',
+        'Death Date': policy.deathDate || '',
+        'Cause of Death': policy.causeOfDeath || '',
+        'Loan Amount': policy.loanAmount || '',
+        'POS at Time of Death': policy.posAtTimeOfDeath || '',
+        'Loan Name': policy.loanName || '',
+        'Client Insured Amount': policy.clientInsuredAmt || '',
+        'Claim Amount': policy.claimAmount || '',
+        'Claim Status': policy.claimStatus || '',
+        'Days': policy.days || '',
+        'ICL Created Date': policy.iclCreatedDate || '',
+        'Claim Sent Date': policy.claimSentDate || '',
+        'Cheque Sent Date': policy.chequeSentDate || '',
+        'NEFT Date': policy.neftDate || '',
+        'Insurance Loan Closed Date': policy.insuranceLoanClosedDate || '',
+        'Client NEFT Date': policy.clientNeftDate || '',
+        'Created At': policy.createdAt ? new Date(policy.createdAt).toLocaleDateString() : ''
+      }));
+      
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Life Insurance Policies");
+      
+      const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
+
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      res.setHeader("Content-Disposition", `attachment; filename="life-insurance-${new Date().toISOString().split('T')[0]}.xlsx"`);
+      res.send(buffer);
+    } catch (error) {
+      console.error("Life insurance export error:", error);
+      res.status(500).json({ message: "Export failed", error: error instanceof Error ? error.message : "Unknown error" });
+    }
+  });
+
   // Working Master Sheet Export (replicating test pattern)
   app.get("/api/master-sheet/export-working", authenticate, authorizePermission(PERMISSIONS.MASTER_SHEET_EXPORT), async (req: AuthRequest, res) => {
     try {
