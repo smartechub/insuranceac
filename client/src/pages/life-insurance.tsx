@@ -424,7 +424,7 @@ export default function LifeInsurance() {
                 onClick={() => setAddEditModal({ open: true, mode: "add" })}
               >
                 <Plus className="w-4 h-4 mr-2" />
-                Add New Policy
+                Add New Claim
               </Button>
             )}
           </div>

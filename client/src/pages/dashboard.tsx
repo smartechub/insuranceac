@@ -82,7 +82,7 @@ export default function Dashboard() {
         <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <StaggerItem>
             <AnimatedStatsCard
-              title="Total Life Insurance Policies"
+              title="Total Life Insurance"
               value={lifeInsuranceStats.total || 0}
               icon={Heart}
               iconColor="text-blue-600"
