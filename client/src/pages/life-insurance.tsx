@@ -42,7 +42,8 @@ import {
   Download, 
   Search,
   RotateCcw,
-  DollarSign
+  DollarSign,
+  Menu
 } from "lucide-react";
 
 export default function LifeInsurance() {
@@ -387,10 +388,22 @@ export default function LifeInsurance() {
       <div className={`${isMobile ? "" : "ml-80"} p-6`}>
         <FadeIn>
           <div className="flex justify-between items-center mb-6">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Life Insurance</h1>
-            <p className="text-gray-600 mt-1">Manage and track life insurance</p>
-          </div>
+            <div className="flex items-center gap-4">
+              {isMobile && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSidebarOpen(true)}
+                  className="p-2"
+                >
+                  <Menu className="w-5 h-5" />
+                </Button>
+              )}
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Life Insurance</h1>
+                <p className="text-gray-600 mt-1 text-sm sm:text-base">Manage and track life insurance</p>
+              </div>
+            </div>
           <div className="flex gap-2">
             {canImport && (
               <Button

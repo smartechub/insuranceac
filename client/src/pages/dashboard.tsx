@@ -32,7 +32,8 @@ import {
   Plus,
   TrendingUp,
   TrendingDown,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Menu
 } from "lucide-react";
 
 export default function Dashboard() {
@@ -63,11 +64,23 @@ export default function Dashboard() {
     <div className="min-h-screen bg-gray-50">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       
-      <div className={`${isMobile ? "" : "ml-80"} p-6`}>
+      <div className={`${isMobile ? "" : "ml-80"} p-4 sm:p-6`}>
         <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-            <p className="text-gray-600 mt-1">Welcome back, Admin User</p>
+          <div className="flex items-center gap-4">
+            {isMobile && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setSidebarOpen(true)}
+                className="p-2"
+              >
+                <Menu className="w-5 h-5" />
+              </Button>
+            )}
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Dashboard</h1>
+              <p className="text-gray-600 mt-1 text-sm sm:text-base">Welcome back, Admin User</p>
+            </div>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={handleRefresh}>

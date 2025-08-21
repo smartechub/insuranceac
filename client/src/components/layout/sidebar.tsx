@@ -87,8 +87,19 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   }
 
   return (
-    <nav className="sidebar fixed top-0 left-0 h-full w-80 z-50">
-      <div className="p-6">
+    <>
+      {/* Mobile overlay */}
+      {isMobile && isOpen && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-50 z-40"
+          onClick={onClose}
+        />
+      )}
+      
+      <nav className={`sidebar fixed top-0 left-0 h-full w-80 z-50 transition-transform duration-300 ${
+        isMobile ? (isOpen ? 'translate-x-0' : '-translate-x-full') : 'translate-x-0'
+      }`}>
+        <div className="p-6">
         {/* Logo */}
         <div className="flex items-center gap-3 mb-8">
           <Shield className="w-6 h-6 text-white" />
@@ -130,5 +141,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         </div>
       </div>
     </nav>
+    </>
   );
 }

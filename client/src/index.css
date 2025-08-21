@@ -194,4 +194,30 @@
   .main-content {
     @apply ml-0 p-4;
   }
+  
+  /* Mobile-friendly tables */
+  .table-responsive {
+    @apply overflow-x-auto;
+  }
+  
+  /* Mobile-friendly buttons */
+  .action-buttons {
+    @apply flex gap-1;
+  }
+  
+  .action-buttons button {
+    @apply text-xs p-1;
+  }
+  
+  /* Mobile-friendly forms */
+  .modal-content {
+    @apply mx-4 max-w-none;
+  }
+  
+  /* Touch-friendly interactive elements */
+  button, 
+  a[role="button"],
+  .clickable {
+    @apply min-h-[44px] min-w-[44px];
+  }
 }

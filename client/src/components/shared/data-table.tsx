@@ -105,8 +105,8 @@ export function DataTable({
 
   return (
     <div className="table-container">
-      <div className="table-responsive">
-        <Table>
+      <div className="table-responsive overflow-x-auto">
+        <Table className="min-w-[800px]">
           <TableHeader>
             <TableRow>
               <TableHead className="w-12">
