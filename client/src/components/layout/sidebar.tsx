@@ -99,47 +99,49 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       <nav className={`sidebar fixed top-0 left-0 h-full w-80 z-50 transition-transform duration-300 ${
         isMobile ? (isOpen ? 'translate-x-0' : '-translate-x-full') : 'translate-x-0'
       }`}>
-        <div className="p-6">
-        {/* Logo */}
-        <div className="flex items-center gap-3 mb-8">
-          <Shield className="w-6 h-6 text-white" />
-          <h2 className="text-xl font-bold text-white">Insurance Tracker</h2>
-        </div>
+        <div className="h-full flex flex-col p-6">
+          {/* Logo */}
+          <div className="flex items-center gap-3 mb-8">
+            <Shield className="w-6 h-6 text-white" />
+            <h2 className="text-xl font-bold text-white">Insurance Tracker</h2>
+          </div>
 
-        {/* Navigation */}
-        <ul className="space-y-2">
-          {filteredNavItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = location === item.path;
-            
-            return (
-              <li key={item.path}>
-                <Link href={item.path}>
-                  <div 
-                    className={`sidebar-nav-link ${isActive ? "active" : ""}`}
-                    onClick={onClose}
-                  >
-                    <Icon className="w-5 h-5" />
-                    {item.label}
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+          {/* Navigation - Scrollable area */}
+          <div className="flex-1 overflow-y-auto">
+            <ul className="space-y-2">
+              {filteredNavItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = location === item.path;
+                
+                return (
+                  <li key={item.path}>
+                    <Link href={item.path}>
+                      <div 
+                        className={`sidebar-nav-link ${isActive ? "active" : ""}`}
+                        onClick={onClose}
+                      >
+                        <Icon className="w-5 h-5" />
+                        {item.label}
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
 
-        {/* Logout Button */}
-        <div className="mt-8">
-          <Button
-            variant="ghost"
-            className="w-full justify-start text-white/80 hover:text-white hover:bg-white/10"
-            onClick={handleLogout}
-          >
-            <LogOut className="w-5 h-5 mr-3" />
-            Logout
-          </Button>
+          {/* Logout Button - Always visible at bottom */}
+          <div className="mt-4 pt-4 border-t border-white/20">
+            <Button
+              variant="ghost"
+              className="w-full justify-start text-white/80 hover:text-white hover:bg-white/10"
+              onClick={handleLogout}
+            >
+              <LogOut className="w-5 h-5 mr-3" />
+              Logout
+            </Button>
+          </div>
         </div>
-      </div>
     </nav>
     </>
   );
