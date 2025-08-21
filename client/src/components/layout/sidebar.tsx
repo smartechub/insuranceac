@@ -78,11 +78,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     item => !item.permission || hasPermission(item.permission)
   );
 
-  // Show sidebar always on desktop, or when isOpen is true on mobile
-  const shouldShowSidebar = !isMobile || isOpen;
-  
   // Don't render sidebar if user is not available
-  if (!user || !shouldShowSidebar) {
+  if (!user) {
     return null;
   }
 
@@ -96,9 +93,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         />
       )}
       
-      <nav className={`sidebar fixed top-0 left-0 h-full w-80 z-50 transition-transform duration-300 ${
+      <nav className={`sidebar fixed top-0 left-0 h-full w-80 z-50 transition-transform duration-300 ease-in-out ${
         isMobile ? (isOpen ? 'translate-x-0' : '-translate-x-full') : 'translate-x-0'
-      }`}>
+      } ${isMobile && !isOpen ? 'pointer-events-none' : ''}`}>
         <div className="h-full flex flex-col">
           {/* Header section */}
           <div className="p-6 pb-4">

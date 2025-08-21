@@ -184,13 +184,9 @@
 /* Responsive design */
 @media (max-width: 768px) {
   .sidebar {
-    @apply fixed left-0 top-0 z-50 w-80 transform -translate-x-full transition-transform duration-300;
     height: 100vh;
     height: 100dvh; /* Dynamic viewport height for mobile browsers */
-  }
-  
-  .sidebar.show {
-    @apply translate-x-0;
+    @apply fixed left-0 top-0 z-50 w-80;
   }
   
   .main-content {
@@ -227,5 +223,10 @@
   .sidebar nav > div {
     min-height: 100vh;
     min-height: 100dvh;
+  }
+  
+  /* Hamburger menu styling */
+  .mobile-menu-btn {
+    @apply flex md:hidden;
   }
 }

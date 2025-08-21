@@ -435,9 +435,10 @@ export default function Hospicase() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setSidebarOpen(true)}
-                className="p-2"
+                className="p-2 mobile-menu-btn bg-white shadow-md hover:bg-gray-50 border"
+                aria-label="Open menu"
               >
-                <Menu className="w-5 h-5" />
+                <Menu className="w-5 h-5 text-gray-700" />
               </Button>
             )}
             <div>
