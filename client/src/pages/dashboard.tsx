@@ -56,8 +56,8 @@ export default function Dashboard() {
     });
   };
 
-  const lifeInsuranceStats = stats?.lifeInsurance || {};
-  const hospicaseStats = stats?.hospicase || {};
+  const lifeInsuranceStats = stats?.lifeInsurance || { total: 0, active: 0, pending: 0, expired: 0, claimed: 0 };
+  const hospicaseStats = stats?.hospicase || { total: 0, pending: 0, approved: 0, settled: 0, rejected: 0 };
 
   return (
     <div className="min-h-screen bg-gray-50">

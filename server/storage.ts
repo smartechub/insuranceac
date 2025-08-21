@@ -689,20 +689,20 @@ export class PostgreSQLStorage implements IStorage {
   async getLifeInsuranceStats(): Promise<{ total: number; active: number; pending: number; expired: number; claimed: number }> {
     const results = await this.db
       .select({
-        status: lifeInsurancePolicies.status,
+        claimStatus: lifeInsurancePolicies.claimStatus,
         count: count()
       })
       .from(lifeInsurancePolicies)
-      .groupBy(lifeInsurancePolicies.status);
+      .groupBy(lifeInsurancePolicies.claimStatus);
     
     const stats = { total: 0, active: 0, pending: 0, expired: 0, claimed: 0 };
     
     results.forEach((result: any) => {
       stats.total += result.count;
-      if (result.status === "active") stats.active = result.count;
-      if (result.status === "pending") stats.pending = result.count;
-      if (result.status === "expired") stats.expired = result.count;
-      if (result.status === "claimed") stats.claimed = result.count;
+      if (result.claimStatus === "active") stats.active = result.count;
+      if (result.claimStatus === "pending") stats.pending = result.count;
+      if (result.claimStatus === "expired") stats.expired = result.count;
+      if (result.claimStatus === "claimed") stats.claimed = result.count;
     });
     
     return stats;
@@ -842,20 +842,20 @@ export class PostgreSQLStorage implements IStorage {
   async getHospicaseStats(): Promise<{ total: number; pending: number; approved: number; settled: number; rejected: number }> {
     const results = await this.db
       .select({
-        status: hospicaseClaims.status,
+        claimStatus: hospicaseClaims.claimStatus,
         count: count()
       })
       .from(hospicaseClaims)
-      .groupBy(hospicaseClaims.status);
+      .groupBy(hospicaseClaims.claimStatus);
     
     const stats = { total: 0, pending: 0, approved: 0, settled: 0, rejected: 0 };
     
     results.forEach((result: any) => {
       stats.total += result.count;
-      if (result.status === "pending") stats.pending = result.count;
-      if (result.status === "approved") stats.approved = result.count;
-      if (result.status === "settled") stats.settled = result.count;
-      if (result.status === "rejected") stats.rejected = result.count;
+      if (result.claimStatus === "pending") stats.pending = result.count;
+      if (result.claimStatus === "approved") stats.approved = result.count;
+      if (result.claimStatus === "settled") stats.settled = result.count;
+      if (result.claimStatus === "rejected") stats.rejected = result.count;
     });
     
     return stats;
