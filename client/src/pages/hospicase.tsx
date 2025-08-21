@@ -275,6 +275,16 @@ export default function Hospicase() {
           'Authorization': `Bearer ${token}`,
         },
       });
+      
+      if (response.status === 401) {
+        toast({
+          title: "Authentication Required",
+          description: "Your session has expired. Please logout and login again.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
       if (!response.ok) throw new Error("Export failed");
       
       const blob = await response.blob();
