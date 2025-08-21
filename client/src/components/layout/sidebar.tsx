@@ -99,15 +99,18 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       <nav className={`sidebar fixed top-0 left-0 h-full w-80 z-50 transition-transform duration-300 ${
         isMobile ? (isOpen ? 'translate-x-0' : '-translate-x-full') : 'translate-x-0'
       }`}>
-        <div className="h-full flex flex-col p-6">
-          {/* Logo */}
-          <div className="flex items-center gap-3 mb-8">
-            <Shield className="w-6 h-6 text-white" />
-            <h2 className="text-xl font-bold text-white">Insurance Tracker</h2>
+        <div className="h-full flex flex-col">
+          {/* Header section */}
+          <div className="p-6 pb-4">
+            {/* Logo */}
+            <div className="flex items-center gap-3 mb-6">
+              <Shield className="w-6 h-6 text-white" />
+              <h2 className="text-xl font-bold text-white">Insurance Tracker</h2>
+            </div>
           </div>
 
           {/* Navigation - Scrollable area */}
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto px-6">
             <ul className="space-y-2">
               {filteredNavItems.map((item) => {
                 const Icon = item.icon;
@@ -131,7 +134,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           </div>
 
           {/* Logout Button - Always visible at bottom */}
-          <div className="mt-4 pt-4 border-t border-white/20">
+          <div className="p-6 pt-4 border-t border-white/20 bg-gradient-to-t from-black/10 to-transparent">
             <Button
               variant="ghost"
               className="w-full justify-start text-white/80 hover:text-white hover:bg-white/10"

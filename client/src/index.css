@@ -185,6 +185,8 @@
 @media (max-width: 768px) {
   .sidebar {
     @apply fixed left-0 top-0 z-50 w-80 transform -translate-x-full transition-transform duration-300;
+    height: 100vh;
+    height: 100dvh; /* Dynamic viewport height for mobile browsers */
   }
   
   .sidebar.show {
@@ -219,5 +221,11 @@
   a[role="button"],
   .clickable {
     @apply min-h-[44px] min-w-[44px];
+  }
+  
+  /* Ensure logout button is always visible */
+  .sidebar nav > div {
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 }
