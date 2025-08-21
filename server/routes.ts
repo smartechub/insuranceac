@@ -419,40 +419,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("Life Insurance export started...");
       
-      // Use direct database query like the working test export
-      const { db } = await import("./db");
-      const { lifeInsurancePolicies } = await import("@shared/schema");
-      
-      const policies = await db.select().from(lifeInsurancePolicies);
+      // Use EXACT same pattern as working test export
+      const policies = await storage.getLifeInsurancePolicies({});
       console.log(`Found ${policies.length} life insurance policies`);
       
-      // Create properly formatted Life Insurance data with correct headers
+      // Use same data mapping pattern as working test
       const exportData = policies.map(policy => ({
-        'ID': policy.id,
-        'Sr No': policy.srNo || '',
-        'Doc Received Date': policy.docReceivedDate ? new Date(policy.docReceivedDate).toLocaleDateString() : '',
-        'Insurer Name': policy.insurerName || '',
-        'State': policy.state || '',
-        'Branch': policy.branch || '',
-        'Client ID': policy.clientId || '',
-        'Loan ID': policy.loanId || '',
-        'Client Name': policy.clientName || '',
-        'Husband Name': policy.husbandName || '',
-        'Centre Name': policy.centreName || '',
-        'Deceased Person': policy.deceasedPerson || '',
-        'Deceased Person Name': policy.deceasedPersonName || '',
-        'Age': policy.age || '',
-        'Death Date': policy.deathDate ? new Date(policy.deathDate).toLocaleDateString() : '',
-        'Cause of Death': policy.causeOfDeath || '',
-        'Loan Amount': policy.loanAmount || '',
-        'Loan Name': policy.loanName || '',
-        'Claim Amount': policy.claimAmount || '',
-        'Claim Status': policy.claimStatus || '',
-        'Insured Sum': policy.insuredSum || '',
-        'Premium Amount': policy.premiumAmount || '',
-        'Policy Start Date': policy.policyStartDate ? new Date(policy.policyStartDate).toLocaleDateString() : '',
-        'Policy End Date': policy.policyEndDate ? new Date(policy.policyEndDate).toLocaleDateString() : '',
-        'Created At': policy.createdAt ? new Date(policy.createdAt).toLocaleDateString() : ''
+        id: policy.id,
+        srNo: policy.srNo,
+        docReceivedDate: policy.docReceivedDate,
+        insurerName: policy.insurerName,
+        state: policy.state,
+        branch: policy.branch,
+        clientId: policy.clientId,
+        loanId: policy.loanId,
+        clientName: policy.clientName,
+        husbandName: policy.husbandName,
+        centreName: policy.centreName,
+        deceasedPerson: policy.deceasedPerson,
+        deceasedPersonName: policy.deceasedPersonName,
+        age: policy.age,
+        deathDate: policy.deathDate,
+        causeOfDeath: policy.causeOfDeath,
+        loanAmount: policy.loanAmount,
+        loanName: policy.loanName,
+        claimAmount: policy.claimAmount,
+        claimStatus: policy.claimStatus,
+        createdAt: policy.createdAt
       }));
       
       const worksheet = XLSX.utils.json_to_sheet(exportData);
@@ -831,32 +824,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("Hospicase export started...");
       
-      // Use direct database query like the working test export
-      const { db } = await import("./db");
-      const { hospicaseClaims } = await import("@shared/schema");
-      
-      const claims = await db.select().from(hospicaseClaims);
+      // Use EXACT same pattern as working test export
+      const claims = await storage.getHospicaseClaims({});
       console.log(`Found ${claims.length} hospicase claims`);
       
-      // Create properly formatted Hospicase data with correct headers
+      // Use same data mapping pattern as working test
       const exportData = claims.map(claim => ({
-        'ID': claim.id,
-        'Claim ID': claim.claimId || '',
-        'Name': claim.name || '',
-        'State': claim.state || '',
-        'Branch': claim.branch || '',
-        'Insurer Name': claim.insurerName || '',
-        'Client ID': claim.clientId || '',
-        'Loan ID': claim.loanId || '',
-        'Client Name': claim.clientName || '',
-        'Center Name': claim.centarName || '',
-        'Claim Amount': claim.claimAmount || '',
-        'Hospital Name': claim.hospitalName || '',
-        'Disease Name': claim.diseaseName || '',
-        'Admission Date': claim.admissionDate ? new Date(claim.admissionDate).toLocaleDateString() : '',
-        'Discharge Date': claim.dischargeDate ? new Date(claim.dischargeDate).toLocaleDateString() : '',
-        'Total Hospital Bill': claim.totalHospitalBill || '',
-        'Created At': claim.createdAt ? new Date(claim.createdAt).toLocaleDateString() : ''
+        id: claim.id,
+        claimId: claim.claimId,
+        insurerName: claim.insurerName,
+        state: claim.state,
+        branch: claim.branch,
+        clientId: claim.clientId,
+        loanId: claim.loanId,
+        claimAmount: claim.claimAmount,
+        clientName: claim.clientName,
+        centarName: claim.centarName,
+        name: claim.name,
+        days: claim.days,
+        bucket: claim.bucket,
+        createdAt: claim.createdAt
       }));
       
       const worksheet = XLSX.utils.json_to_sheet(exportData);
@@ -1246,29 +1233,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("Master Sheet export started...");
       
-      // Use direct database query like the working test export
-      const { db } = await import("./db");
-      const { masterSheetEntries } = await import("@shared/schema");
-      
-      const entries = await db.select().from(masterSheetEntries);
+      // Use EXACT same pattern as working test export
+      const entries = await storage.getMasterSheetEntries({});
       console.log(`Found ${entries.length} master sheet entries`);
       
-      // Create properly formatted Master Sheet data with correct headers
+      // Use same data mapping as working test
       const exportData = entries.map(entry => ({
-        'ID': entry.id,
-        'State': entry.state || '',
-        'Branch Name': entry.branchName || '',
-        'Client ID': entry.clientId || '',
-        'Loan ID': entry.loanId || '',
-        'Client Name': entry.clientName || '',
-        'Center ID': entry.centerId || '',
-        'Centre Name': entry.centreName || '',
-        'Loan Amount': entry.loanAmount || '',
-        'Loan Name': entry.loanName || '',
-        'Fund Name': entry.fundName || '',
-        'Loan Purpose': entry.loanPurpose || '',
-        'Spouse Name': entry.spouseName || '',
-        'Created At': entry.createdAt ? new Date(entry.createdAt).toLocaleDateString() : ''
+        id: entry.id,
+        state: entry.state,
+        clientName: entry.clientName,
+        clientId: entry.clientId,
+        loanId: entry.loanId,
+        branchName: entry.branchName,
+        centerId: entry.centerId,
+        centreName: entry.centreName,
+        loanAmount: entry.loanAmount,
+        loanName: entry.loanName,
+        fundName: entry.fundName,
+        loanPurpose: entry.loanPurpose,
+        spouseName: entry.spouseName,
+        createdAt: entry.createdAt
       }));
       
       const worksheet = XLSX.utils.json_to_sheet(exportData);
@@ -1276,11 +1260,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       XLSX.utils.book_append_sheet(workbook, worksheet, "Master Sheet");
       
       const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
-      
+
       res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
       res.setHeader("Content-Disposition", `attachment; filename="master-sheet-${new Date().toISOString().split('T')[0]}.xlsx"`);
       res.send(buffer);
-      
     } catch (error) {
       console.error("Master Sheet export error:", error);
       res.status(500).json({ message: "Export failed", error: error instanceof Error ? error.message : "Unknown error" });
