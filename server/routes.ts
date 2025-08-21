@@ -438,7 +438,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.setHeader("Content-Disposition", `attachment; filename="life-insurance-${new Date().toISOString().split('T')[0]}.xlsx"`);
       res.send(buffer);
     } catch (error) {
-      res.status(500).json({ message: "Export failed" });
+      console.error("Life Insurance export error:", error);
+      res.status(500).json({ message: "Export failed", error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
 
@@ -1138,7 +1139,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.setHeader("Content-Disposition", `attachment; filename="master-sheet-${new Date().toISOString().split('T')[0]}.xlsx"`);
       res.send(buffer);
     } catch (error) {
-      res.status(500).json({ message: "Export failed" });
+      console.error("Master Sheet export error:", error);
+      res.status(500).json({ message: "Export failed", error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
 
@@ -1359,7 +1361,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.setHeader("Content-Disposition", `attachment; filename="audit-logs-${new Date().toISOString().split('T')[0]}.xlsx"`);
       res.send(buffer);
     } catch (error) {
-      res.status(500).json({ message: "Export failed" });
+      console.error("Audit logs export error:", error);
+      res.status(500).json({ message: "Export failed", error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
 

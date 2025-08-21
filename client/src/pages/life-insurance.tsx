@@ -259,12 +259,27 @@ export default function LifeInsurance() {
 
   const handleExport = async () => {
     try {
+      const { token } = getAuthState();
       const searchParams = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => {
         if (value) searchParams.append(key, value);
       });
       
-      const response = await fetch(`/api/life-insurance/export?${searchParams}`);
+      const response = await fetch(`/api/life-insurance/export?${searchParams}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      
+      if (response.status === 401) {
+        toast({
+          title: "Authentication Required",
+          description: "Your session has expired. Please logout and login again.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
       if (!response.ok) throw new Error("Export failed");
       
       const blob = await response.blob();
