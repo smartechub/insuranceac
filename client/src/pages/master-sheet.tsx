@@ -231,7 +231,7 @@ export default function MasterSheet() {
 
   const handleExport = async () => {
     try {
-      const response = await apiRequest("GET", "/api/test-export");
+      const response = await apiRequest("GET", "/api/master-sheet/export");
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");

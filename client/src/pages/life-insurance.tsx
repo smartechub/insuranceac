@@ -265,7 +265,7 @@ export default function LifeInsurance() {
         if (value) searchParams.append(key, value);
       });
       
-      const response = await fetch(`/api/test-export?${searchParams}`, {
+      const response = await fetch(`/api/life-insurance/export?${searchParams}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },

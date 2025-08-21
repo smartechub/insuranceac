@@ -270,7 +270,7 @@ export default function Hospicase() {
         if (value) searchParams.append(key, value);
       });
       
-      const response = await fetch(`/api/test-export?${searchParams}`, {
+      const response = await fetch(`/api/hospicase/export?${searchParams}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },

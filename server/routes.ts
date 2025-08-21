@@ -417,36 +417,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/life-insurance/export", authenticate, async (req: AuthRequest, res) => {
     try {
-      console.log("Life Insurance export - using direct database query...");
+      console.log("Life Insurance export started...");
       
-      // Use direct database query to bypass storage issues
+      // Use direct database query like the working test export
       const { db } = await import("./db");
       const { lifeInsurancePolicies } = await import("@shared/schema");
       
       const policies = await db.select().from(lifeInsurancePolicies);
       console.log(`Found ${policies.length} life insurance policies`);
       
-      // Create simple data for export
+      // Create properly formatted Life Insurance data with correct headers
       const exportData = policies.map(policy => ({
-        ID: policy.id,
-        'Sr No': policy.srNo,
-        'Doc Received Date': policy.docReceivedDate,
-        'Insurer Name': policy.insurerName,
-        State: policy.state,
-        Branch: policy.branch,
-        'Client ID': policy.clientId,
-        'Loan ID': policy.loanId,
-        'Client Name': policy.clientName,
-        'Husband Name': policy.husbandName,
-        'Centre Name': policy.centreName,
-        'Deceased Person': policy.deceasedPerson,
-        Age: policy.age,
-        'Death Date': policy.deathDate,
-        'Cause of Death': policy.causeOfDeath,
-        'Loan Amount': policy.loanAmount,
-        'Claim Amount': policy.claimAmount,
-        'Claim Status': policy.claimStatus,
-        'Created At': policy.createdAt
+        'ID': policy.id,
+        'Sr No': policy.srNo || '',
+        'Doc Received Date': policy.docReceivedDate ? new Date(policy.docReceivedDate).toLocaleDateString() : '',
+        'Insurer Name': policy.insurerName || '',
+        'State': policy.state || '',
+        'Branch': policy.branch || '',
+        'Client ID': policy.clientId || '',
+        'Loan ID': policy.loanId || '',
+        'Client Name': policy.clientName || '',
+        'Husband Name': policy.husbandName || '',
+        'Centre Name': policy.centreName || '',
+        'Deceased Person': policy.deceasedPerson || '',
+        'Deceased Person Name': policy.deceasedPersonName || '',
+        'Age': policy.age || '',
+        'Death Date': policy.deathDate ? new Date(policy.deathDate).toLocaleDateString() : '',
+        'Cause of Death': policy.causeOfDeath || '',
+        'Loan Amount': policy.loanAmount || '',
+        'Loan Name': policy.loanName || '',
+        'Claim Amount': policy.claimAmount || '',
+        'Claim Status': policy.claimStatus || '',
+        'Insured Sum': policy.insuredSum || '',
+        'Premium Amount': policy.premiumAmount || '',
+        'Policy Start Date': policy.policyStartDate ? new Date(policy.policyStartDate).toLocaleDateString() : '',
+        'Policy End Date': policy.policyEndDate ? new Date(policy.policyEndDate).toLocaleDateString() : '',
+        'Created At': policy.createdAt ? new Date(policy.createdAt).toLocaleDateString() : ''
       }));
       
       const worksheet = XLSX.utils.json_to_sheet(exportData);
@@ -823,28 +829,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/hospicase/export", authenticate, async (req: AuthRequest, res) => {
     try {
-      console.log("Hospicase export - using direct database query...");
+      console.log("Hospicase export started...");
       
-      // Use direct database query to bypass storage issues
+      // Use direct database query like the working test export
       const { db } = await import("./db");
       const { hospicaseClaims } = await import("@shared/schema");
       
       const claims = await db.select().from(hospicaseClaims);
       console.log(`Found ${claims.length} hospicase claims`);
       
-      // Create simple data for export
+      // Create properly formatted Hospicase data with correct headers
       const exportData = claims.map(claim => ({
-        ID: claim.id,
-        'Claim ID': claim.claimId,
-        'Insurer Name': claim.insurerName,
-        State: claim.state,
-        Branch: claim.branch,
-        'Client ID': claim.clientId,
-        'Loan ID': claim.loanId,
-        'Claim Amount': claim.claimAmount,
-        'Client Name': claim.clientName,
-        'Center Name': claim.centarName,
-        'Created At': claim.createdAt
+        'ID': claim.id,
+        'Claim ID': claim.claimId || '',
+        'Name': claim.name || '',
+        'State': claim.state || '',
+        'Branch': claim.branch || '',
+        'Insurer Name': claim.insurerName || '',
+        'Client ID': claim.clientId || '',
+        'Loan ID': claim.loanId || '',
+        'Client Name': claim.clientName || '',
+        'Center Name': claim.centarName || '',
+        'Claim Amount': claim.claimAmount || '',
+        'Hospital Name': claim.hospitalName || '',
+        'Disease Name': claim.diseaseName || '',
+        'Admission Date': claim.admissionDate ? new Date(claim.admissionDate).toLocaleDateString() : '',
+        'Discharge Date': claim.dischargeDate ? new Date(claim.dischargeDate).toLocaleDateString() : '',
+        'Total Hospital Bill': claim.totalHospitalBill || '',
+        'Created At': claim.createdAt ? new Date(claim.createdAt).toLocaleDateString() : ''
       }));
       
       const worksheet = XLSX.utils.json_to_sheet(exportData);
@@ -1230,16 +1242,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
-  // Functional export that works by redirecting to test endpoint
   app.get("/api/master-sheet/export", authenticate, async (req: AuthRequest, res) => {
     try {
-      console.log("Master Sheet export - redirecting to working test endpoint...");
+      console.log("Master Sheet export started...");
       
-      // Since test export works, redirect there temporarily
-      res.redirect(302, '/api/test-export');
+      // Use direct database query like the working test export
+      const { db } = await import("./db");
+      const { masterSheetEntries } = await import("@shared/schema");
+      
+      const entries = await db.select().from(masterSheetEntries);
+      console.log(`Found ${entries.length} master sheet entries`);
+      
+      // Create properly formatted Master Sheet data with correct headers
+      const exportData = entries.map(entry => ({
+        'ID': entry.id,
+        'State': entry.state || '',
+        'Branch Name': entry.branchName || '',
+        'Client ID': entry.clientId || '',
+        'Loan ID': entry.loanId || '',
+        'Client Name': entry.clientName || '',
+        'Center ID': entry.centerId || '',
+        'Centre Name': entry.centreName || '',
+        'Loan Amount': entry.loanAmount || '',
+        'Loan Name': entry.loanName || '',
+        'Fund Name': entry.fundName || '',
+        'Loan Purpose': entry.loanPurpose || '',
+        'Spouse Name': entry.spouseName || '',
+        'Created At': entry.createdAt ? new Date(entry.createdAt).toLocaleDateString() : ''
+      }));
+      
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Master Sheet");
+      
+      const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
+      
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      res.setHeader("Content-Disposition", `attachment; filename="master-sheet-${new Date().toISOString().split('T')[0]}.xlsx"`);
+      res.send(buffer);
       
     } catch (error) {
-      console.error("Master Sheet export redirect error:", error);
+      console.error("Master Sheet export error:", error);
       res.status(500).json({ message: "Export failed", error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
