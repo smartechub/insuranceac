@@ -371,7 +371,9 @@ export function AddEditModal({
         // Auto-populate common fields based on form type
         if (type === "life-insurance") {
           console.log("Updating Life Insurance form with client name:", masterData.clientName);
+          console.log("Current form data before update:", formData);
           setFormData(prev => {
+            console.log("Previous form data in setFormData:", prev);
             const newData = {
               ...prev,
               state: masterData.state ? mapStateValue(masterData.state) : prev.state,
@@ -388,7 +390,8 @@ export function AddEditModal({
               loanPurpose: masterData.loanPurpose || prev.loanPurpose,
               loanDisbursementDate: masterData.disbursedDate || prev.loanDisbursementDate,
             };
-            console.log("New form data:", newData);
+            console.log("New form data being set:", newData);
+            console.log("Specifically, clientName is being set to:", newData.clientName);
             return newData;
           });
         } else if (type === "hospicase") {
@@ -436,16 +439,22 @@ export function AddEditModal({
 
   const handleInputChange = (field: string, value: string) => {
     console.log(`Field ${field} changed to: ${value}`);
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData(prev => {
+      const newData = { ...prev, [field]: value };
+      console.log(`Form data after ${field} change:`, newData);
+      return newData;
+    });
     
     // Trigger auto-population when loanId is entered for both Life Insurance and Hospicase
     if (field === "loanId" && (type === "life-insurance" || type === "hospicase")) {
       console.log("Loan ID field changed, triggering auto-population...");
-      const newFormData = { ...formData, [field]: value };
       
-      if (newFormData.loanId && newFormData.loanId.trim()) {
-        console.log(`Calling autoPopulateFromMasterSheet with loanId: ${newFormData.loanId.trim()}`);
-        autoPopulateFromMasterSheet(undefined, newFormData.loanId.trim());
+      if (value && value.trim()) {
+        console.log(`Calling autoPopulateFromMasterSheet with loanId: ${value.trim()}`);
+        // Use setTimeout to ensure the state update has completed
+        setTimeout(() => {
+          autoPopulateFromMasterSheet(undefined, value.trim());
+        }, 100);
       }
     }
   };
