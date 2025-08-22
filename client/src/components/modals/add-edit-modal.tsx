@@ -346,10 +346,16 @@ export function AddEditModal({
 
   // Auto-populate from Master Sheet when loanId is entered (and optionally clientId)
   const autoPopulateFromMasterSheet = async (clientId?: string, loanId?: string) => {
+    console.log("autoPopulateFromMasterSheet called with:", { clientId, loanId, type, mode });
+    
     // Both Life Insurance and Hospicase: require only loanId
     const shouldAutoPopulate = (type === "life-insurance" || type === "hospicase") && loanId;
+    console.log("shouldAutoPopulate:", shouldAutoPopulate);
       
-    if (!shouldAutoPopulate || mode === "edit") return; // Only auto-populate for new records
+    if (!shouldAutoPopulate || mode === "edit") {
+      console.log("Skipping auto-population:", { shouldAutoPopulate, mode });
+      return; // Only auto-populate for new records
+    }
     
     setIsAutoPopulating(true);
     try {
@@ -380,7 +386,7 @@ export function AddEditModal({
               branch: masterData.branchName ? mapBranchValue(masterData.branchName, masterData.state) : prev.branch,
               clientId: masterData.clientId || prev.clientId,
               loanId: masterData.loanId || prev.loanId,
-              clientName: masterData.clientName || prev.clientName,
+              clientName: masterData.clientName || "",
               husbandName: masterData.spouseName || prev.husbandName,
               centerId: masterData.centerId || prev.centerId,
               centreName: masterData.centreName || prev.centreName,
