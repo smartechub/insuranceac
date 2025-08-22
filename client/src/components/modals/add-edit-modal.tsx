@@ -366,36 +366,30 @@ export function AddEditModal({
       
       if (response.ok) {
         const masterData = await response.json();
-        console.log("DEBUG: Master data received:", masterData);
-        console.log("DEBUG: Client name from master data:", masterData.clientName);
+        console.log("🔴 API Response:", masterData);
+        console.log("🔴 Client Name from API:", masterData.clientName);
         
         // Auto-populate common fields based on form type
         if (type === "life-insurance") {
-          // Update all fields including clientName in one operation
-          // Force a complete state update using functional update
+          console.log("🔴 Updating Life Insurance form...");
+          
+          // Simple direct update
           setFormData(prev => {
-            console.log("DEBUG: Previous form data:", prev);
-            
-            const newState = {
+            const updatedForm = {
               ...prev,
+              clientName: masterData.clientName || "",
               state: masterData.state ? mapStateValue(masterData.state) : prev.state,
               branch: masterData.branchName ? mapBranchValue(masterData.branchName, masterData.state) : prev.branch,
               clientId: masterData.clientId || prev.clientId,
               loanId: masterData.loanId || prev.loanId,
               centerId: masterData.centerId || prev.centerId,
               centreName: masterData.centreName || prev.centreName,
-            };
+            } as any;
             
-            console.log("DEBUG: New state before clientName:", newState);
-            console.log("DEBUG: About to set clientName to:", masterData.clientName);
+            console.log("🔴 Updated form data:", updatedForm);
+            console.log("🔴 Client name in form:", updatedForm.clientName);
             
-            // Set clientName directly
-            newState.clientName = masterData.clientName || "";
-            
-            console.log("DEBUG: Final state with clientName:", newState);
-            console.log("DEBUG: Final clientName value:", newState.clientName);
-            
-            return newState;
+            return updatedForm;
           });
         } else if (type === "hospicase") {
           console.log("Updating Hospicase form with client name:", masterData.clientName);
@@ -445,7 +439,9 @@ export function AddEditModal({
     
     // Trigger auto-population when loanId is entered for both Life Insurance and Hospicase
     if (field === "loanId" && (type === "life-insurance" || type === "hospicase")) {
+      console.log("🔴 Loan ID changed to:", value);
       if (value && value.trim()) {
+        console.log("🔴 Calling auto-populate function...");
         // Use setTimeout to ensure the state update has completed
         setTimeout(() => {
           autoPopulateFromMasterSheet(undefined, value.trim());
