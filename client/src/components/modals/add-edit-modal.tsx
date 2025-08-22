@@ -392,16 +392,21 @@ export function AddEditModal({
             return newData;
           });
         } else if (type === "hospicase") {
-          setFormData(prev => ({
-            ...prev,
-            state: masterData.state ? mapStateValue(masterData.state) : prev.state,
-            branch: masterData.branchName ? mapBranchValue(masterData.branchName, masterData.state) : prev.branch,
-            clientId: masterData.clientId || prev.clientId,
-            loanId: masterData.loanId || prev.loanId,
-            clientName: masterData.clientName || prev.clientName,
-            centarName: masterData.centreName || prev.centarName,
-            spouseName: masterData.spouseName || prev.spouseName,
-          }));
+          console.log("Updating Hospicase form with client name:", masterData.clientName);
+          setFormData(prev => {
+            const newData = {
+              ...prev,
+              state: masterData.state ? mapStateValue(masterData.state) : prev.state,
+              branch: masterData.branchName ? mapBranchValue(masterData.branchName, masterData.state) : prev.branch,
+              clientId: masterData.clientId || prev.clientId,
+              loanId: masterData.loanId || prev.loanId,
+              clientName: masterData.clientName || prev.clientName,
+              centarName: masterData.centreName || prev.centarName,
+              spouseName: masterData.spouseName || prev.spouseName,
+            };
+            console.log("New Hospicase form data:", newData);
+            return newData;
+          });
         }
         
         toast({
@@ -430,13 +435,16 @@ export function AddEditModal({
   };
 
   const handleInputChange = (field: string, value: string) => {
+    console.log(`Field ${field} changed to: ${value}`);
     setFormData(prev => ({ ...prev, [field]: value }));
     
     // Trigger auto-population when loanId is entered for both Life Insurance and Hospicase
     if (field === "loanId" && (type === "life-insurance" || type === "hospicase")) {
+      console.log("Loan ID field changed, triggering auto-population...");
       const newFormData = { ...formData, [field]: value };
       
       if (newFormData.loanId && newFormData.loanId.trim()) {
+        console.log(`Calling autoPopulateFromMasterSheet with loanId: ${newFormData.loanId.trim()}`);
         autoPopulateFromMasterSheet(undefined, newFormData.loanId.trim());
       }
     }
