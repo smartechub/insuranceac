@@ -845,7 +845,19 @@ export class PostgreSQLStorage implements IStorage {
   }
 
   async createHospicaseClaim(insertClaim: InsertHospicase): Promise<HospicaseClaim> {
-    const result = await this.db.insert(hospicaseClaims).values(insertClaim).returning();
+    // Generate unique claim ID
+    const now = new Date();
+    const timestamp = now.getTime().toString().slice(-6); // Last 6 digits of timestamp
+    const randomNum = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+    const claimId = `HC${timestamp}${randomNum}`;
+    
+    // Create the claim data with generated claimId
+    const claimData = {
+      ...insertClaim,
+      claimId,
+    };
+    
+    const result = await this.db.insert(hospicaseClaims).values(claimData).returning();
     return result[0];
   }
 
