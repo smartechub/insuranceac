@@ -123,7 +123,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/life-insurance", authenticate, authorizePermission(PERMISSIONS.LIFE_INSURANCE_VIEW), async (req: AuthRequest, res) => {
     try {
       const filters = {
-        status: req.query.status as string,
+        claimStatus: req.query.claimStatus as string,
         state: req.query.state as string,
         branch: req.query.branch as string,
         search: req.query.search as string,
