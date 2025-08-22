@@ -491,12 +491,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         days: req.query.days as string,
       };
 
+      console.log("Hospicase filters received:", filters);
+
       const claims = await storage.getHospicaseClaims(filters);
+      
+      console.log("Claims returned:", claims.length);
       
       await logAuditEvent(req.user!, "view", "hospicase", undefined, "Viewed hospicase claims", getClientIP(req));
 
       res.json(claims);
     } catch (error) {
+      console.error("Hospicase filtering error:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
