@@ -729,10 +729,16 @@ export function AddEditModal({
                 <div>
                   <Label htmlFor="clientName">Client Name</Label>
                   <Input
+                    key={`clientName-${formData.clientName || 'empty'}`}
                     id="clientName"
-                    value={formData.clientName}
+                    value={formData.clientName || ''}
                     onChange={(e) => handleInputChange("clientName", e.target.value)}
+                    placeholder="Will auto-fill when Loan ID is entered"
                   />
+                  {/* Debug info */}
+                  <div style={{ fontSize: '10px', color: 'gray', marginTop: '2px' }}>
+                    Debug: clientName = "{formData.clientName || 'empty'}"
+                  </div>
                 </div>
                 <div>
                   <Label htmlFor="husbandName">Husband Name</Label>
