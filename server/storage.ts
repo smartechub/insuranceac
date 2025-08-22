@@ -756,7 +756,7 @@ export class PostgreSQLStorage implements IStorage {
     }
     
     if (filters?.patientName) {
-      conditions.push(like(hospicaseClaims.patientName, `%${filters.patientName}%`));
+      conditions.push(like(hospicaseClaims.nameOfInsuredPerson, `%${filters.patientName}%`));
     }
     
     if (filters?.clientId) {
@@ -771,30 +771,6 @@ export class PostgreSQLStorage implements IStorage {
       conditions.push(like(hospicaseClaims.insurerName, `%${filters.insurerName}%`));
     }
     
-    if (filters?.state && filters.state !== "all") {
-      conditions.push(eq(hospicaseClaims.state, filters.state));
-    }
-    
-    if (filters?.branch && filters.branch !== "all") {
-      conditions.push(eq(hospicaseClaims.branch, filters.branch));
-    }
-    
-    if (filters?.hospital && filters.hospital !== "all") {
-      conditions.push(eq(hospicaseClaims.hospital, filters.hospital));
-    }
-    
-    if (filters?.treatment) {
-      conditions.push(like(hospicaseClaims.treatment, `%${filters.treatment}%`));
-    }
-    
-    if (filters?.claimStatus && filters.claimStatus !== "all") {
-      conditions.push(eq(hospicaseClaims.status, filters.claimStatus));
-    }
-    
-    if (filters?.settlementStatus && filters.settlementStatus !== "all") {
-      conditions.push(eq(hospicaseClaims.settlementStatus, filters.settlementStatus));
-    }
-    
     if (filters?.bucket && filters.bucket !== "all") {
       conditions.push(eq(hospicaseClaims.bucket, filters.bucket));
     }
@@ -803,28 +779,28 @@ export class PostgreSQLStorage implements IStorage {
       conditions.push(eq(hospicaseClaims.days, parseInt(filters.days)));
     }
     
-    if (filters?.claimAmountFrom) {
-      conditions.push(gte(hospicaseClaims.claimAmount, parseFloat(filters.claimAmountFrom)));
+    if (filters?.claimAmountFrom && hospicaseClaims.claimAmount) {
+      conditions.push(sql`CAST(${hospicaseClaims.claimAmount} AS NUMERIC) >= ${parseFloat(filters.claimAmountFrom)}`);
     }
     
-    if (filters?.claimAmountTo) {
-      conditions.push(lte(hospicaseClaims.claimAmount, parseFloat(filters.claimAmountTo)));
+    if (filters?.claimAmountTo && hospicaseClaims.claimAmount) {
+      conditions.push(sql`CAST(${hospicaseClaims.claimAmount} AS NUMERIC) <= ${parseFloat(filters.claimAmountTo)}`);
     }
     
     if (filters?.admissionDateFrom) {
-      conditions.push(gte(hospicaseClaims.admissionDate, new Date(filters.admissionDateFrom)));
+      conditions.push(gte(hospicaseClaims.dateOfAdmission, new Date(filters.admissionDateFrom)));
     }
     
     if (filters?.admissionDateTo) {
-      conditions.push(lte(hospicaseClaims.admissionDate, new Date(filters.admissionDateTo)));
+      conditions.push(lte(hospicaseClaims.dateOfAdmission, new Date(filters.admissionDateTo)));
     }
     
     if (filters?.dischargeDateFrom) {
-      conditions.push(gte(hospicaseClaims.dischargeDate, new Date(filters.dischargeDateFrom)));
+      conditions.push(gte(hospicaseClaims.dateOfDischarge, new Date(filters.dischargeDateFrom)));
     }
     
     if (filters?.dischargeDateTo) {
-      conditions.push(lte(hospicaseClaims.dischargeDate, new Date(filters.dischargeDateTo)));
+      conditions.push(lte(hospicaseClaims.dateOfDischarge, new Date(filters.dischargeDateTo)));
     }
     
     if (conditions.length > 0) {
