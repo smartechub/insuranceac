@@ -519,26 +519,26 @@ export default function Hospicase() {
           <StatsCard
             title="Total Claims"
             value={hospicaseStats.total}
-            icon={<ClipboardList className="w-6 h-6" />}
-            color="bg-blue-500"
+            icon={ClipboardList}
+            iconColor="text-blue-600"
           />
           <StatsCard
             title="Pending"
             value={hospicaseStats.pending}
-            icon={<Clock className="w-6 h-6" />}
-            color="bg-yellow-500"
+            icon={Clock}
+            iconColor="text-yellow-600"
           />
           <StatsCard
             title="Settled"
             value={hospicaseStats.settled}
-            icon={<CheckCircle2 className="w-6 h-6" />}
-            color="bg-green-500"
+            icon={CheckCircle2}
+            iconColor="text-green-600"
           />
           <StatsCard
             title="Rejected"
             value={hospicaseStats.rejected}
-            icon={<XCircle className="w-6 h-6" />}
-            color="bg-red-500"
+            icon={XCircle}
+            iconColor="text-red-600"
           />
         </div>
 
