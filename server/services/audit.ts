@@ -7,8 +7,23 @@ export const logAuditEvent = async (
   module: string,
   recordId?: string,
   details?: string,
-  ipAddress?: string
+  ipAddress?: string,
+  loanId?: string,
+  clientId?: string
 ) => {
+  let enrichedDetails = details;
+  
+  // Include Loan ID and Client ID in audit log details when available
+  if (loanId || clientId) {
+    const additionalInfo = [];
+    if (loanId) additionalInfo.push(`Loan ID: ${loanId}`);
+    if (clientId) additionalInfo.push(`Client ID: ${clientId}`);
+    
+    enrichedDetails = details 
+      ? `${details} [${additionalInfo.join(', ')}]`
+      : additionalInfo.join(', ');
+  }
+  
   const auditLog: InsertAuditLog = {
     userId: user.id,
     userEmail: user.email,
@@ -16,7 +31,7 @@ export const logAuditEvent = async (
     action,
     module,
     recordId,
-    details,
+    details: enrichedDetails,
     ipAddress,
   };
 

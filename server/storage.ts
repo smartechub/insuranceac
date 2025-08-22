@@ -636,19 +636,34 @@ export class PostgreSQLStorage implements IStorage {
   // Life Insurance
   async getLifeInsurancePolicies(filters?: any): Promise<LifeInsurancePolicy[]> {
     let query = this.db.select().from(lifeInsurancePolicies);
+    const conditions = [];
     
     if (filters?.search) {
-      query = query.where(
-        like(lifeInsurancePolicies.clientName, `%${filters.search}%`)
+      conditions.push(
+        or(
+          like(lifeInsurancePolicies.clientId, `%${filters.search}%`),
+          like(lifeInsurancePolicies.loanId, `%${filters.search}%`),
+          like(lifeInsurancePolicies.clientName, `%${filters.search}%`),
+          like(lifeInsurancePolicies.centerId, `%${filters.search}%`),
+          like(lifeInsurancePolicies.centreName, `%${filters.search}%`)
+        )
       );
     }
     
-    if (filters?.status && filters.status !== "all") {
-      query = query.where(eq(lifeInsurancePolicies.status, filters.status));
+    if (filters?.claimStatus && filters.claimStatus !== "all") {
+      conditions.push(eq(lifeInsurancePolicies.claimStatus, filters.claimStatus));
     }
     
     if (filters?.state && filters.state !== "all") {
-      query = query.where(eq(lifeInsurancePolicies.state, filters.state));
+      conditions.push(eq(lifeInsurancePolicies.state, filters.state));
+    }
+    
+    if (filters?.branch && filters.branch !== "all") {
+      conditions.push(eq(lifeInsurancePolicies.branch, filters.branch));
+    }
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
     }
     
     return query.orderBy(desc(lifeInsurancePolicies.createdAt));
@@ -686,7 +701,7 @@ export class PostgreSQLStorage implements IStorage {
     return result.length > 0;
   }
 
-  async getLifeInsuranceStats(): Promise<{ total: number; active: number; pending: number; expired: number; claimed: number }> {
+  async getLifeInsuranceStats(): Promise<{ total: number; pending: number; settled: number; rejected: number }> {
     const results = await this.db
       .select({
         claimStatus: lifeInsurancePolicies.claimStatus,
@@ -695,14 +710,13 @@ export class PostgreSQLStorage implements IStorage {
       .from(lifeInsurancePolicies)
       .groupBy(lifeInsurancePolicies.claimStatus);
     
-    const stats = { total: 0, active: 0, pending: 0, expired: 0, claimed: 0 };
+    const stats = { total: 0, pending: 0, settled: 0, rejected: 0 };
     
     results.forEach((result: any) => {
       stats.total += result.count;
-      if (result.claimStatus === "active") stats.active = result.count;
       if (result.claimStatus === "pending") stats.pending = result.count;
-      if (result.claimStatus === "expired") stats.expired = result.count;
-      if (result.claimStatus === "claimed") stats.claimed = result.count;
+      if (result.claimStatus === "settled") stats.settled = result.count;
+      if (result.claimStatus === "rejected") stats.rejected = result.count;
     });
     
     return stats;
@@ -716,10 +730,11 @@ export class PostgreSQLStorage implements IStorage {
     if (filters?.search) {
       conditions.push(
         or(
-          like(hospicaseClaims.patientName, `%${filters.search}%`),
-          like(hospicaseClaims.claimId, `%${filters.search}%`),
-          like(hospicaseClaims.hospital, `%${filters.search}%`),
-          like(hospicaseClaims.treatment, `%${filters.search}%`)
+          like(hospicaseClaims.clientId, `%${filters.search}%`),
+          like(hospicaseClaims.loanId, `%${filters.search}%`),
+          like(hospicaseClaims.clientName, `%${filters.search}%`),
+          like(hospicaseClaims.centarName, `%${filters.search}%`),
+          like(hospicaseClaims.claimId, `%${filters.search}%`)
         )
       );
     }
@@ -839,7 +854,7 @@ export class PostgreSQLStorage implements IStorage {
     return result.length > 0;
   }
 
-  async getHospicaseStats(): Promise<{ total: number; pending: number; approved: number; settled: number; rejected: number }> {
+  async getHospicaseStats(): Promise<{ total: number; pending: number; settled: number; rejected: number }> {
     const results = await this.db
       .select({
         claimStatus: hospicaseClaims.claimStatus,
@@ -848,12 +863,11 @@ export class PostgreSQLStorage implements IStorage {
       .from(hospicaseClaims)
       .groupBy(hospicaseClaims.claimStatus);
     
-    const stats = { total: 0, pending: 0, approved: 0, settled: 0, rejected: 0 };
+    const stats = { total: 0, pending: 0, settled: 0, rejected: 0 };
     
     results.forEach((result: any) => {
       stats.total += result.count;
       if (result.claimStatus === "pending") stats.pending = result.count;
-      if (result.claimStatus === "approved") stats.approved = result.count;
       if (result.claimStatus === "settled") stats.settled = result.count;
       if (result.claimStatus === "rejected") stats.rejected = result.count;
     });

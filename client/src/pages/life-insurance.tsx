@@ -14,7 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getAuthState } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { STATES, BRANCHES, POLICY_STATUSES, CLAIM_STATUSES } from "@/lib/constants";
+import { STATES, BRANCHES, POLICY_STATUSES, CLAIM_STATUSES, LIFE_INSURANCE_CLAIM_STATUSES } from "@/lib/constants";
 import { useAuth } from "@/contexts/AuthContext";
 import { PERMISSIONS } from "@shared/permissions";
 import { 
@@ -453,7 +453,7 @@ export default function LifeInsurance() {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <Input
                   id="search"
-                  placeholder="Search by name, policy ID, or email..."
+                  placeholder="Search by Client ID, Loan ID, Client Name, Center ID, Center Name..."
                   value={filters.search}
                   onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
                   className="pl-10"
@@ -468,9 +468,9 @@ export default function LifeInsurance() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Status</SelectItem>
-                  {Object.entries(CLAIM_STATUSES).map(([key, value]) => (
-                    <SelectItem key={key} value={value}>
-                      {value.charAt(0).toUpperCase() + value.slice(1)}
+                  {LIFE_INSURANCE_CLAIM_STATUSES.map((status) => (
+                    <SelectItem key={status.value} value={status.value}>
+                      {status.label}
                     </SelectItem>
                   ))}
                 </SelectContent>

@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getAuthState } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { HOSPITALS, CLAIM_STATUSES, STATES, BRANCHES } from "@/lib/constants";
+import { HOSPITALS, HOSPICASE_CLAIM_STATUSES, STATES, BRANCHES } from "@/lib/constants";
 import { useAuth } from "@/contexts/AuthContext";
 import { PERMISSIONS } from "@shared/permissions";
 import { 
@@ -497,7 +497,7 @@ export default function Hospicase() {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <Input
                   id="search"
-                  placeholder="Search by name, policy ID..."
+                  placeholder="Search by Client ID, Loan ID, Client Name, Center ID, Center Name..."
                   value={filters.search}
                   onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
                   className="pl-10"
@@ -512,11 +512,11 @@ export default function Hospicase() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="approved">Approved</SelectItem>
-                  <SelectItem value="settled">Settled</SelectItem>
-                  <SelectItem value="rejected">Rejected</SelectItem>
-                  <SelectItem value="processing">Processing</SelectItem>
+                  {HOSPICASE_CLAIM_STATUSES.map((status) => (
+                    <SelectItem key={status.value} value={status.value}>
+                      {status.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

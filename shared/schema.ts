@@ -201,6 +201,71 @@ export const insertLifeInsuranceSchema = createInsertSchema(lifeInsurancePolicie
   amountMissMatchCovidVishwas: z.coerce.string().optional().nullable(),
 }).partial();
 
+// Form validation schema with proper mandatory/non-mandatory field rules
+export const lifeInsuranceFormSchema = createInsertSchema(lifeInsurancePolicies).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  // Date fields - all optional with proper coercion
+  docReceivedDate: z.coerce.date().optional().nullable(),
+  deathDate: z.coerce.date().optional().nullable(),
+  loanDisbursementDate: z.coerce.date().optional().nullable(),
+  iclCreatedDate: z.coerce.date().optional().nullable(),
+  claimSentDate: z.coerce.date().optional().nullable(),
+  chequeSentDate: z.coerce.date().optional().nullable(),
+  neftDate: z.coerce.date().optional().nullable(),
+  insuranceLoanClosedDate: z.coerce.date().optional().nullable(), // Non-mandatory
+  clientNeftDate: z.coerce.date().optional().nullable(), // Non-mandatory
+  
+  // Non-mandatory fields (optional)
+  age: z.coerce.number().optional().nullable(), // Non-mandatory
+  days: z.coerce.number().optional().nullable(), // Non-mandatory (DPD Days)
+  bucket: z.string().optional().nullable(), // Non-mandatory
+  beneficiaryName: z.string().optional().nullable(), // Non-mandatory
+  bankName: z.string().optional().nullable(), // Non-mandatory
+  bankAccountNo: z.coerce.string().optional().nullable(), // Non-mandatory
+  ifscCode: z.string().optional().nullable(), // Non-mandatory
+  chequeNeft: z.string().optional().nullable(), // Non-mandatory (NEFT Light)
+  revisedPaymentLightClient: z.coerce.string().optional().nullable(), // Non-mandatory (NEFT Light)
+  iclStatus: z.string().optional().nullable(), // Non-mandatory
+  loanStatus: z.string().optional().nullable(), // Non-mandatory
+  
+  // Mandatory fields with proper validation
+  insurerName: z.string().min(1, "Insurer Name is required"),
+  recoNonReco: z.string().optional().nullable(),
+  state: z.string().min(1, "State is required"),
+  branch: z.string().min(1, "Branch is required"),
+  clientId: z.coerce.string().min(1, "Client ID is required"),
+  loanId: z.coerce.string().min(1, "Loan ID is required"),
+  covidVishwasLoanId: z.coerce.string().optional().nullable(),
+  centerId: z.coerce.string().min(1, "Center ID is required"),
+  insuranceLoanId: z.coerce.string().optional().nullable(),
+  clientName: z.string().min(1, "Client Name is required"),
+  husbandName: z.string().optional().nullable(),
+  centreName: z.string().min(1, "Centre Name is required"),
+  deceasedPerson: z.string().min(1, "Deceased Person is required"),
+  deceasedPersonName: z.string().min(1, "Deceased Person Name is required"),
+  causeOfDeath: z.string().min(1, "Cause of Death is required"),
+  loanAmount: z.coerce.number().min(0.01, "Loan Amount is required"),
+  loanName: z.string().min(1, "Loan Name is required"),
+  fundSource: z.string().optional().nullable(),
+  loanPurpose: z.string().optional().nullable(),
+  posAtTimeOfDeath: z.coerce.number().min(0, "POS at Time of Death is required"),
+  clientInsuredAmt: z.coerce.number().min(0, "Client Insured Amount is required"),
+  claimAmount: z.coerce.number().min(0, "Claim Amount is required"),
+  kyc: z.string().optional().nullable(),
+  bankPassbook: z.string().optional().nullable(),
+  coi: z.string().optional().nullable(),
+  claimStatus: z.string().default("pending"),
+  remark1: z.string().optional().nullable(),
+  remark2: z.string().optional().nullable(),
+  remark3: z.string().optional().nullable(),
+  me: z.string().optional().nullable(),
+  amountMissMatchCovidVishwas: z.coerce.string().optional().nullable(),
+  finfluxBranch: z.string().optional().nullable(),
+});
+
 export const insertHospicaseSchema = createInsertSchema(hospicaseClaims).omit({
   id: true,
   claimId: true,
@@ -222,6 +287,64 @@ export const insertHospicaseSchema = createInsertSchema(hospicaseClaims).omit({
   clientId: z.coerce.string().optional().nullable(),
   loanId: z.coerce.string().optional().nullable(),
 }).partial();
+
+// Hospicase form validation schema with proper mandatory/non-mandatory field rules
+export const hospicaseFormSchema = createInsertSchema(hospicaseClaims).omit({
+  id: true,
+  claimId: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  // Date fields - all optional with proper coercion
+  recDate: z.coerce.date().optional().nullable(),
+  dateOfAdmission: z.coerce.date().optional().nullable(),
+  dateOfDischarge: z.coerce.date().optional().nullable(),
+  policyStartDate: z.coerce.date().optional().nullable(),
+  neftDate: z.coerce.date().optional().nullable(), // Non-mandatory
+  
+  // Non-mandatory fields (optional)
+  beneficiaryName: z.string().optional().nullable(), // Non-mandatory
+  days: z.coerce.number().optional().nullable(), // Non-mandatory (DPD Days)
+  bucket: z.string().optional().nullable(), // Non-mandatory (DPD Bucket)
+  bankName: z.string().optional().nullable(), // Non-mandatory
+  bankAccountNo: z.string().optional().nullable(), // Non-mandatory
+  ifscCode: z.string().optional().nullable(), // Non-mandatory
+  claimSentDate: z.coerce.date().optional().nullable(), // Non-mandatory
+  claimStatus: z.string().optional().nullable(), // Non-mandatory
+  utrNo: z.string().optional().nullable(), // Non-mandatory
+  neftAmount: z.coerce.number().optional().nullable(), // Non-mandatory
+  requiredDocuments: z.string().optional().nullable(), // Non-mandatory
+  remark1: z.string().optional().nullable(), // Non-mandatory
+  finalRemarks: z.string().optional().nullable(), // Non-mandatory
+  remark: z.string().optional().nullable(), // Non-mandatory (Team's Remark)
+  loanStatus: z.string().optional().nullable(), // Non-mandatory
+  queryRaisedDate: z.coerce.date().optional().nullable(), // Non-mandatory
+  
+  // Mandatory fields with proper validation
+  insurerName: z.string().min(1, "Insurer Name is required"),
+  state: z.string().min(1, "State is required"),
+  branch: z.string().min(1, "Branch is required"),
+  clientId: z.coerce.string().min(1, "Client ID is required"),
+  loanId: z.coerce.string().min(1, "Loan ID is required"),
+  centarName: z.string().min(1, "Center Name is required"),
+  clientName: z.string().min(1, "Client Name is required"),
+  nameOfInsuredPerson: z.string().min(1, "Name of Insured Person is required"),
+  clientSpouse: z.string().optional().nullable(),
+  spouseName: z.string().optional().nullable(),
+  daysHospitalized: z.coerce.number().min(1, "Days Hospitalized is required"),
+  claimAmount: z.coerce.string().min(1, "Claim Amount is required"),
+  policyNumber: z.string().min(1, "Policy Number is required"),
+  instructionReferenceNumber: z.string().optional().nullable(),
+  customerReferenceNumber: z.string().optional().nullable(),
+  documentUp: z.string().optional().nullable(),
+  docBunchAg2: z.string().optional().nullable(),
+  hn: z.string().optional().nullable(),
+  name: z.string().optional().nullable(),
+  finfluxBranch: z.string().optional().nullable(),
+  newLoanStatus: z.string().optional().nullable(),
+  moJustifiedDays: z.coerce.number().optional().nullable(),
+  me: z.string().optional().nullable(),
+});
 
 export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
   id: true,

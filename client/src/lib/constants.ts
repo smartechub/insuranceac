@@ -35,9 +35,9 @@ export const DPD_BUCKET_OPTIONS = [
 ];
 
 export const HOSPICASE_CLAIM_STATUSES = [
-  { value: "rejected", label: "Rejected" },
-  { value: "settled", label: "Settled" },
   { value: "pending", label: "Pending" },
+  { value: "settled", label: "Settled" },
+  { value: "rejected", label: "Rejected" },
 ];
 
 export const HOSPICASE_FINAL_REMARKS = [
@@ -74,8 +74,8 @@ export const ICL_STATUS_OPTIONS = [
 
 export const LIFE_INSURANCE_CLAIM_STATUSES = [
   { value: "pending", label: "Pending" },
-  { value: "rejection", label: "Rejection" },
-  { value: "claim_settled", label: "Claim Settled" },
+  { value: "settled", label: "Settled" },
+  { value: "rejected", label: "Rejected" },
 ];
 
 export const LIFE_INSURANCE_FINAL_REMARKS = [
@@ -94,7 +94,6 @@ export const LIFE_INSURANCE_FINAL_REMARKS = [
 
 export const CLAIM_STATUSES = {
   PENDING: "pending",
-  APPROVED: "approved",
   SETTLED: "settled",
   REJECTED: "rejected",
 } as const;

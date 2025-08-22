@@ -57,8 +57,8 @@ export default function Dashboard() {
     });
   };
 
-  const lifeInsuranceStats = stats?.lifeInsurance || { total: 0, active: 0, pending: 0, expired: 0, claimed: 0 };
-  const hospicaseStats = stats?.hospicase || { total: 0, pending: 0, approved: 0, settled: 0, rejected: 0 };
+  const lifeInsuranceStats = stats?.lifeInsurance || { total: 0, pending: 0, settled: 0, rejected: 0 };
+  const hospicaseStats = stats?.hospicase || { total: 0, pending: 0, settled: 0, rejected: 0 };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -113,7 +113,7 @@ export default function Dashboard() {
           <StaggerItem>
             <AnimatedStatsCard
               title="Pending Claims"
-              value={hospicaseStats.pending || 0}
+              value={(lifeInsuranceStats.pending || 0) + (hospicaseStats.pending || 0)}
               icon={Clock}
               iconColor="text-yellow-600"
               subtitle="Requires attention"
@@ -122,7 +122,7 @@ export default function Dashboard() {
           <StaggerItem>
             <AnimatedStatsCard
               title="Settled Claims"
-              value={hospicaseStats.settled || 0}
+              value={(lifeInsuranceStats.settled || 0) + (hospicaseStats.settled || 0)}
               icon={CheckCircle}
               iconColor="text-green-600"
             />
@@ -136,7 +136,7 @@ export default function Dashboard() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Heart className="w-5 h-5 text-blue-600" />
-                  Life Insurance Module
+                  Life Insurance
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -144,18 +144,24 @@ export default function Dashboard() {
                   Manage life insurance policies, track claims, and monitor policy status.
                 </p>
                 
-                <div className="grid grid-cols-2 gap-4 mb-4">
+                <div className="grid grid-cols-3 gap-2 mb-4">
                   <div className="text-center">
-                    <div className="text-2xl font-bold text-blue-600">
-                      <CountUp value={lifeInsuranceStats.active || 0} />
-                    </div>
-                    <div className="text-sm text-gray-600">Active Policies</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-yellow-600">
+                    <div className="text-xl font-bold text-yellow-600">
                       <CountUp value={lifeInsuranceStats.pending || 0} />
                     </div>
-                    <div className="text-sm text-gray-600">Pending</div>
+                    <div className="text-xs text-gray-600">Pending</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-xl font-bold text-green-600">
+                      <CountUp value={lifeInsuranceStats.settled || 0} />
+                    </div>
+                    <div className="text-xs text-gray-600">Settled</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-xl font-bold text-red-600">
+                      <CountUp value={lifeInsuranceStats.rejected || 0} />
+                    </div>
+                    <div className="text-xs text-gray-600">Rejected</div>
                   </div>
                 </div>
                 
@@ -186,7 +192,7 @@ export default function Dashboard() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Building2 className="w-5 h-5 text-green-600" />
-                  Hospicase Module
+                  Hospicase
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -194,18 +200,24 @@ export default function Dashboard() {
                   Track hospital claims, manage settlements, and monitor claim status.
                 </p>
                 
-                <div className="grid grid-cols-2 gap-4 mb-4">
+                <div className="grid grid-cols-3 gap-2 mb-4">
                   <div className="text-center">
-                    <div className="text-2xl font-bold text-green-600">
-                      <CountUp value={hospicaseStats.settled || 0} />
-                    </div>
-                    <div className="text-sm text-gray-600">Settled</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-yellow-600">
+                    <div className="text-xl font-bold text-yellow-600">
                       <CountUp value={hospicaseStats.pending || 0} />
                     </div>
-                    <div className="text-sm text-gray-600">Pending</div>
+                    <div className="text-xs text-gray-600">Pending</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-xl font-bold text-green-600">
+                      <CountUp value={hospicaseStats.settled || 0} />
+                    </div>
+                    <div className="text-xs text-gray-600">Settled</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-xl font-bold text-red-600">
+                      <CountUp value={hospicaseStats.rejected || 0} />
+                    </div>
+                    <div className="text-xs text-gray-600">Rejected</div>
                   </div>
                 </div>
                 
@@ -236,7 +248,7 @@ export default function Dashboard() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <FileSpreadsheet className="w-5 h-5 text-purple-600" />
-                  Master Sheet Module
+                  Master Sheet
                 </CardTitle>
               </CardHeader>
               <CardContent>
