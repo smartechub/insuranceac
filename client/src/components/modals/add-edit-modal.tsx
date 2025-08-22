@@ -378,27 +378,29 @@ export function AddEditModal({
         if (type === "life-insurance") {
           console.log("Updating Life Insurance form with client name:", masterData.clientName);
           console.log("Current form data before update:", formData);
+          
+          // Direct state update to ensure it works
           setFormData(prev => {
-            console.log("Previous form data in setFormData:", prev);
-            const newData = {
-              ...prev,
-              state: masterData.state ? mapStateValue(masterData.state) : prev.state,
-              branch: masterData.branchName ? mapBranchValue(masterData.branchName, masterData.state) : prev.branch,
-              clientId: masterData.clientId || prev.clientId,
-              loanId: masterData.loanId || prev.loanId,
-              clientName: masterData.clientName || "",
-              husbandName: masterData.spouseName || prev.husbandName,
-              centerId: masterData.centerId || prev.centerId,
-              centreName: masterData.centreName || prev.centreName,
-              loanAmount: masterData.loanAmount || prev.loanAmount,
-              loanName: masterData.loanName || prev.loanName,
-              fundSource: masterData.fundName || prev.fundSource,
-              loanPurpose: masterData.loanPurpose || prev.loanPurpose,
-              loanDisbursementDate: masterData.disbursedDate || prev.loanDisbursementDate,
-            };
-            console.log("New form data being set:", newData);
-            console.log("Specifically, clientName is being set to:", newData.clientName);
-            return newData;
+            const newFormData = { ...prev };
+            
+            // Update each field individually to avoid type issues
+            if (masterData.state) newFormData.state = mapStateValue(masterData.state);
+            if (masterData.branchName) newFormData.branch = mapBranchValue(masterData.branchName, masterData.state);
+            if (masterData.clientId) newFormData.clientId = masterData.clientId;
+            if (masterData.loanId) newFormData.loanId = masterData.loanId;
+            if (masterData.clientName) newFormData.clientName = masterData.clientName;
+            if (masterData.spouseName) (newFormData as any).husbandName = masterData.spouseName;
+            if (masterData.centerId) newFormData.centerId = masterData.centerId;
+            if (masterData.centreName) newFormData.centreName = masterData.centreName;
+            if (masterData.loanAmount) newFormData.loanAmount = masterData.loanAmount;
+            if (masterData.loanName) newFormData.loanName = masterData.loanName;
+            if (masterData.fundName) (newFormData as any).fundSource = masterData.fundName;
+            if (masterData.loanPurpose) newFormData.loanPurpose = masterData.loanPurpose;
+            if (masterData.disbursedDate) (newFormData as any).loanDisbursementDate = masterData.disbursedDate;
+            
+            console.log("New form data being set:", newFormData);
+            console.log("Specifically, clientName is being set to:", newFormData.clientName);
+            return newFormData;
           });
         } else if (type === "hospicase") {
           console.log("Updating Hospicase form with client name:", masterData.clientName);
@@ -744,7 +746,7 @@ export function AddEditModal({
                 <div>
                   <Label htmlFor="clientName">Client Name</Label>
                   <Input
-                    key={`clientName-${formData.clientName || 'empty'}`}
+                    key={`clientName-${formData.clientName || 'empty'}-${Date.now()}`}
                     id="clientName"
                     value={formData.clientName || ''}
                     onChange={(e) => handleInputChange("clientName", e.target.value)}
