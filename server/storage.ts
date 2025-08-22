@@ -739,6 +739,18 @@ export class PostgreSQLStorage implements IStorage {
       );
     }
     
+    if (filters?.claimStatus && filters.claimStatus !== "all") {
+      conditions.push(eq(hospicaseClaims.claimStatus, filters.claimStatus));
+    }
+    
+    if (filters?.state && filters.state !== "all") {
+      conditions.push(eq(hospicaseClaims.state, filters.state));
+    }
+    
+    if (filters?.branch && filters.branch !== "all") {
+      conditions.push(eq(hospicaseClaims.branch, filters.branch));
+    }
+    
     if (filters?.claimId) {
       conditions.push(like(hospicaseClaims.claimId, `%${filters.claimId}%`));
     }

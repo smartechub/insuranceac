@@ -174,7 +174,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Policy not found" });
       }
 
-      await logAuditEvent(req.user!, "view", "life_insurance", policy.policyId, "Viewed policy details", getClientIP(req));
+      await logAuditEvent(req.user!, "view", "life_insurance", policy.id?.toString(), "Viewed policy details", getClientIP(req), policy.loanId, policy.clientId);
 
       res.json(policy);
     } catch (error) {
@@ -187,7 +187,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const policyData = insertLifeInsuranceSchema.parse(req.body);
       const policy = await storage.createLifeInsurancePolicy(policyData);
       
-      await logAuditEvent(req.user!, "create", "life_insurance", policy.policyId, "Created new policy", getClientIP(req));
+      await logAuditEvent(req.user!, "create", "life_insurance", policy.id?.toString(), "Created new policy", getClientIP(req), policy.loanId, policy.clientId);
 
       res.status(201).json(policy);
     } catch (error) {
@@ -221,9 +221,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         req.user!, 
         "edit", 
         "life_insurance", 
-        existingPolicy.policyId, 
+        existingPolicy.id?.toString(), 
         `Updated policy: ${JSON.stringify(policyData)}`, 
-        getClientIP(req)
+        getClientIP(req),
+        existingPolicy.loanId,
+        existingPolicy.clientId
       );
 
       res.json(updatedPolicy);
@@ -244,7 +246,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const deleted = await storage.deleteLifeInsurancePolicy(id);
       
       if (deleted) {
-        await logAuditEvent(req.user!, "delete", "life_insurance", policy.policyId, "Deleted policy", getClientIP(req));
+        await logAuditEvent(req.user!, "delete", "life_insurance", policy.id?.toString(), "Deleted policy", getClientIP(req), policy.loanId, policy.clientId);
         res.json({ message: "Policy deleted successfully" });
       } else {
         res.status(404).json({ message: "Policy not found" });
@@ -534,7 +536,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Claim not found" });
       }
 
-      await logAuditEvent(req.user!, "view", "hospicase", claim.claimId, "Viewed claim details", getClientIP(req));
+      await logAuditEvent(req.user!, "view", "hospicase", claim.claimId, "Viewed claim details", getClientIP(req), claim.loanId, claim.clientId);
 
       res.json(claim);
     } catch (error) {
@@ -560,7 +562,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const claim = await storage.createHospicaseClaim(claimData);
       
-      await logAuditEvent(req.user!, "create", "hospicase", claim.claimId, "Created new claim", getClientIP(req));
+      await logAuditEvent(req.user!, "create", "hospicase", claim.claimId, "Created new claim", getClientIP(req), claim.loanId, claim.clientId);
 
       res.status(201).json(claim);
     } catch (error) {
@@ -618,7 +620,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         "hospicase", 
         existingClaim.claimId, 
         `Updated claim: ${JSON.stringify(claimData)}`, 
-        getClientIP(req)
+        getClientIP(req),
+        existingClaim.loanId,
+        existingClaim.clientId
       );
 
       res.json(updatedClaim);
@@ -649,7 +653,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const deleted = await storage.deleteHospicaseClaim(id);
       
       if (deleted) {
-        await logAuditEvent(req.user!, "delete", "hospicase", claim.claimId, "Deleted claim", getClientIP(req));
+        await logAuditEvent(req.user!, "delete", "hospicase", claim.claimId, "Deleted claim", getClientIP(req), claim.loanId, claim.clientId);
         res.json({ message: "Claim deleted successfully" });
       } else {
         res.status(404).json({ message: "Claim not found" });

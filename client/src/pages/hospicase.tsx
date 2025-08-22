@@ -43,9 +43,10 @@ export default function Hospicase() {
   const [filters, setFilters] = useState({
     search: "",
     claimId: "",
-    patientName: "",
+    clientName: "",
     clientId: "",
     loanId: "",
+    centarName: "",
     insurerName: "",
     state: "all",
     branch: "all",
@@ -367,19 +368,37 @@ export default function Hospicase() {
 
   // Table columns
   const columns = [
-    { key: "claimId", label: "Claim ID" },
-    { key: "clientName", label: "Patient Name" },
-    { key: "insurerName", label: "Hospital" },
-    { key: "finalRemarks", label: "Treatment" },
     { 
-      key: "claimAmount", 
-      label: "Claim Amount",
-      render: (value: string) => `₹${Number(value)?.toLocaleString()}`
+      key: "recDate", 
+      label: "Doc Received Date",
+      render: (value: string) => {
+        if (!value) return "N/A";
+        try {
+          const date = new Date(value);
+          if (isNaN(date.getTime())) return "Invalid Date";
+          return date.toLocaleDateString('en-IN', { 
+            day: '2-digit', 
+            month: '2-digit', 
+            year: 'numeric' 
+          });
+        } catch (error) {
+          return "Invalid Date";
+        }
+      }
     },
-    { key: "claimStatus", label: "Status" },
+    { key: "insurerName", label: "Insurer Name" },
+    { key: "state", label: "State" },
+    { key: "branch", label: "Branch Name" },
+    { key: "clientId", label: "Client ID" },
+    { key: "loanId", label: "Loan ID" },
+    { key: "centarName", label: "Centre Name" },
+    { key: "clientName", label: "Client Name" },
+    { key: "nameOfInsuredPerson", label: "Name of Insured Person" },
+    { key: "clientSpouse", label: "Insured Person" },
+    { key: "spouseName", label: "Spouse Name" },
     { 
       key: "dateOfAdmission", 
-      label: "Admission Date",
+      label: "Date of Admission",
       render: (value: string) => {
         if (!value) return "N/A";
         try {
@@ -397,7 +416,7 @@ export default function Hospicase() {
     },
     { 
       key: "dateOfDischarge", 
-      label: "Discharge Date",
+      label: "Date of Discharge",
       render: (value: string) => {
         if (!value) return "N/A";
         try {
@@ -413,6 +432,13 @@ export default function Hospicase() {
         }
       }
     },
+    { key: "daysHospitalized", label: "Days (Admitted)" },
+    { 
+      key: "claimAmount", 
+      label: "Claim Amount",
+      render: (value: string) => value ? `₹${Number(value)?.toLocaleString()}` : "N/A"
+    },
+    { key: "claimStatus", label: "Claim Status" },
   ];
 
   const isAdmin = user?.role === "admin";
