@@ -388,6 +388,8 @@ export function AddEditModal({
             };
             console.log("DEBUG: Updated form data:", updated);
             console.log("DEBUG: Client name in updated form:", updated.clientName);
+            console.log("DEBUG: Is clientName truthy?", !!updated.clientName);
+            console.log("DEBUG: clientName length:", updated.clientName ? updated.clientName.length : 'N/A');
             return updated;
           });
         } else if (type === "hospicase") {
@@ -731,6 +733,9 @@ export function AddEditModal({
                     onChange={(e) => handleInputChange("clientName", e.target.value)}
                     placeholder="Auto-fills when Loan ID is entered"
                   />
+                  <div style={{ fontSize: '10px', color: 'red', marginTop: '2px' }}>
+                    Debug: clientName value = "{formData.clientName || 'EMPTY'}"
+                  </div>
                 </div>
                 <div>
                   <Label htmlFor="husbandName">Husband Name</Label>
