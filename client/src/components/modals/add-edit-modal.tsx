@@ -372,25 +372,30 @@ export function AddEditModal({
         // Auto-populate common fields based on form type
         if (type === "life-insurance") {
           // Update all fields including clientName in one operation
+          // Force a complete state update using functional update
           setFormData(prev => {
-            const updated = {
+            console.log("DEBUG: Previous form data:", prev);
+            
+            const newState = {
               ...prev,
               state: masterData.state ? mapStateValue(masterData.state) : prev.state,
               branch: masterData.branchName ? mapBranchValue(masterData.branchName, masterData.state) : prev.branch,
               clientId: masterData.clientId || prev.clientId,
               loanId: masterData.loanId || prev.loanId,
-              clientName: masterData.clientName || "", // Use empty string instead of previous value
               centerId: masterData.centerId || prev.centerId,
               centreName: masterData.centreName || prev.centreName,
-              loanAmount: masterData.loanAmount || prev.loanAmount,
-              loanName: masterData.loanName || prev.loanName,
-              loanPurpose: masterData.loanPurpose || prev.loanPurpose,
             };
-            console.log("DEBUG: Updated form data:", updated);
-            console.log("DEBUG: Client name in updated form:", updated.clientName);
-            console.log("DEBUG: Is clientName truthy?", !!updated.clientName);
-            console.log("DEBUG: clientName length:", updated.clientName ? updated.clientName.length : 'N/A');
-            return updated;
+            
+            console.log("DEBUG: New state before clientName:", newState);
+            console.log("DEBUG: About to set clientName to:", masterData.clientName);
+            
+            // Set clientName directly
+            newState.clientName = masterData.clientName || "";
+            
+            console.log("DEBUG: Final state with clientName:", newState);
+            console.log("DEBUG: Final clientName value:", newState.clientName);
+            
+            return newState;
           });
         } else if (type === "hospicase") {
           console.log("Updating Hospicase form with client name:", masterData.clientName);
