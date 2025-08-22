@@ -104,6 +104,8 @@ export default function Hospicase() {
     queryKey: ["/api/dashboard/stats"],
   });
 
+  const hospicaseStats = stats?.hospicase || { total: 0, pending: 0, settled: 0, rejected: 0 };
+
   // Mutations
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -118,7 +120,7 @@ export default function Hospicase() {
         description: "Hospicase claim created successfully",
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       console.error("Create mutation error:", error);
       let errorMessage = "Failed to create claim";
       
@@ -345,9 +347,10 @@ export default function Hospicase() {
     setFilters({
       search: "",
       claimId: "",
-      patientName: "",
+      clientName: "",
       clientId: "",
       loanId: "",
+      centarName: "",
       insurerName: "",
       state: "all",
       branch: "all",
@@ -447,7 +450,7 @@ export default function Hospicase() {
   const canDelete = hasPermission(PERMISSIONS.HOSPICASE_DELETE);
   const canImport = hasPermission(PERMISSIONS.HOSPICASE_IMPORT);
   const canExport = hasPermission(PERMISSIONS.HOSPICASE_EXPORT);
-  const hospicaseStats = stats?.hospicase || {};
+  const hospicaseStatsData = hospicaseStats;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -512,6 +515,32 @@ export default function Hospicase() {
         </div>
 
         {/* Summary Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <StatsCard
+            title="Total Claims"
+            value={hospicaseStats.total}
+            icon={<ClipboardList className="w-6 h-6" />}
+            color="bg-blue-500"
+          />
+          <StatsCard
+            title="Pending"
+            value={hospicaseStats.pending}
+            icon={<Clock className="w-6 h-6" />}
+            color="bg-yellow-500"
+          />
+          <StatsCard
+            title="Settled"
+            value={hospicaseStats.settled}
+            icon={<CheckCircle2 className="w-6 h-6" />}
+            color="bg-green-500"
+          />
+          <StatsCard
+            title="Rejected"
+            value={hospicaseStats.rejected}
+            icon={<XCircle className="w-6 h-6" />}
+            color="bg-red-500"
+          />
+        </div>
 
 
         {/* Search and Filters */}

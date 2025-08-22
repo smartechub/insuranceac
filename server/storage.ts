@@ -727,10 +727,7 @@ export class PostgreSQLStorage implements IStorage {
     let query = this.db.select().from(hospicaseClaims);
     const conditions = [];
     
-    console.log("Storage getHospicaseClaims filters:", filters);
-    
     if (filters?.search) {
-      console.log("Adding search condition for:", filters.search);
       conditions.push(
         or(
           like(hospicaseClaims.clientId, `%${filters.search}%`),
@@ -743,17 +740,14 @@ export class PostgreSQLStorage implements IStorage {
     }
     
     if (filters?.claimStatus && filters.claimStatus !== "all") {
-      console.log("Adding claimStatus condition for:", filters.claimStatus);
       conditions.push(eq(hospicaseClaims.claimStatus, filters.claimStatus));
     }
     
     if (filters?.state && filters.state !== "all") {
-      console.log("Adding state condition for:", filters.state);
       conditions.push(eq(hospicaseClaims.state, filters.state));
     }
     
     if (filters?.branch && filters.branch !== "all") {
-      console.log("Adding branch condition for:", filters.branch);
       conditions.push(eq(hospicaseClaims.branch, filters.branch));
     }
     
