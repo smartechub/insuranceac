@@ -366,25 +366,31 @@ export function AddEditModal({
       
       if (response.ok) {
         const masterData = await response.json();
+        console.log("Master data received:", masterData);
         
         // Auto-populate common fields based on form type
         if (type === "life-insurance") {
-          setFormData(prev => ({
-            ...prev,
-            state: masterData.state ? mapStateValue(masterData.state) : prev.state,
-            branch: masterData.branchName ? mapBranchValue(masterData.branchName, masterData.state) : prev.branch,
-            clientId: masterData.clientId || prev.clientId,
-            loanId: masterData.loanId || prev.loanId,
-            clientName: masterData.clientName || prev.clientName,
-            husbandName: masterData.spouseName || prev.husbandName,
-            centerId: masterData.centerId || prev.centerId,
-            centreName: masterData.centreName || prev.centreName,
-            loanAmount: masterData.loanAmount || prev.loanAmount,
-            loanName: masterData.loanName || prev.loanName,
-            fundSource: masterData.fundName || prev.fundSource,
-            loanPurpose: masterData.loanPurpose || prev.loanPurpose,
-            loanDisbursementDate: masterData.disbursedDate || prev.loanDisbursementDate,
-          }));
+          console.log("Updating Life Insurance form with client name:", masterData.clientName);
+          setFormData(prev => {
+            const newData = {
+              ...prev,
+              state: masterData.state ? mapStateValue(masterData.state) : prev.state,
+              branch: masterData.branchName ? mapBranchValue(masterData.branchName, masterData.state) : prev.branch,
+              clientId: masterData.clientId || prev.clientId,
+              loanId: masterData.loanId || prev.loanId,
+              clientName: masterData.clientName || prev.clientName,
+              husbandName: masterData.spouseName || prev.husbandName,
+              centerId: masterData.centerId || prev.centerId,
+              centreName: masterData.centreName || prev.centreName,
+              loanAmount: masterData.loanAmount || prev.loanAmount,
+              loanName: masterData.loanName || prev.loanName,
+              fundSource: masterData.fundName || prev.fundSource,
+              loanPurpose: masterData.loanPurpose || prev.loanPurpose,
+              loanDisbursementDate: masterData.disbursedDate || prev.loanDisbursementDate,
+            };
+            console.log("New form data:", newData);
+            return newData;
+          });
         } else if (type === "hospicase") {
           setFormData(prev => ({
             ...prev,
