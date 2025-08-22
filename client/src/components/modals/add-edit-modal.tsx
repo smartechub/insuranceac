@@ -346,16 +346,10 @@ export function AddEditModal({
 
   // Auto-populate from Master Sheet when loanId is entered (and optionally clientId)
   const autoPopulateFromMasterSheet = async (clientId?: string, loanId?: string) => {
-    console.log("autoPopulateFromMasterSheet called with:", { clientId, loanId, type, mode });
-    
     // Both Life Insurance and Hospicase: require only loanId
     const shouldAutoPopulate = (type === "life-insurance" || type === "hospicase") && loanId;
-    console.log("shouldAutoPopulate:", shouldAutoPopulate);
       
-    if (!shouldAutoPopulate || mode === "edit") {
-      console.log("Skipping auto-population:", { shouldAutoPopulate, mode });
-      return; // Only auto-populate for new records
-    }
+    if (!shouldAutoPopulate || mode === "edit") return; // Only auto-populate for new records
     
     setIsAutoPopulating(true);
     try {
@@ -372,36 +366,30 @@ export function AddEditModal({
       
       if (response.ok) {
         const masterData = await response.json();
-        console.log("Master data received:", masterData);
         
         // Auto-populate common fields based on form type
         if (type === "life-insurance") {
-          console.log("Updating Life Insurance form with client name:", masterData.clientName);
-          console.log("Current form data before update:", formData);
+          // Force update with multiple setState calls to ensure clientName gets set
+          setFormData(prev => ({
+            ...prev,
+            state: masterData.state ? mapStateValue(masterData.state) : prev.state,
+            branch: masterData.branchName ? mapBranchValue(masterData.branchName, masterData.state) : prev.branch,
+            clientId: masterData.clientId || prev.clientId,
+            loanId: masterData.loanId || prev.loanId,
+            centerId: masterData.centerId || prev.centerId,
+            centreName: masterData.centreName || prev.centreName,
+            loanAmount: masterData.loanAmount || prev.loanAmount,
+            loanName: masterData.loanName || prev.loanName,
+            loanPurpose: masterData.loanPurpose || prev.loanPurpose,
+          }));
           
-          // Direct state update to ensure it works
-          setFormData(prev => {
-            const newFormData = { ...prev };
-            
-            // Update each field individually to avoid type issues
-            if (masterData.state) newFormData.state = mapStateValue(masterData.state);
-            if (masterData.branchName) newFormData.branch = mapBranchValue(masterData.branchName, masterData.state);
-            if (masterData.clientId) newFormData.clientId = masterData.clientId;
-            if (masterData.loanId) newFormData.loanId = masterData.loanId;
-            if (masterData.clientName) newFormData.clientName = masterData.clientName;
-            if (masterData.spouseName) (newFormData as any).husbandName = masterData.spouseName;
-            if (masterData.centerId) newFormData.centerId = masterData.centerId;
-            if (masterData.centreName) newFormData.centreName = masterData.centreName;
-            if (masterData.loanAmount) newFormData.loanAmount = masterData.loanAmount;
-            if (masterData.loanName) newFormData.loanName = masterData.loanName;
-            if (masterData.fundName) (newFormData as any).fundSource = masterData.fundName;
-            if (masterData.loanPurpose) newFormData.loanPurpose = masterData.loanPurpose;
-            if (masterData.disbursedDate) (newFormData as any).loanDisbursementDate = masterData.disbursedDate;
-            
-            console.log("New form data being set:", newFormData);
-            console.log("Specifically, clientName is being set to:", newFormData.clientName);
-            return newFormData;
-          });
+          // Specifically update clientName in a separate setState to force the update
+          setTimeout(() => {
+            setFormData(prev => ({
+              ...prev,
+              clientName: masterData.clientName || ""
+            }));
+          }, 50);
         } else if (type === "hospicase") {
           console.log("Updating Hospicase form with client name:", masterData.clientName);
           setFormData(prev => {
@@ -446,19 +434,11 @@ export function AddEditModal({
   };
 
   const handleInputChange = (field: string, value: string) => {
-    console.log(`Field ${field} changed to: ${value}`);
-    setFormData(prev => {
-      const newData = { ...prev, [field]: value };
-      console.log(`Form data after ${field} change:`, newData);
-      return newData;
-    });
+    setFormData(prev => ({ ...prev, [field]: value }));
     
     // Trigger auto-population when loanId is entered for both Life Insurance and Hospicase
     if (field === "loanId" && (type === "life-insurance" || type === "hospicase")) {
-      console.log("Loan ID field changed, triggering auto-population...");
-      
       if (value && value.trim()) {
-        console.log(`Calling autoPopulateFromMasterSheet with loanId: ${value.trim()}`);
         // Use setTimeout to ensure the state update has completed
         setTimeout(() => {
           autoPopulateFromMasterSheet(undefined, value.trim());
@@ -746,16 +726,11 @@ export function AddEditModal({
                 <div>
                   <Label htmlFor="clientName">Client Name</Label>
                   <Input
-                    key={`clientName-${formData.clientName || 'empty'}-${Date.now()}`}
                     id="clientName"
                     value={formData.clientName || ''}
                     onChange={(e) => handleInputChange("clientName", e.target.value)}
-                    placeholder="Will auto-fill when Loan ID is entered"
+                    placeholder="Auto-fills when Loan ID is entered"
                   />
-                  {/* Debug info */}
-                  <div style={{ fontSize: '10px', color: 'gray', marginTop: '2px' }}>
-                    Debug: clientName = "{formData.clientName || 'empty'}"
-                  </div>
                 </div>
                 <div>
                   <Label htmlFor="husbandName">Husband Name</Label>
