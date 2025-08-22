@@ -366,30 +366,30 @@ export function AddEditModal({
       
       if (response.ok) {
         const masterData = await response.json();
+        console.log("DEBUG: Master data received:", masterData);
+        console.log("DEBUG: Client name from master data:", masterData.clientName);
         
         // Auto-populate common fields based on form type
         if (type === "life-insurance") {
-          // Force update with multiple setState calls to ensure clientName gets set
-          setFormData(prev => ({
-            ...prev,
-            state: masterData.state ? mapStateValue(masterData.state) : prev.state,
-            branch: masterData.branchName ? mapBranchValue(masterData.branchName, masterData.state) : prev.branch,
-            clientId: masterData.clientId || prev.clientId,
-            loanId: masterData.loanId || prev.loanId,
-            centerId: masterData.centerId || prev.centerId,
-            centreName: masterData.centreName || prev.centreName,
-            loanAmount: masterData.loanAmount || prev.loanAmount,
-            loanName: masterData.loanName || prev.loanName,
-            loanPurpose: masterData.loanPurpose || prev.loanPurpose,
-          }));
-          
-          // Specifically update clientName in a separate setState to force the update
-          setTimeout(() => {
-            setFormData(prev => ({
+          // Update all fields including clientName in one operation
+          setFormData(prev => {
+            const updated = {
               ...prev,
-              clientName: masterData.clientName || ""
-            }));
-          }, 50);
+              state: masterData.state ? mapStateValue(masterData.state) : prev.state,
+              branch: masterData.branchName ? mapBranchValue(masterData.branchName, masterData.state) : prev.branch,
+              clientId: masterData.clientId || prev.clientId,
+              loanId: masterData.loanId || prev.loanId,
+              clientName: masterData.clientName || "", // Use empty string instead of previous value
+              centerId: masterData.centerId || prev.centerId,
+              centreName: masterData.centreName || prev.centreName,
+              loanAmount: masterData.loanAmount || prev.loanAmount,
+              loanName: masterData.loanName || prev.loanName,
+              loanPurpose: masterData.loanPurpose || prev.loanPurpose,
+            };
+            console.log("DEBUG: Updated form data:", updated);
+            console.log("DEBUG: Client name in updated form:", updated.clientName);
+            return updated;
+          });
         } else if (type === "hospicase") {
           console.log("Updating Hospicase form with client name:", masterData.clientName);
           setFormData(prev => {
