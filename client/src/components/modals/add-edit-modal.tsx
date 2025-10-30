@@ -18,7 +18,11 @@ import {
   LIFE_INSURANCE_CLAIM_STATUSES, 
   HOSPICASE_FINAL_REMARKS, 
   LIFE_INSURANCE_FINAL_REMARKS, 
-  ICL_STATUS_OPTIONS 
+  ICL_STATUS_OPTIONS,
+  RECO_NON_RECO,
+  BANK_PASSBOOK,
+  ICL_STATUS,
+  LOAN_STATUS
 } from "@/lib/constants";
 import { getAuthState } from "@/lib/auth";
 
@@ -54,15 +58,21 @@ export function AddEditModal({
     // Hospicase specific fields (new structure)
     branchName: "",
     centreName: "",
+    centarName: "",
     nameOfInsuredPerson: "",
     insuredPerson: "",
     spouseName: "",
+    clientSpouse: "",
     dateOfAdmission: "",
     dateOfDischarge: "",
     daysAdmitted: "",
+    daysHospitalized: "",
+    moJustifiedDays: "",
     claimAmount: "",
     loanDisbursementDate: "",
     policyNo: "",
+    policyStartDate: "",
+    policyNumber: "",
     beneficiaryName: "",
     dpdDays: "",
     dpdBucket: "",
@@ -76,34 +86,69 @@ export function AddEditModal({
     neftAmount: "",
     requiredDocuments: "",
     remark1: "",
+    remark: "",
     finalRemarks: "",
     teamsRemark: "",
     loanStatus: "",
+    newLoanStatus: "",
     queryRaisedDate: "",
+    recDate: "",
+    instructionReferenceNumber: "",
+    customerReferenceNumber: "",
+    documentUp: "",
+    docBunchAg2: "",
+    hn: "",
     
     // Life Insurance specific fields (new structure)
+    srNo: "",
+    recoNonReco: "",
+    covidVishwasLoanId: "",
     centerId: "",
     insuranceLoanId: "",
+    husbandName: "",
     deceasedPerson: "",
     deceasedPersonName: "",
     age: "",
+    deathDate: "",
     dateOfDeath: "",
+    causeOfDeath: "",
     loanAmount: "",
     loanName: "",
     fundSource: "",
     loanPurpose: "",
+    posAtTimeOfDeath: "",
     posAtTimeOfDeathLight: "",
+    clientInsuredAmt: "",
     clientInsuredAmount: "",
     iclCreatedDate: "",
+    days: "",
+    bucket: "",
     dpdDaysLife: "", // Renamed from days
     dpdBucketLife: "", // Renamed from bucket
-    dateOfClaimSent: "", // Renamed from claimSentDate
+    kyc: "",
+    bankPassbook: "",
+    firstQueryRaiseByInsuranceTeam: "",
+    firstQueryIntimationByLmf: "",
+    firstResponseFromClient: "",
+    firstDocSubmissionByLmf: "",
+    secondQueryRaiseByInsuranceTeam: "",
+    secondQueryIntimationByLmf: "",
+    secondResponseFromClient: "",
+    secondDocSubmissionByLmf: "",
     coi: "",
+    chequeNeft: "",
+    chequeSentDate: "",
     neftLight: "", // Renamed from neftDate
     iclStatus: "",
+    insuranceLoanClosedDate: "",
     dateOfInsuranceLoanClosed: "", // Renamed from insuranceLoanClosedDate
     remark2: "",
+    remark3: "",
     clientNeftDate: "",
+    revisedPaymentLightClient: "",
+    me: "",
+    amountMissMatchCovidVishwas: "",
+    finfluxBranch: "",
     
     // User specific
     name: "",
@@ -116,6 +161,7 @@ export function AddEditModal({
   useEffect(() => {
     if (data) {
       setFormData({
+        ...formData,
         // Life insurance comprehensive fields
         srNo: data.srNo || "",
         docReceivedDate: data.docReceivedDate || "",
@@ -211,6 +257,7 @@ export function AddEditModal({
     } else {
       // Reset to default values
       setFormData({
+        ...formData,
         srNo: "",
         docReceivedDate: "",
         insurerName: "",
@@ -1266,7 +1313,7 @@ export function AddEditModal({
                 </div>
                 <div>
                   <Label htmlFor="isActive">Status</Label>
-                  <Select value={formData.isActive ? "active" : "inactive"} onValueChange={(value) => handleInputChange("isActive", value === "active")}>
+                  <Select value={formData.isActive ? "active" : "inactive"} onValueChange={(value) => setFormData({ ...formData, isActive: value === "active" })}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select Status" />
                     </SelectTrigger>
@@ -1480,9 +1527,9 @@ export function AddEditModal({
                       <SelectValue placeholder="Select Status" />
                     </SelectTrigger>
                     <SelectContent>
-                      {Object.entries(CLAIM_STATUSES).map(([key, value]) => (
-                        <SelectItem key={key} value={value}>
-                          {value.charAt(0).toUpperCase() + value.slice(1)}
+                      {HOSPICASE_CLAIM_STATUSES.map((status) => (
+                        <SelectItem key={status.value} value={status.value}>
+                          {status.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
