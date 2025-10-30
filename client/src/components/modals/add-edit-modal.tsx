@@ -150,6 +150,14 @@ export function AddEditModal({
         kyc: data.kyc || "",
         bankPassbook: data.bankPassbook || "",
         claimSentDate: data.claimSentDate || "",
+        firstQueryRaiseByInsuranceTeam: data.firstQueryRaiseByInsuranceTeam || "",
+        firstQueryIntimationByLmf: data.firstQueryIntimationByLmf || "",
+        firstResponseFromClient: data.firstResponseFromClient || "",
+        firstDocSubmissionByLmf: data.firstDocSubmissionByLmf || "",
+        secondQueryRaiseByInsuranceTeam: data.secondQueryRaiseByInsuranceTeam || "",
+        secondQueryIntimationByLmf: data.secondQueryIntimationByLmf || "",
+        secondResponseFromClient: data.secondResponseFromClient || "",
+        secondDocSubmissionByLmf: data.secondDocSubmissionByLmf || "",
         coi: data.coi || "",
         beneficiaryName: data.beneficiaryName || "",
         bankName: data.bankName || "",
@@ -236,6 +244,14 @@ export function AddEditModal({
         kyc: "",
         bankPassbook: "",
         claimSentDate: "",
+        firstQueryRaiseByInsuranceTeam: "",
+        firstQueryIntimationByLmf: "",
+        firstResponseFromClient: "",
+        firstDocSubmissionByLmf: "",
+        secondQueryRaiseByInsuranceTeam: "",
+        secondQueryIntimationByLmf: "",
+        secondResponseFromClient: "",
+        secondDocSubmissionByLmf: "",
         coi: "",
         beneficiaryName: "",
         bankName: "",
@@ -509,6 +525,14 @@ export function AddEditModal({
           kyc: formData.kyc || null,
           bankPassbook: formData.bankPassbook || null,
           claimSentDate: formData.claimSentDate || null,
+          firstQueryRaiseByInsuranceTeam: formData.firstQueryRaiseByInsuranceTeam || null,
+          firstQueryIntimationByLmf: formData.firstQueryIntimationByLmf || null,
+          firstResponseFromClient: formData.firstResponseFromClient || null,
+          firstDocSubmissionByLmf: formData.firstDocSubmissionByLmf || null,
+          secondQueryRaiseByInsuranceTeam: formData.secondQueryRaiseByInsuranceTeam || null,
+          secondQueryIntimationByLmf: formData.secondQueryIntimationByLmf || null,
+          secondResponseFromClient: formData.secondResponseFromClient || null,
+          secondDocSubmissionByLmf: formData.secondDocSubmissionByLmf || null,
           coi: formData.coi || null,
           beneficiaryName: formData.beneficiaryName || null,
           bankName: formData.bankName || null,
@@ -929,6 +953,89 @@ export function AddEditModal({
                     onChange={(e) => handleInputChange("claimSentDate", e.target.value)}
                   />
                 </div>
+                
+                {/* Query/Response Tracking Fields */}
+                <div>
+                  <Label htmlFor="firstQueryRaiseByInsuranceTeam">1st - Query raise by Insurance Team to LMF</Label>
+                  <Input
+                    id="firstQueryRaiseByInsuranceTeam"
+                    type="date"
+                    value={formData.firstQueryRaiseByInsuranceTeam}
+                    onChange={(e) => handleInputChange("firstQueryRaiseByInsuranceTeam", e.target.value)}
+                    data-testid="input-firstQueryRaiseByInsuranceTeam"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="firstQueryIntimationByLmf">1st - Query Intimation by LMF to Client</Label>
+                  <Input
+                    id="firstQueryIntimationByLmf"
+                    type="date"
+                    value={formData.firstQueryIntimationByLmf}
+                    onChange={(e) => handleInputChange("firstQueryIntimationByLmf", e.target.value)}
+                    data-testid="input-firstQueryIntimationByLmf"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="firstResponseFromClient">1st - Response received from Client to LMF</Label>
+                  <Input
+                    id="firstResponseFromClient"
+                    type="date"
+                    value={formData.firstResponseFromClient}
+                    onChange={(e) => handleInputChange("firstResponseFromClient", e.target.value)}
+                    data-testid="input-firstResponseFromClient"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="firstDocSubmissionByLmf">1st - Document submission by LMF to Insurance Team</Label>
+                  <Input
+                    id="firstDocSubmissionByLmf"
+                    type="date"
+                    value={formData.firstDocSubmissionByLmf}
+                    onChange={(e) => handleInputChange("firstDocSubmissionByLmf", e.target.value)}
+                    data-testid="input-firstDocSubmissionByLmf"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="secondQueryRaiseByInsuranceTeam">2nd - Query raise by Insurance Team to LMF</Label>
+                  <Input
+                    id="secondQueryRaiseByInsuranceTeam"
+                    type="date"
+                    value={formData.secondQueryRaiseByInsuranceTeam}
+                    onChange={(e) => handleInputChange("secondQueryRaiseByInsuranceTeam", e.target.value)}
+                    data-testid="input-secondQueryRaiseByInsuranceTeam"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="secondQueryIntimationByLmf">2nd - Query Intimation by LMF to Client</Label>
+                  <Input
+                    id="secondQueryIntimationByLmf"
+                    type="date"
+                    value={formData.secondQueryIntimationByLmf}
+                    onChange={(e) => handleInputChange("secondQueryIntimationByLmf", e.target.value)}
+                    data-testid="input-secondQueryIntimationByLmf"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="secondResponseFromClient">2nd - Response received from Client to LMF</Label>
+                  <Input
+                    id="secondResponseFromClient"
+                    type="date"
+                    value={formData.secondResponseFromClient}
+                    onChange={(e) => handleInputChange("secondResponseFromClient", e.target.value)}
+                    data-testid="input-secondResponseFromClient"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="secondDocSubmissionByLmf">2nd - Document submission by LMF to Insurance Team</Label>
+                  <Input
+                    id="secondDocSubmissionByLmf"
+                    type="date"
+                    value={formData.secondDocSubmissionByLmf}
+                    onChange={(e) => handleInputChange("secondDocSubmissionByLmf", e.target.value)}
+                    data-testid="input-secondDocSubmissionByLmf"
+                  />
+                </div>
+
                 <div>
                   <Label htmlFor="coi">COI</Label>
                   <Input
