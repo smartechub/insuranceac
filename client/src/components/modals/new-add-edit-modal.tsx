@@ -116,14 +116,14 @@ export function NewAddEditModal({
     dpdDaysLife: "", // renamed from "days"
     dpdBucketLife: "", // renamed from "bucket"
     dateOfClaimSent: "", // renamed from "claimSentDate"
-    firstQueryRaiseByInsuranceTeam: "",
-    firstQueryIntimationByLmf: "",
-    firstResponseFromClient: "",
-    firstDocSubmissionByLmf: "",
-    secondQueryRaiseByInsuranceTeam: "",
-    secondQueryIntimationByLmf: "",
-    secondResponseFromClient: "",
-    secondDocSubmissionByLmf: "",
+    // firstQueryRaiseByInsuranceTeam: "", // shared with hospicase
+    // firstQueryIntimationByLmf: "", // shared with hospicase
+    // firstResponseFromClient: "", // shared with hospicase
+    // firstDocSubmissionByLmf: "", // shared with hospicase
+    // secondQueryRaiseByInsuranceTeam: "", // shared with hospicase
+    // secondQueryIntimationByLmf: "", // shared with hospicase
+    // secondResponseFromClient: "", // shared with hospicase
+    // secondDocSubmissionByLmf: "", // shared with hospicase
     coi: "",
     // beneficiaryName: "", // shared with hospicase
     // bankName: "", // shared with hospicase
