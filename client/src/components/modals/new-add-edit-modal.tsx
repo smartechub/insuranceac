@@ -1361,86 +1361,197 @@ export function NewAddEditModal({
                     />
                   </div>
                   
-                  {/* Query/Response Tracking Fields - LIFE INSURANCE ONLY */}
-                  <div>
-                    <Label htmlFor="firstQueryRaiseByInsuranceTeam">1st - Query raise by Insurance Team to LMF</Label>
-                    <Input
-                      id="firstQueryRaiseByInsuranceTeam"
-                      type="date"
-                      value={formData.firstQueryRaiseByInsuranceTeam}
-                      onChange={(e) => handleInputChange("firstQueryRaiseByInsuranceTeam", e.target.value)}
-                      data-testid="input-firstQueryRaiseByInsuranceTeam"
-                    />
+                  {/* Query/Response Tracking Fields - LIFE INSURANCE (Value + Date Pairs) */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="firstQueryRaiseByInsuranceTeam">1st - Query raise by Insurance Team (Value)</Label>
+                      <Input
+                        id="firstQueryRaiseByInsuranceTeam"
+                        type="text"
+                        value={formData.firstQueryRaiseByInsuranceTeam}
+                        onChange={(e) => handleInputChange("firstQueryRaiseByInsuranceTeam", e.target.value)}
+                        placeholder="Enter value"
+                        data-testid="input-firstQueryRaiseByInsuranceTeam"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="firstQueryRaiseByInsuranceTeamDate">1st - Query raise by Insurance Team (Date)</Label>
+                      <Input
+                        id="firstQueryRaiseByInsuranceTeamDate"
+                        type="date"
+                        value={formData.firstQueryRaiseByInsuranceTeamDate}
+                        onChange={(e) => handleInputChange("firstQueryRaiseByInsuranceTeamDate", e.target.value)}
+                        data-testid="input-firstQueryRaiseByInsuranceTeamDate"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <Label htmlFor="firstQueryIntimationByLmf">1st - Query Intimation by LMF to Client</Label>
-                    <Input
-                      id="firstQueryIntimationByLmf"
-                      type="date"
-                      value={formData.firstQueryIntimationByLmf}
-                      onChange={(e) => handleInputChange("firstQueryIntimationByLmf", e.target.value)}
-                      data-testid="input-firstQueryIntimationByLmf"
-                    />
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="firstQueryIntimationByLmf">1st - Query Intimation by LMF (Value)</Label>
+                      <Input
+                        id="firstQueryIntimationByLmf"
+                        type="text"
+                        value={formData.firstQueryIntimationByLmf}
+                        onChange={(e) => handleInputChange("firstQueryIntimationByLmf", e.target.value)}
+                        placeholder="Enter value"
+                        data-testid="input-firstQueryIntimationByLmf"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="firstQueryIntimationByLmfDate">1st - Query Intimation by LMF (Date)</Label>
+                      <Input
+                        id="firstQueryIntimationByLmfDate"
+                        type="date"
+                        value={formData.firstQueryIntimationByLmfDate}
+                        onChange={(e) => handleInputChange("firstQueryIntimationByLmfDate", e.target.value)}
+                        data-testid="input-firstQueryIntimationByLmfDate"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <Label htmlFor="firstResponseFromClient">1st - Response received from Client to LMF</Label>
-                    <Input
-                      id="firstResponseFromClient"
-                      type="date"
-                      value={formData.firstResponseFromClient}
-                      onChange={(e) => handleInputChange("firstResponseFromClient", e.target.value)}
-                      data-testid="input-firstResponseFromClient"
-                    />
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="firstResponseFromClient">1st - Response from Client (Value)</Label>
+                      <Input
+                        id="firstResponseFromClient"
+                        type="text"
+                        value={formData.firstResponseFromClient}
+                        onChange={(e) => handleInputChange("firstResponseFromClient", e.target.value)}
+                        placeholder="Enter value"
+                        data-testid="input-firstResponseFromClient"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="firstResponseFromClientDate">1st - Response from Client (Date)</Label>
+                      <Input
+                        id="firstResponseFromClientDate"
+                        type="date"
+                        value={formData.firstResponseFromClientDate}
+                        onChange={(e) => handleInputChange("firstResponseFromClientDate", e.target.value)}
+                        data-testid="input-firstResponseFromClientDate"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <Label htmlFor="firstDocSubmissionByLmf">1st - Document submission by LMF to Insurance Team</Label>
-                    <Input
-                      id="firstDocSubmissionByLmf"
-                      type="date"
-                      value={formData.firstDocSubmissionByLmf}
-                      onChange={(e) => handleInputChange("firstDocSubmissionByLmf", e.target.value)}
-                      data-testid="input-firstDocSubmissionByLmf"
-                    />
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="firstDocSubmissionByLmf">1st - Document submission by LMF (Value)</Label>
+                      <Input
+                        id="firstDocSubmissionByLmf"
+                        type="text"
+                        value={formData.firstDocSubmissionByLmf}
+                        onChange={(e) => handleInputChange("firstDocSubmissionByLmf", e.target.value)}
+                        placeholder="Enter value"
+                        data-testid="input-firstDocSubmissionByLmf"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="firstDocSubmissionByLmfDate">1st - Document submission by LMF (Date)</Label>
+                      <Input
+                        id="firstDocSubmissionByLmfDate"
+                        type="date"
+                        value={formData.firstDocSubmissionByLmfDate}
+                        onChange={(e) => handleInputChange("firstDocSubmissionByLmfDate", e.target.value)}
+                        data-testid="input-firstDocSubmissionByLmfDate"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <Label htmlFor="secondQueryRaiseByInsuranceTeam">2nd - Query raise by Insurance Team to LMF</Label>
-                    <Input
-                      id="secondQueryRaiseByInsuranceTeam"
-                      type="date"
-                      value={formData.secondQueryRaiseByInsuranceTeam}
-                      onChange={(e) => handleInputChange("secondQueryRaiseByInsuranceTeam", e.target.value)}
-                      data-testid="input-secondQueryRaiseByInsuranceTeam"
-                    />
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="secondQueryRaiseByInsuranceTeam">2nd - Query raise by Insurance Team (Value)</Label>
+                      <Input
+                        id="secondQueryRaiseByInsuranceTeam"
+                        type="text"
+                        value={formData.secondQueryRaiseByInsuranceTeam}
+                        onChange={(e) => handleInputChange("secondQueryRaiseByInsuranceTeam", e.target.value)}
+                        placeholder="Enter value"
+                        data-testid="input-secondQueryRaiseByInsuranceTeam"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="secondQueryRaiseByInsuranceTeamDate">2nd - Query raise by Insurance Team (Date)</Label>
+                      <Input
+                        id="secondQueryRaiseByInsuranceTeamDate"
+                        type="date"
+                        value={formData.secondQueryRaiseByInsuranceTeamDate}
+                        onChange={(e) => handleInputChange("secondQueryRaiseByInsuranceTeamDate", e.target.value)}
+                        data-testid="input-secondQueryRaiseByInsuranceTeamDate"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <Label htmlFor="secondQueryIntimationByLmf">2nd - Query Intimation by LMF to Client</Label>
-                    <Input
-                      id="secondQueryIntimationByLmf"
-                      type="date"
-                      value={formData.secondQueryIntimationByLmf}
-                      onChange={(e) => handleInputChange("secondQueryIntimationByLmf", e.target.value)}
-                      data-testid="input-secondQueryIntimationByLmf"
-                    />
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="secondQueryIntimationByLmf">2nd - Query Intimation by LMF (Value)</Label>
+                      <Input
+                        id="secondQueryIntimationByLmf"
+                        type="text"
+                        value={formData.secondQueryIntimationByLmf}
+                        onChange={(e) => handleInputChange("secondQueryIntimationByLmf", e.target.value)}
+                        placeholder="Enter value"
+                        data-testid="input-secondQueryIntimationByLmf"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="secondQueryIntimationByLmfDate">2nd - Query Intimation by LMF (Date)</Label>
+                      <Input
+                        id="secondQueryIntimationByLmfDate"
+                        type="date"
+                        value={formData.secondQueryIntimationByLmfDate}
+                        onChange={(e) => handleInputChange("secondQueryIntimationByLmfDate", e.target.value)}
+                        data-testid="input-secondQueryIntimationByLmfDate"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <Label htmlFor="secondResponseFromClient">2nd - Response received from Client to LMF</Label>
-                    <Input
-                      id="secondResponseFromClient"
-                      type="date"
-                      value={formData.secondResponseFromClient}
-                      onChange={(e) => handleInputChange("secondResponseFromClient", e.target.value)}
-                      data-testid="input-secondResponseFromClient"
-                    />
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="secondResponseFromClient">2nd - Response from Client (Value)</Label>
+                      <Input
+                        id="secondResponseFromClient"
+                        type="text"
+                        value={formData.secondResponseFromClient}
+                        onChange={(e) => handleInputChange("secondResponseFromClient", e.target.value)}
+                        placeholder="Enter value"
+                        data-testid="input-secondResponseFromClient"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="secondResponseFromClientDate">2nd - Response from Client (Date)</Label>
+                      <Input
+                        id="secondResponseFromClientDate"
+                        type="date"
+                        value={formData.secondResponseFromClientDate}
+                        onChange={(e) => handleInputChange("secondResponseFromClientDate", e.target.value)}
+                        data-testid="input-secondResponseFromClientDate"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <Label htmlFor="secondDocSubmissionByLmf">2nd - Document submission by LMF to Insurance Team</Label>
-                    <Input
-                      id="secondDocSubmissionByLmf"
-                      type="date"
-                      value={formData.secondDocSubmissionByLmf}
-                      onChange={(e) => handleInputChange("secondDocSubmissionByLmf", e.target.value)}
-                      data-testid="input-secondDocSubmissionByLmf"
-                    />
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="secondDocSubmissionByLmf">2nd - Document submission by LMF (Value)</Label>
+                      <Input
+                        id="secondDocSubmissionByLmf"
+                        type="text"
+                        value={formData.secondDocSubmissionByLmf}
+                        onChange={(e) => handleInputChange("secondDocSubmissionByLmf", e.target.value)}
+                        placeholder="Enter value"
+                        data-testid="input-secondDocSubmissionByLmf"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="secondDocSubmissionByLmfDate">2nd - Document submission by LMF (Date)</Label>
+                      <Input
+                        id="secondDocSubmissionByLmfDate"
+                        type="date"
+                        value={formData.secondDocSubmissionByLmfDate}
+                        onChange={(e) => handleInputChange("secondDocSubmissionByLmfDate", e.target.value)}
+                        data-testid="input-secondDocSubmissionByLmfDate"
+                      />
+                    </div>
                   </div>
                   
                   {/* 28. COI */}
