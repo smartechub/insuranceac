@@ -417,7 +417,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
-  app.get("/api/life-insurance/export", authenticate, async (req: AuthRequest, res) => {
+  app.get("/api/life-insurance-export", authenticate, async (req: AuthRequest, res) => {
     try {
       console.log("Life Insurance export started...");
       
@@ -876,7 +876,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
-  app.get("/api/hospicase/export", authenticate, async (req: AuthRequest, res) => {
+  app.get("/api/hospicase-export", authenticate, async (req: AuthRequest, res) => {
     try {
       console.log("Hospicase export started...");
       
