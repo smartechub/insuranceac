@@ -421,20 +421,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("Life Insurance export started...");
       
-      // Use EXACT same pattern as working test export
       const policies = await storage.getLifeInsurancePolicies({});
       console.log(`Found ${policies.length} life insurance policies`);
       
-      // Use same data mapping pattern as working test
+      // Export all fields including the 16 new query/response tracking fields
       const exportData = policies.map(policy => ({
         id: policy.id,
         srNo: policy.srNo,
         docReceivedDate: policy.docReceivedDate,
         insurerName: policy.insurerName,
+        recoNonReco: policy.recoNonReco,
         state: policy.state,
         branch: policy.branch,
         clientId: policy.clientId,
         loanId: policy.loanId,
+        covidVishwasLoanId: policy.covidVishwasLoanId,
+        centerId: policy.centerId,
+        insuranceLoanId: policy.insuranceLoanId,
         clientName: policy.clientName,
         husbandName: policy.husbandName,
         centreName: policy.centreName,
@@ -445,9 +448,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
         causeOfDeath: policy.causeOfDeath,
         loanAmount: policy.loanAmount,
         loanName: policy.loanName,
+        fundSource: policy.fundSource,
+        loanDisbursementDate: policy.loanDisbursementDate,
+        loanPurpose: policy.loanPurpose,
+        posAtTimeOfDeath: policy.posAtTimeOfDeath,
+        clientInsuredAmt: policy.clientInsuredAmt,
         claimAmount: policy.claimAmount,
+        iclCreatedDate: policy.iclCreatedDate,
+        days: policy.days,
+        bucket: policy.bucket,
+        kyc: policy.kyc,
+        bankPassbook: policy.bankPassbook,
+        claimSentDate: policy.claimSentDate,
+        // 16 new query/response tracking fields (8 value + 8 date pairs)
+        firstQueryRaiseByInsuranceTeam: policy.firstQueryRaiseByInsuranceTeam,
+        firstQueryRaiseByInsuranceTeamDate: policy.firstQueryRaiseByInsuranceTeamDate,
+        firstQueryIntimationByLmf: policy.firstQueryIntimationByLmf,
+        firstQueryIntimationByLmfDate: policy.firstQueryIntimationByLmfDate,
+        firstResponseFromClient: policy.firstResponseFromClient,
+        firstResponseFromClientDate: policy.firstResponseFromClientDate,
+        firstDocSubmissionByLmf: policy.firstDocSubmissionByLmf,
+        firstDocSubmissionByLmfDate: policy.firstDocSubmissionByLmfDate,
+        secondQueryRaiseByInsuranceTeam: policy.secondQueryRaiseByInsuranceTeam,
+        secondQueryRaiseByInsuranceTeamDate: policy.secondQueryRaiseByInsuranceTeamDate,
+        secondQueryIntimationByLmf: policy.secondQueryIntimationByLmf,
+        secondQueryIntimationByLmfDate: policy.secondQueryIntimationByLmfDate,
+        secondResponseFromClient: policy.secondResponseFromClient,
+        secondResponseFromClientDate: policy.secondResponseFromClientDate,
+        secondDocSubmissionByLmf: policy.secondDocSubmissionByLmf,
+        secondDocSubmissionByLmfDate: policy.secondDocSubmissionByLmfDate,
+        coi: policy.coi,
+        beneficiaryName: policy.beneficiaryName,
+        bankName: policy.bankName,
+        bankAccountNo: policy.bankAccountNo,
+        ifscCode: policy.ifscCode,
+        chequeNeft: policy.chequeNeft,
+        chequeSentDate: policy.chequeSentDate,
+        neftDate: policy.neftDate,
+        iclStatus: policy.iclStatus,
+        insuranceLoanClosedDate: policy.insuranceLoanClosedDate,
         claimStatus: policy.claimStatus,
-        createdAt: policy.createdAt
+        remark1: policy.remark1,
+        remark2: policy.remark2,
+        remark3: policy.remark3,
+        clientNeftDate: policy.clientNeftDate,
+        revisedPaymentLightClient: policy.revisedPaymentLightClient,
+        me: policy.me,
+        amountMissMatchCovidVishwas: policy.amountMissMatchCovidVishwas,
+        finfluxBranch: policy.finfluxBranch,
+        loanStatus: policy.loanStatus,
+        createdAt: policy.createdAt,
+        updatedAt: policy.updatedAt
       }));
       
       const worksheet = XLSX.utils.json_to_sheet(exportData);
@@ -829,26 +880,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("Hospicase export started...");
       
-      // Use EXACT same pattern as working test export
       const claims = await storage.getHospicaseClaims({});
       console.log(`Found ${claims.length} hospicase claims`);
       
-      // Use same data mapping pattern as working test
+      // Export all fields including the 16 new query/response tracking fields
       const exportData = claims.map(claim => ({
         id: claim.id,
         claimId: claim.claimId,
         insurerName: claim.insurerName,
+        recDate: claim.recDate,
+        days: claim.days,
+        bucket: claim.bucket,
         state: claim.state,
         branch: claim.branch,
         clientId: claim.clientId,
         loanId: claim.loanId,
-        claimAmount: claim.claimAmount,
-        clientName: claim.clientName,
         centarName: claim.centarName,
+        clientName: claim.clientName,
+        nameOfInsuredPerson: claim.nameOfInsuredPerson,
+        clientSpouse: claim.clientSpouse,
+        spouseName: claim.spouseName,
+        dateOfAdmission: claim.dateOfAdmission,
+        dateOfDischarge: claim.dateOfDischarge,
+        daysHospitalized: claim.daysHospitalized,
+        claimAmount: claim.claimAmount,
+        policyStartDate: claim.policyStartDate,
+        policyNumber: claim.policyNumber,
+        claimStatus: claim.claimStatus,
+        instructionReferenceNumber: claim.instructionReferenceNumber,
+        customerReferenceNumber: claim.customerReferenceNumber,
+        neftDate: claim.neftDate,
+        neftAmount: claim.neftAmount,
+        requiredDocuments: claim.requiredDocuments,
+        finalRemarks: claim.finalRemarks,
+        remark1: claim.remark1,
+        me: claim.me,
+        documentUp: claim.documentUp,
+        docBunchAg2: claim.docBunchAg2,
+        hn: claim.hn,
         name: claim.name,
-        days: claim.days,
-        bucket: claim.bucket,
-        createdAt: claim.createdAt
+        loanStatus: claim.loanStatus,
+        finfluxBranch: claim.finfluxBranch,
+        remark: claim.remark,
+        newLoanStatus: claim.newLoanStatus,
+        moJustifiedDays: claim.moJustifiedDays,
+        // 16 new query/response tracking fields (8 value + 8 date pairs)
+        firstQueryRaiseByInsuranceTeam: claim.firstQueryRaiseByInsuranceTeam,
+        firstQueryRaiseByInsuranceTeamDate: claim.firstQueryRaiseByInsuranceTeamDate,
+        firstQueryIntimationByLmf: claim.firstQueryIntimationByLmf,
+        firstQueryIntimationByLmfDate: claim.firstQueryIntimationByLmfDate,
+        firstResponseFromClient: claim.firstResponseFromClient,
+        firstResponseFromClientDate: claim.firstResponseFromClientDate,
+        firstDocSubmissionByLmf: claim.firstDocSubmissionByLmf,
+        firstDocSubmissionByLmfDate: claim.firstDocSubmissionByLmfDate,
+        secondQueryRaiseByInsuranceTeam: claim.secondQueryRaiseByInsuranceTeam,
+        secondQueryRaiseByInsuranceTeamDate: claim.secondQueryRaiseByInsuranceTeamDate,
+        secondQueryIntimationByLmf: claim.secondQueryIntimationByLmf,
+        secondQueryIntimationByLmfDate: claim.secondQueryIntimationByLmfDate,
+        secondResponseFromClient: claim.secondResponseFromClient,
+        secondResponseFromClientDate: claim.secondResponseFromClientDate,
+        secondDocSubmissionByLmf: claim.secondDocSubmissionByLmf,
+        secondDocSubmissionByLmfDate: claim.secondDocSubmissionByLmfDate,
+        createdAt: claim.createdAt,
+        updatedAt: claim.updatedAt
       }));
       
       const worksheet = XLSX.utils.json_to_sheet(exportData);
