@@ -114,4 +114,42 @@ Preferred communication style: Simple, everyday language.
 - **Input Validation**: Zod schema validation on all endpoints
 - **SQL Injection Prevention**: Parameterized queries through Drizzle ORM
 
+### AWS Production Deployment Package
+
+A comprehensive deployment package is available in the `aws-production-deployment/` directory for safely deploying database migrations to AWS RDS/Aurora PostgreSQL.
+
+**Package Contents:**
+- **Migration Scripts**: SQL scripts for adding query/response tracking fields
+- **Automation Scripts**: Bash scripts for backup, migration, and validation
+- **Documentation**: Detailed runbooks and quick start guides
+
+**Key Features:**
+- Zero-downtime migrations with nullable columns
+- Automatic RDS snapshot creation before migration
+- Transactional execution with rollback capability
+- Comprehensive verification and validation
+- AWS-specific considerations for production
+
+**Quick Deployment:**
+```bash
+cd aws-production-deployment
+./04-pre-migration-snapshot.sh your-rds-instance-id
+./05-run-migration.sh
+./06-post-migration-validation.sh
+```
+
+**Files Overview:**
+1. `01-migration-add-query-response-fields.sql` - Main migration (adds 16 fields)
+2. `02-verify-migration.sql` - Verification queries
+3. `03-rollback-migration.sql` - Emergency rollback script
+4. `04-pre-migration-snapshot.sh` - Creates RDS snapshot and baseline
+5. `05-run-migration.sh` - Executes migration with safety checks
+6. `06-post-migration-validation.sh` - Post-migration validation suite
+7. `DEPLOYMENT_RUNBOOK.md` - Detailed step-by-step guide
+8. `README.md` - Comprehensive documentation
+9. `QUICK_START.md` - Fast-track deployment guide
+
+**Recent Schema Changes (2025-10-30):**
+Added 16 query/response tracking fields (8 value + 8 date pairs) to both `life_insurance_policies` and `hospicase_claims` tables for improved workflow tracking.
+
 The application is designed to be deployed on platforms like Replit, Vercel, or traditional cloud providers with minimal configuration changes.
